@@ -4,20 +4,20 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="nav">
-        <a className="brand" href="/" aria-label="QUBION Technology home">
+        <a className="brand" href="/" aria-label="QUBION Edu home">
           <Logo size={34} />
           <span>
-            QUBION<small>Technology</small>
+            QUBION Edu<small>by QUBION Technology</small>
           </span>
         </a>
         <nav aria-label="Main">
           <ul>
-            <li><a href="/#services">Services</a></li>
-            <li><a href="/#products">Products</a></li>
-            <li><a href="/#process">How we work</a></li>
+            <li><a href="/edu/courses">Courses</a></li>
+            <li><a href="/edu/daily-mcqs">Daily MCQs</a></li>
+            <li><a href="/#contact">Contact</a></li>
           </ul>
         </nav>
-        <a className="btn solid sm" href="/#contact">Get a quote</a>
+        <a className="btn solid sm" href="/edu/daily-mcqs">Practice free</a>
       </div>
     </header>
   )

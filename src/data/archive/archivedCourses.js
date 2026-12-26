@@ -1,0 +1,150 @@
+const archivedCourses = [
+  {
+    id: 'teaching-careers',
+    path: '/edu/courses/teaching-careers',
+    number: '01',
+    eyebrow: 'Teaching Careers',
+    title: 'Teaching Careers & Exam Preparation',
+    description: 'Build subject knowledge and teaching skills for teacher eligibility and recruitment examinations.',
+    courses: [
+      {
+        title: 'CTET Preparation',
+        goal: 'CTET',
+        tagline: 'Build confidence across teaching fundamentals and CTET papers.',
+        description: 'Build a strong foundation in child development, pedagogy, language, mathematics, and environmental studies, aligned with the relevant CTET paper.',
+      },
+      {
+        title: 'STET Preparation',
+        goal: 'STET',
+        tagline: 'Prepare for state teacher eligibility with focused subject review.',
+        description: 'Review state-level eligibility requirements, core subject knowledge, and teaching methodology through a structured exam-preparation pathway.',
+      },
+      {
+        title: 'PGT Exam Preparation',
+        goal: 'PGT',
+        tagline: 'Strengthen advanced subject knowledge and teaching skills.',
+        description: 'Strengthen postgraduate-level subject expertise and pedagogical knowledge for Post Graduate Teacher recruitment examinations.',
+      },
+      {
+        title: 'TGT Exam Preparation',
+        goal: 'TGT',
+        tagline: 'Review graduate-level subjects and classroom methodology.',
+        description: 'Review graduate-level subject concepts and teaching methods relevant to Trained Graduate Teacher selection examinations.',
+      },
+      {
+        title: 'PRT Exam Preparation',
+        goal: 'PRT',
+        tagline: 'Build core knowledge and pedagogy for primary teaching.',
+        description: 'Develop core subject knowledge and primary-level pedagogy for Primary Teacher recruitment examinations.',
+      },
+    ],
+  },
+  {
+    id: 'btech-students',
+    path: '/edu/courses/btech-students',
+    goal: 'B.Tech CSE',
+    tagline: 'Explore a semester-wise computer science and engineering curriculum.',
+    number: '02',
+    eyebrow: 'For B.Tech Students',
+    title: 'B.Tech Computer Science & Engineering Syllabus',
+    description: 'Explore a representative, semester-wise B.Tech Computer Science & Engineering curriculum, from engineering foundations to advanced computing and project work.',
+    semesters: [
+      {
+        name: 'Semester 1',
+        subjects: [
+          'Engineering Mathematics I',
+          'Engineering Physics',
+          'Basic Electrical Engineering',
+          'Programming for Problem Solving',
+          'Engineering Graphics and Design',
+          'Communication Skills',
+          'Programming and Physics Laboratories',
+        ],
+      },
+      {
+        name: 'Semester 2',
+        subjects: [
+          'Engineering Mathematics II',
+          'Engineering Chemistry',
+          'Basic Electronics Engineering',
+          'Engineering Mechanics',
+          'Data Structures',
+          'Environmental Science and Sustainability',
+          'Chemistry and Electronics Laboratories',
+        ],
+      },
+      {
+        name: 'Semester 3',
+        subjects: [
+          'Discrete Mathematics',
+          'Object-Oriented Programming',
+          'Data Structures and Algorithms',
+          'Digital Logic Design',
+          'Computer Organization and Architecture',
+          'Probability and Statistics',
+          'Programming and Digital Systems Laboratories',
+        ],
+      },
+      {
+        name: 'Semester 4',
+        subjects: [
+          'Operating Systems',
+          'Database Management Systems',
+          'Design and Analysis of Algorithms',
+          'Computer Networks',
+          'Theory of Computation',
+          'Software Engineering',
+          'Operating Systems and Database Laboratories',
+        ],
+      },
+      {
+        name: 'Semester 5',
+        subjects: [
+          'Compiler Design',
+          'Web Technologies',
+          'Artificial Intelligence',
+          'Computer Graphics',
+          'Information Security',
+          'Professional Elective I',
+          'Systems and Application Laboratory',
+        ],
+      },
+      {
+        name: 'Semester 6',
+        subjects: [
+          'Machine Learning',
+          'Distributed Systems',
+          'Cloud Computing',
+          'Data Mining and Warehousing',
+          'Mobile Application Development',
+          'Professional Elective II',
+          'Project or Applied Computing Practicum',
+        ],
+      },
+      {
+        name: 'Semester 7',
+        subjects: [
+          'Internet of Things',
+          'Big Data Analytics',
+          'Cybersecurity',
+          'Professional Elective III',
+          'Internship or Industrial Training',
+          'Capstone Project — Phase I',
+          'Technical Seminar',
+        ],
+      },
+      {
+        name: 'Semester 8',
+        subjects: [
+          'Advanced or Specialization Electives',
+          'Capstone Project — Phase II',
+          'Professional Ethics',
+          'Entrepreneurship and Innovation',
+          'Technical Presentation and Viva Voce',
+        ],
+      },
+    ],
+  },
+]
+
+export default archivedCourses

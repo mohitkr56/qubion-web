@@ -3,45 +3,51 @@ import Header from './Header.jsx'
 import Footer from './Footer.jsx'
 import eduFeatures from '../data/eduFeatures.js'
 
+export function EduHero() {
+  return (
+    <section className="edu-hero">
+      <div className="wrap edu-hero-grid">
+        <div>
+          <span className="tag">QUBION Edu &middot; IT careers</span>
+          <h1>Build your IT career. <em>One step at a time.</em></h1>
+          <p className="lead">QUBION Edu brings practical IT career pathways and daily practice in Java, web development, and React into one learning space.</p>
+          <div className="cta">
+            <a className="btn solid" href="/edu/courses">Explore IT pathways</a>
+            <a className="btn ghost" href="/edu/daily-mcqs">Start free practice</a>
+          </div>
+        </div>
+        <div className="edu-preview" aria-label="QUBION Edu platform features">
+          <span className="edu-preview-label">IT CAREER LEARNING</span>
+          {eduFeatures.map((feature, index) => (
+            <a className="edu-preview-item" href={`/edu/${feature.slug}`} key={feature.slug}>
+              <span className="edu-preview-number">0{index + 1}</span>
+              <span className="edu-preview-title">{feature.linkTitle}</span>
+              <span className="edu-preview-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Edu() {
   useEffect(() => {
-    document.title = 'QUBION Edu | A platform for independent teachers'
+    document.title = 'QUBION Edu | IT Career Learning'
   }, [])
 
   return (
     <>
       <Header />
       <main id="top" className="edu-page">
-        <section className="edu-hero">
-          <div className="wrap edu-hero-grid">
-            <div>
-              <span className="tag">QUBION products &middot; Building now</span>
-              <h1>Teach your way. <em>All in one place.</em></h1>
-              <p className="lead">QUBION Edu is being built for independent teachers who want to bring courses, daily practice, test series and payments together in one branded space.</p>
-              <div className="cta">
-                <a className="btn solid" href="/#contact">Talk to us about QUBION Edu</a>
-                <a className="btn ghost" href="/#products">Back to products</a>
-              </div>
-            </div>
-            <div className="edu-preview" aria-label="QUBION Edu platform features">
-              <span className="edu-preview-label">ONE SPACE FOR LEARNING</span>
-              {eduFeatures.map((feature, index) => (
-                <a className="edu-preview-item" href={`/edu/${feature.slug}`} key={feature.slug}>
-                  <span className="edu-preview-number">0{index + 1}</span>
-                  <span className="edu-preview-title">{feature.linkTitle}</span>
-                  <span className="edu-preview-arrow" aria-hidden="true">&rarr;</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
+        <EduHero />
 
         <section className="section edu-features">
           <div className="wrap">
             <div className="sec-head">
-              <span className="tag">Made for teachers</span>
-              <h2>Everything learners need to keep moving.</h2>
-              <p>One simple home for teaching, practice and course access, designed around the way independent teachers work.</p>
+              <span className="tag">Made for IT learners</span>
+              <h2>Build practical skills for your next role.</h2>
+              <p>Explore role-focused pathways and daily practice for software development, web development, and other IT careers.</p>
             </div>
             <div className="grid">
               {eduFeatures.map((feature, index) => (
@@ -58,9 +64,9 @@ export default function Edu() {
         <section className="edu-cta-section">
           <div className="wrap edu-cta">
             <div>
-              <span className="tag">Early conversations welcome</span>
-              <h2>Want QUBION Edu for your teaching?</h2>
-              <p>Tell us what you teach and what your learners need. We’re shaping the platform now.</p>
+              <span className="tag">Planned for IT learners</span>
+              <h2>What IT role are you working toward?</h2>
+              <p>Explore a planned pathway or tell us which IT skills you want to build.</p>
             </div>
             <a className="btn solid" href="/#contact">Get in touch</a>
           </div>

@@ -1,6 +1,6 @@
-# QUBION Technology website
+# QUBION Edu | IT Career Learning
 
-React (Vite) static website. No backend needed. Free to host on Cloudflare Pages.
+React (Vite) learning site for practical IT career pathways and free starter practice in Java, web development, and React. No backend needed. Free to host on Cloudflare Pages.
 
 ## Run on your computer
 
@@ -11,8 +11,8 @@ npm run dev        # opens http://localhost:5173
 
 ## Change the content
 
-Open `src/data/site.js`. All text, services, products and contact details are there.
-Change these three first:
+Open `src/data/courseCatalog.js` to edit the IT career pathways and `src/data/site.js` to edit QUBION Edu copy and contact details.
+Update contact details as needed:
 
 1. `whatsapp`: your number with country code, no + or spaces (example `919876543210`)
 2. `phoneDisplay`, `email`, `city`
@@ -37,8 +37,9 @@ Every `git push` to `main` updates the live site automatically.
 
 ```
 src/
-  data/site.js        all editable text
-  components/         Header, Hero, Services, Products, Process, Contact, Footer
+  data/courseCatalog.js active IT career pathways
+  data/dailyMcqs.js   Java, web development, and React practice sets
+  components/         IT pathways, daily practice, Header, Contact, Footer
   index.css           all styling
 public/favicon.svg
 ```

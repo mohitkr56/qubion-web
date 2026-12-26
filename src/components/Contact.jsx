@@ -27,11 +27,6 @@ export default function Contact() {
             <span className="tag">Contact</span>
             <h2>Tell us what you need. We reply on WhatsApp.</h2>
             <p>The first conversation is free. Share your idea and we will suggest the simplest way to start.</p>
-            <ul className="details">
-              <li><span>PHONE</span>{site.phoneDisplay}</li>
-              <li><span>EMAIL</span>{site.email}</li>
-              <li><span>LOCATION</span>{site.city}</li>
-            </ul>
           </div>
 
           <form className="form" onSubmit={handleSubmit}>

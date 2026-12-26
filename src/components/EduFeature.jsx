@@ -16,6 +16,9 @@ export default function EduFeature({ feature }) {
         <section className="edu-feature-hero">
           <div className="wrap">
             <a className="edu-back-link" href="/edu">&larr; QUBION Edu overview</a>
+            {['test-series', 'payments'].includes(feature.slug) && (
+              <span className="tag">Coming soon</span>
+            )}
             <span className="tag">
               {feature.slug === 'courses' ? 'QUBION Edu · Course pathways' : `QUBION Edu · Feature 0${feature.index}`}
             </span>
@@ -45,7 +48,7 @@ export default function EduFeature({ feature }) {
           <section className="section edu-feature-details">
             <div className="wrap">
               <div className="sec-head">
-                <span className="tag">Built around your teaching</span>
+                <span className="tag">Built around IT careers</span>
                 <h2>{feature.linkTitle}, made more straightforward.</h2>
                 <p>{feature.text}</p>
               </div>
@@ -64,8 +67,8 @@ export default function EduFeature({ feature }) {
           <div className="wrap edu-cta">
             <div>
               <span className="tag">QUBION Edu is building now</span>
-              <h2>Help shape the learning experience.</h2>
-              <p>Tell us what you teach and what your learners need.</p>
+              <h2>Build toward your next IT role.</h2>
+              <p>Tell us which IT skills you want to build and what would help you progress.</p>
             </div>
             <a className="btn solid" href="/edu">Explore QUBION Edu</a>
           </div>

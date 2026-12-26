@@ -28,42 +28,21 @@ export default function EduCoursePathway({ pathway }) {
           <div className="wrap">
             <header className="edu-course-heading">
               <span className="edu-course-eyebrow">{pathway.eyebrow}</span>
-              <h2>{pathway.semesters ? 'Representative B.Tech CSE syllabus' : 'Courses in this pathway'}</h2>
-              <p>
-                {pathway.semesters
-                  ? 'This eight-semester outline is a general reference. Subject names, order, and electives vary by university, regulation, and specialization; follow your institution’s official syllabus.'
-                  : 'Explore the programs designed to support your next learning goal.'}
-              </p>
+              <h2>Courses in this pathway</h2>
+              <p>Explore the planned courses designed to build practical skills for IT roles.</p>
             </header>
-            {pathway.semesters ? (
-              <div className="grid edu-semester-grid">
-                {pathway.semesters.map((semester, index) => (
-                  <article className="card edu-semester-card" key={semester.name}>
-                    <div className="edu-course-card-top">
-                      <span className="edu-course-number">{pathway.number}.{String(index + 1).padStart(2, '0')}</span>
-                      <span className="pill build">Semester outline</span>
-                    </div>
-                    <h3>{semester.name}</h3>
-                    <ul>
-                      {semester.subjects.map((subject) => <li key={subject}>{subject}</li>)}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="grid edu-course-grid">
-                {pathway.courses.map((course, index) => (
-                  <article className="card edu-course-card" key={course.title}>
-                    <div className="edu-course-card-top">
-                      <span className="edu-course-number">{pathway.number}.{String(index + 1).padStart(2, '0')}</span>
-                      <span className="pill build">Planned pathway</span>
-                    </div>
-                    <h3>{course.title}</h3>
-                    <p>{course.description}</p>
-                  </article>
-                ))}
-              </div>
-            )}
+            <div className="grid edu-course-grid">
+              {pathway.courses.map((course, index) => (
+                <article className="card edu-course-card" key={course.title}>
+                  <div className="edu-course-card-top">
+                    <span className="edu-course-number">{pathway.number}.{String(index + 1).padStart(2, '0')}</span>
+                    <span className="pill build">Planned pathway</span>
+                  </div>
+                  <h3>{course.title}</h3>
+                  <p>{course.description}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -71,8 +50,8 @@ export default function EduCoursePathway({ pathway }) {
           <div className="wrap edu-cta">
             <div>
               <span className="tag">QUBION Edu is building now</span>
-              <h2>Take the next step in your learning.</h2>
-              <p>Tell us what you are working toward and what support you need.</p>
+              <h2>Take the next step toward an IT role.</h2>
+              <p>Tell us which IT skills you are building and what support you need.</p>
             </div>
             <a className="btn solid" href="/#contact">Get in touch</a>
           </div>

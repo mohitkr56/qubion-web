@@ -9,7 +9,7 @@ export const site = {
   // Example: '919876543210'
   whatsapp: '918436990394',
   telegram: '',
-  phoneDisplay: '+91 9126116119',
+  phoneDisplay: '+91 8436990394',
   email: 'anandsaha6088@gmail.com',
   city: 'Bengaluru, India',
 
@@ -18,15 +18,15 @@ export const site = {
 
 export const eduHero = {
   headline: 'Learn. Practise. Get ready.',
-  subtext: 'Free daily practice for IT careers: Java, web development and React, with clear explanations.',
+  subtext: 'Free daily Java practice with clear explanations, alongside a planned full-stack developer program.',
   primaryButton: { text: 'Start free practice', href: '/edu/daily-mcqs' },
-  secondaryButton: { text: 'Explore courses', href: '/edu/courses' },
+  secondaryButton: { text: 'View the program', href: '/edu/courses' },
 }
 
 export const eduHowItWorks = {
   heading: 'How it works',
   steps: [
-    { number: '1', title: 'Choose your goal' },
+    { number: '1', title: 'Explore the Java program' },
     { number: '2', title: 'Practise daily with MCQs' },
     { number: '3', title: 'Revise with explanations' },
   ],
@@ -40,21 +40,23 @@ export const eduFaq = {
       answer: 'The practice sets currently available are free starter sets.',
     },
     {
-      question: 'Which IT skills can I practise?',
-      answer: 'Daily practice currently offers free starter sets in Java, web development, and React. Course pathways cover a broader range of IT roles and skills.',
+      question: 'What does the Java Developer Program cover?',
+      answer: 'The planned program covers Java foundations, object-oriented programming, Core Java, databases, developer tools, Spring Boot and REST, frontend basics, and a capstone project with interview preparation.',
     },
     {
       question: 'Do I need to sign up?',
       answer: 'No. You can try the available starter practice sets without creating an account.',
     },
     {
-      question: 'When will IT test series and payments be available?',
+      question: 'When will test series and payments be available?',
       answer: 'There is no confirmed start date. Test series and payments are planned and are not available yet.',
     },
   ],
 }
 
 export const educator = {
+  sectionTag: 'Your educator',
+  sectionHeading: 'Learn from your educator',
   name: 'Educator Name',
   role: 'IT educator and mentor',
   bio: 'Guiding learners through practical IT skills.',
@@ -147,3 +149,166 @@ export const steps = [
   { title: 'Build', text: 'You see progress early and can ask for changes as we go.' },
   { title: 'Launch', text: 'Your site goes live, and we stay available for updates and support.' },
 ]
+
+export const eduSiteCopy = {
+  navigation: {
+    brandName: 'QUBION Edu',
+    brandLabel: 'QUBION Edu home',
+    brandSubtext: 'by QUBION Technology',
+    links: [
+      { label: 'Home', to: '/' },
+      { label: 'Program', to: '/program' },
+      { label: 'Practice', to: '/practice' },
+      { label: 'About', to: '/about' },
+      { label: 'Contact', to: '/contact' },
+    ],
+    menuLabel: 'Main navigation',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
+    action: 'Start free practice',
+  },
+  footer: 'QUBION Edu is a product of QUBION Technology.',
+  whatsapp: {
+    message: 'Hello QUBION Edu, I would like to know more.',
+    label: 'Chat with QUBION Edu on WhatsApp',
+    button: 'WhatsApp',
+  },
+  metadata: {
+    home: {
+      title: 'QUBION Edu | Java Developer Program',
+      description: 'Explore the planned Java Developer Program and try free Java MCQ practice with clear explanations.',
+    },
+    program: {
+      title: 'Java Developer Program | QUBION Edu',
+      description: 'Explore eight planned Java Developer Program modules, from Java foundations to a full-stack capstone.',
+    },
+    practice: {
+      title: 'Daily Java MCQ Practice | QUBION Edu',
+      description: 'Practise Java with free starter MCQ sets across six subjects and review clear explanations.',
+    },
+    about: {
+      title: 'About | QUBION Edu',
+      description: 'Meet the educator behind QUBION Edu and learn about its connection to QUBION Technology.',
+    },
+    contact: {
+      title: 'Contact | QUBION Edu',
+      description: 'Contact QUBION Edu by phone, email, or WhatsApp about Java learning and practice.',
+    },
+    notFound: {
+      title: 'Page not found | QUBION Edu',
+      description: 'The page you requested could not be found. Return to QUBION Edu home.',
+    },
+  },
+  home: {
+    hero: {
+      eyebrow: 'QUBION Edu · Java Developer Program',
+      heading: 'Build practical Java skills, one step at a time.',
+      description: 'Explore a planned Java Developer Program and practise with free Java question sets.',
+      programButton: 'Explore the program',
+      practiceButton: 'Start free practice',
+    },
+    highlights: {
+      eyebrow: 'Why this program',
+      heading: 'Learn by building a strong foundation.',
+      cards: [
+        { title: 'A clear learning path', text: 'Move from Java foundations through backend, frontend, and a full-stack capstone.' },
+        { title: 'Practice as you learn', text: 'Use free Java MCQ starter sets and explanations to revisit core concepts.' },
+        { title: 'Practical outcomes', text: 'Build project skills and prepare for developer interviews along the way.' },
+      ],
+    },
+    modules: {
+      eyebrow: 'Program preview',
+      heading: 'Eight modules, one practical pathway.',
+      description: 'Preview the planned Java Developer Program from foundational concepts to project and interview preparation.',
+      button: 'See full program',
+    },
+    practice: {
+      eyebrow: 'Free starter practice',
+      heading: 'Put Java concepts into practice.',
+      description: 'Try a short subject-based MCQ set, check your answers, and review explanations at your own pace.',
+      button: 'Start practice',
+    },
+    closing: {
+      eyebrow: 'Take the next step',
+      heading: 'Ready to explore Java development?',
+      description: 'See the planned program or get in touch with your questions about learning Java.',
+      button: 'Contact QUBION Edu',
+    },
+  },
+  program: {
+    homeLink: 'QUBION Edu home',
+    eyebrow: 'QUBION Edu · Java Developer Program',
+    askButton: 'Ask about the program',
+    practiceButton: 'Practise Java MCQs',
+    modulesHeading: 'Modules in the program',
+    modulesDescription: 'A planned progression from Java foundations through a full-stack capstone and interview preparation.',
+    plannedLabel: 'Planned pathway',
+    closingEyebrow: 'QUBION Edu is building now',
+    closingHeading: 'Take the next step toward a Java developer role.',
+    closingDescription: 'Tell us about your Java learning goals and what support you need.',
+    contactButton: 'Get in touch',
+  },
+  practicePage: {
+    eyebrow: 'Free Java starter sets',
+    heading: 'Daily Java practice',
+    description: 'Choose a subject, answer a short set of questions, and review explanations as you practise.',
+  },
+  practiceUI: {
+    eyebrow: 'A short practice session',
+    heading: 'Choose a Java subject to practise',
+    description: 'Practise Java programming with a short MCQ set and clear explanations for every answer.',
+    chooseSubject: 'Choose a subject',
+    subjectWise: 'Subject-wise practice',
+    subjectGroupLabel: '{track} subjects',
+    subjectCountLabel: '{count} MCQs · Practice set',
+    practiceLabel: 'practice',
+    mcqs: 'MCQs',
+    practiceSet: 'Practice set',
+    dailyStreak: 'Daily streak',
+    day: 'day',
+    days: 'days',
+    lastScores: 'Last 5 scores',
+    noCompletedSets: 'No completed sets yet.',
+    explorePathway: 'Explore this pathway',
+    setComplete: 'Set complete',
+    scoreHeading: 'Your {subject} score',
+    perfectResult: 'Excellent work. You answered every question correctly.',
+    reviewResult: 'Review the explanations, then try the set again to reinforce what you learned.',
+    tryAgain: 'Try this set again',
+    questionProgress: 'Question {current} of {total}',
+    correctCount: '{score} correct',
+    progressLabel: 'Practice progress',
+    correctFeedback: 'That’s right.',
+    incorrectFeedback: 'Not quite — review the concept.',
+    showResult: 'See your result',
+    nextQuestion: 'Next question',
+    checkAnswer: 'Check answer',
+    practiceNote: 'Free starter practice set · Use the explanations to review Java programming concepts.',
+  },
+  aboutPage: {
+    productStatement: 'QUBION Edu is a product of QUBION Technology.',
+    productHeading: 'About QUBION Edu',
+  },
+  contactPage: {
+    tag: 'Contact',
+    heading: 'Tell us what you need. We reply on WhatsApp.',
+    description: 'Share your Java learning goals or questions, and we will get back to you on WhatsApp.',
+    phoneLabel: 'Phone',
+    emailLabel: 'Email',
+    locationLabel: 'Location',
+    yourName: 'Your name',
+    namePlaceholder: 'Full name',
+    needLabel: 'I need',
+    messageLabel: 'Details (optional)',
+    messagePlaceholder: 'Tell us what you would like to know about the program or practice.',
+    sendButton: 'Send on WhatsApp',
+    needs: ['Java Developer Program', 'Free Java practice', 'Something else'],
+    whatsappGreeting: 'Hello QUBION Edu, my name is {name}.',
+    whatsappNeed: 'I am interested in: {need}.',
+  },
+  notFound: {
+    heading: 'Page not found',
+    description: 'The page you’re looking for doesn’t exist.',
+    homeButton: 'Back to home',
+  },
+}

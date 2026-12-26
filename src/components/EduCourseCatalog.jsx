@@ -2,7 +2,7 @@ import courseCatalog from '../data/courseCatalog.js'
 
 export default function EduCourseCatalog() {
   return (
-    <section className="section edu-course-catalog" aria-label="QUBION Edu course pathways">
+    <section className="section edu-course-catalog" aria-label="Java Developer Program">
       <div className="wrap">
         <div className="grid edu-course-pathways">
           {courseCatalog.filter((group) => group.path).map((group) => (

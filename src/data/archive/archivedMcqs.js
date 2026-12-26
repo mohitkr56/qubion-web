@@ -3,7 +3,6 @@ const archivedMcqTracks = [
     id: 'teaching-careers',
     title: 'Teaching Careers',
     subtitle: 'CTET · STET · PGT · TGT · PRT',
-    courseHref: '/edu/courses/teaching-careers',
     questions: [
       {
         topic: 'Child Development & Pedagogy',
@@ -98,7 +97,6 @@ const archivedMcqTracks = [
     id: 'btech-students',
     title: 'B.Tech CSE',
     subtitle: 'Operating Systems · DBMS · Data Structures',
-    courseHref: '/edu/courses/btech-students',
     questions: [
       {
         topic: 'Operating Systems',
@@ -171,6 +169,73 @@ const archivedMcqTracks = [
         options: ['Queue', 'Stack', 'Graph', 'Hash table'],
         answer: 1,
         explanation: 'Function calls use a call stack: the most recently called function returns first, following last-in, first-out order.',
+      },
+    ],
+  },
+  {
+    id: 'html-web-development',
+    title: 'HTML & Web Development',
+    subtitle: 'HTML foundations',
+    questions: [
+      {
+        topic: 'HTML & Web Development',
+        level: 'Foundation',
+        prompt: 'Which HTML element is intended for the primary, unique content of a page?',
+        options: ['<main>', '<aside>', '<footer>', '<small>'],
+        answer: 0,
+        explanation: 'The semantic <main> element identifies the document’s dominant content, helping browsers and assistive technologies understand page structure.',
+      },
+      {
+        topic: 'HTML & Web Development',
+        level: 'Foundation',
+        prompt: 'What should the alt attribute on an informative image provide?',
+        options: ['A concise text alternative describing the image’s relevant information', 'A CSS rule for resizing the image', 'A caption that is always visible below the image', 'A browser-specific loading instruction'],
+        answer: 0,
+        explanation: 'Useful alternative text communicates an informative image’s purpose or content to people who cannot see it; decorative images can use empty alt text.',
+      },
+      {
+        topic: 'HTML & Web Development',
+        level: 'Foundation',
+        prompt: 'How can a form label be programmatically associated with a text input?',
+        options: ['Give the label a for value matching the input id', 'Place the label after the closing html tag', 'Set the input name to the word label', 'Add a title attribute only to the form'],
+        answer: 0,
+        explanation: 'A label’s for attribute should match the associated input’s id so assistive technologies can identify the field label.',
+      },
+    ],
+  },
+  {
+    id: 'react-development',
+    title: 'React Development',
+    subtitle: 'Core concepts',
+    questions: [
+      {
+        topic: 'React Development',
+        level: 'Core concept',
+        prompt: 'In a React function component, what is the usual purpose of state?',
+        options: [
+          'To store values that can change and affect the rendered interface',
+          'To replace all HTML elements in the browser',
+          'To make a component run only once, regardless of its inputs',
+          'To automatically save data to a remote database',
+        ],
+        answer: 0,
+        explanation: 'State represents component data that can change over time; updating it schedules a render so the interface can reflect the new value.',
+      },
+      {
+        topic: 'React Development',
+        level: 'Core concept',
+        prompt: 'Why should list items in React be given stable keys?',
+        options: ['They help React identify items across renders', 'They automatically encrypt each item', 'They prevent components from receiving props', 'They replace the need for unique data'],
+        answer: 0,
+        explanation: 'Stable keys help React match items between renders, which supports correct and efficient updates when a list changes.',
+      },
+      {
+        topic: 'React Development',
+        level: 'Core concept',
+        prompt: 'How should a React component generally treat props it receives?',
+        options: ['As read-only inputs from its parent', 'As values to mutate directly during rendering', 'As a guaranteed persistent database', 'As event handlers that must always be removed'],
+        answer: 0,
+        explanation: 'Props are read-only inputs. A component should not mutate them; changes should be represented through parent updates or local state.',
       },
     ],
   },

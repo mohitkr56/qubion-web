@@ -20,7 +20,7 @@ export default function EduFeature({ feature }) {
               <span className="tag">Coming soon</span>
             )}
             <span className="tag">
-              {feature.slug === 'courses' ? 'QUBION Edu · Course pathways' : `QUBION Edu · Feature 0${feature.index}`}
+              {feature.slug === 'courses' ? 'QUBION Edu · Java Developer Program' : `QUBION Edu · Feature 0${feature.index}`}
             </span>
             <h1>{feature.heading}</h1>
             <p className="lead">{feature.description}</p>
@@ -28,7 +28,7 @@ export default function EduFeature({ feature }) {
               {feature.slug === 'daily-mcqs' ? (
                 <>
                   <a className="btn solid" href="#daily-practice">Start a practice set</a>
-                  <a className="btn ghost" href="/edu/courses">Explore course pathways</a>
+                  <a className="btn ghost" href="/edu/courses">Explore Java Developer Program</a>
                 </>
               ) : (
                 <>
@@ -48,7 +48,7 @@ export default function EduFeature({ feature }) {
           <section className="section edu-feature-details">
             <div className="wrap">
               <div className="sec-head">
-                <span className="tag">Built around IT careers</span>
+                <span className="tag">Built around Java learning</span>
                 <h2>{feature.linkTitle}, made more straightforward.</h2>
                 <p>{feature.text}</p>
               </div>
@@ -67,8 +67,8 @@ export default function EduFeature({ feature }) {
           <div className="wrap edu-cta">
             <div>
               <span className="tag">QUBION Edu is building now</span>
-              <h2>Build toward your next IT role.</h2>
-              <p>Tell us which IT skills you want to build and what would help you progress.</p>
+              <h2>Build toward a Java developer role.</h2>
+              <p>Tell us which Java skills you want to build and what would help you progress.</p>
             </div>
             <a className="btn solid" href="/edu">Explore QUBION Edu</a>
           </div>

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { site } from '../data/site.js'
+import { eduSiteCopy, site } from '../data/site.js'
 
-const needs = ['Business website', 'Custom software', 'Java training', 'Online presence setup', 'Something else']
+const copy = eduSiteCopy.contactPage
+const needs = copy.needs
 
 export default function Contact() {
   const [name, setName] = useState('')
@@ -12,8 +13,8 @@ export default function Contact() {
   function handleSubmit(e) {
     e.preventDefault()
     const text =
-      `Hello ${site.name}, my name is ${name || '(name)'}.\n` +
-      `I am interested in: ${need}.\n` +
+      `${copy.whatsappGreeting.replace('{name}', name || '(name)')}\n` +
+      `${copy.whatsappNeed.replace('{need}', need)}\n` +
       (message ? `${message}` : '')
     const url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`
     window.open(url, '_blank', 'noopener')
@@ -24,26 +25,31 @@ export default function Contact() {
       <div className="wrap">
         <div className="contact">
           <div>
-            <span className="tag">Contact</span>
-            <h2>Tell us what you need. We reply on WhatsApp.</h2>
-            <p>The first conversation is free. Share your idea and we will suggest the simplest way to start.</p>
+            <span className="tag">{copy.tag}</span>
+            <h2>{copy.heading}</h2>
+            <p>{copy.description}</p>
+            <ul className="ticks">
+              <li><strong>{copy.phoneLabel}:</strong> <a href={`tel:${site.phoneDisplay.replace(/[^\d+]/g, '')}`}>{site.phoneDisplay}</a></li>
+              <li><strong>{copy.emailLabel}:</strong> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+              <li><strong>{copy.locationLabel}:</strong> {site.city}</li>
+            </ul>
           </div>
 
           <form className="form" onSubmit={handleSubmit}>
-            <label htmlFor="name">Your name</label>
-            <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" autoComplete="name" />
+            <label htmlFor="name">{copy.yourName}</label>
+            <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={copy.namePlaceholder} autoComplete="name" />
 
-            <label htmlFor="need">I need</label>
+            <label htmlFor="need">{copy.needLabel}</label>
             <select id="need" value={need} onChange={(e) => setNeed(e.target.value)}>
               {needs.map((n) => (
                 <option key={n}>{n}</option>
               ))}
             </select>
 
-            <label htmlFor="message">Details (optional)</label>
-            <textarea id="message" rows="4" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Tell us a little about your business" />
+            <label htmlFor="message">{copy.messageLabel}</label>
+            <textarea id="message" rows="4" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={copy.messagePlaceholder} />
 
-            <button className="btn solid" type="submit">Send on WhatsApp</button>
+            <button className="btn solid" type="submit">{copy.sendButton}</button>
           </form>
         </div>
       </div>

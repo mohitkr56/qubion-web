@@ -1,7 +1,7 @@
-import { site } from '../data/site.js'
+import { eduSiteCopy, site } from '../data/site.js'
 
 export default function WhatsAppButton() {
-  const message = 'Hello QUBION Technology, I would like to know more.'
+  const { message, label, button } = eduSiteCopy.whatsapp
   const href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`
 
   return (
@@ -10,9 +10,9 @@ export default function WhatsAppButton() {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with QUBION Technology on WhatsApp"
+      aria-label={label}
     >
-      WhatsApp
+      {button}
     </a>
   )
 }

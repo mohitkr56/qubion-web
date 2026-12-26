@@ -1,7 +1,14 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import dailyMcqTracks from '../data/dailyMcqs.js'
+import { eduSiteCopy } from '../data/site.js'
 
 const DAILY_MCQ_STORAGE_KEY = 'qubion-edu-daily-mcqs-progress'
+const copy = eduSiteCopy.practiceUI
+
+function fillCopy(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '')
+}
 
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear()
@@ -128,17 +135,17 @@ export default function EduDailyMcqs() {
     <section id="daily-practice" className="section edu-course-catalog daily-mcqs-section" aria-labelledby="daily-practice-heading">
       <div className="wrap">
         <header className="edu-course-heading">
-          <span className="edu-course-eyebrow">A short practice session</span>
-          <h2 id="daily-practice-heading">Choose an IT career subject to practise</h2>
-          <p>Focus on a subject with a short MCQ set and clear explanations for every answer.</p>
+          <span className="edu-course-eyebrow">{copy.eyebrow}</span>
+          <h2 id="daily-practice-heading">{copy.heading}</h2>
+          <p>{copy.description}</p>
         </header>
 
         <div className="daily-subject-picker" aria-labelledby="daily-subject-heading">
           <div className="daily-subject-heading">
-            <h3 id="daily-subject-heading">Choose a subject</h3>
-            <span>Subject-wise practice</span>
+            <h3 id="daily-subject-heading">{copy.chooseSubject}</h3>
+            <span>{copy.subjectWise}</span>
           </div>
-          <div className="daily-subject-grid" role="group" aria-label={`${track.title} subjects`}>
+          <div className="daily-subject-grid" role="group" aria-label={fillCopy(copy.subjectGroupLabel, { track: track.title })}>
             {topics.map((topic, index) => {
               const questionCount = track.questions.filter((item) => item.topic === topic).length
               return (
@@ -152,7 +159,7 @@ export default function EduDailyMcqs() {
                   <span className="daily-track-index">0{index + 1}</span>
                   <span className="daily-subject-copy">
                     <strong>{topic}</strong>
-                    <span>{questionCount} MCQs · Practice set</span>
+                    <span>{fillCopy(copy.subjectCountLabel, { count: questionCount })}</span>
                   </span>
                 </button>
               )
@@ -162,11 +169,11 @@ export default function EduDailyMcqs() {
 
         <section className="card daily-history-summary" aria-labelledby="daily-history-heading">
           <div className="daily-history-streak">
-            <span className="daily-history-label">Daily streak</span>
-            <strong>{dailyStreak} {dailyStreak === 1 ? 'day' : 'days'}</strong>
+            <span className="daily-history-label">{copy.dailyStreak}</span>
+            <strong>{dailyStreak} {dailyStreak === 1 ? copy.day : copy.days}</strong>
           </div>
           <div className="daily-history-scores">
-            <h3 id="daily-history-heading">Last 5 scores</h3>
+            <h3 id="daily-history-heading">{copy.lastScores}</h3>
             {recentScores.length > 0 ? (
               <ol>
                 {recentScores.map((record, index) => (
@@ -177,7 +184,7 @@ export default function EduDailyMcqs() {
                 ))}
               </ol>
             ) : (
-              <p>No completed sets yet.</p>
+              <p>{copy.noCompletedSets}</p>
             )}
           </div>
         </section>
@@ -185,37 +192,37 @@ export default function EduDailyMcqs() {
         <article className="card daily-quiz-panel" aria-labelledby="daily-quiz-title">
           <div className="daily-quiz-intro">
             <div>
-              <span className="tag">{track.title} practice</span>
-              <h3 id="daily-quiz-title">{selectedTopic} practice</h3>
+              <span className="tag">{track.title} {copy.practiceLabel}</span>
+              <h3 id="daily-quiz-title">{selectedTopic} {copy.practiceLabel}</h3>
             </div>
-            <a className="daily-pathway-link" href={track.courseHref}>
-              Explore this pathway <span aria-hidden="true">&rarr;</span>
-            </a>
+            <Link className="daily-pathway-link" to={track.courseHref}>
+              {copy.explorePathway} <span aria-hidden="true">&rarr;</span>
+            </Link>
           </div>
 
           {completed ? (
             <div className="daily-result" aria-live="polite">
-              <span className="pill build">Set complete</span>
-              <h3>Your {selectedTopic} score</h3>
+              <span className="pill build">{copy.setComplete}</span>
+              <h3>{fillCopy(copy.scoreHeading, { subject: selectedTopic })}</h3>
               <p className="daily-result-score">{score} <span>/ {selectedQuestions.length}</span></p>
               <p>
                 {score === selectedQuestions.length
-                  ? 'Excellent work. You answered every question correctly.'
-                  : 'Review the explanations, then try the set again to reinforce what you learned.'}
+                  ? copy.perfectResult
+                  : copy.reviewResult}
               </p>
-              <button className="btn solid" type="button" onClick={resetPractice}>Try this set again</button>
+              <button className="btn solid" type="button" onClick={resetPractice}>{copy.tryAgain}</button>
             </div>
           ) : (
             <>
               <div className="daily-quiz-progress">
                 <div className="daily-progress-labels">
-                  <span>Question {questionIndex + 1} of {selectedQuestions.length}</span>
-                  <span>{score} correct</span>
+                  <span>{fillCopy(copy.questionProgress, { current: questionIndex + 1, total: selectedQuestions.length })}</span>
+                  <span>{fillCopy(copy.correctCount, { score })}</span>
                 </div>
                 <div
                   className="daily-progress-track"
                   role="progressbar"
-                  aria-label="Practice progress"
+                  aria-label={copy.progressLabel}
                   aria-valuemin={0}
                   aria-valuemax={selectedQuestions.length}
                   aria-valuenow={questionIndex + (answerChecked ? 1 : 0)}
@@ -260,7 +267,7 @@ export default function EduDailyMcqs() {
 
               {answerChecked && (
                 <div className={`daily-feedback ${answerIsCorrect ? 'is-correct' : 'is-incorrect'}`} role="status">
-                  <strong>{answerIsCorrect ? 'That’s right.' : 'Not quite — review the concept.'}</strong>
+                  <strong>{answerIsCorrect ? copy.correctFeedback : copy.incorrectFeedback}</strong>
                   <p>{question.explanation}</p>
                 </div>
               )}
@@ -268,18 +275,18 @@ export default function EduDailyMcqs() {
               <div className="daily-quiz-actions">
                 {answerChecked ? (
                   <button className="btn solid" type="button" onClick={moveToNextQuestion}>
-                    {questionIndex === selectedQuestions.length - 1 ? 'See your result' : 'Next question'}
+                    {questionIndex === selectedQuestions.length - 1 ? copy.showResult : copy.nextQuestion}
                   </button>
                 ) : (
                   <button className="btn solid" type="button" onClick={checkAnswer} disabled={selectedOption === null}>
-                    Check answer
+                    {copy.checkAnswer}
                   </button>
                 )}
               </div>
             </>
           )}
         </article>
-        <p className="daily-practice-note">Free starter practice set · Use the explanations to review Java, web development, and React concepts.</p>
+        <p className="daily-practice-note">{copy.practiceNote}</p>
       </div>
     </section>
   )

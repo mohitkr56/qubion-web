@@ -13,8 +13,8 @@ export default function Educator() {
     <section className="section edu-educator-section">
       <div className="wrap">
         <div className="sec-head">
-          <span className="tag">Your educator</span>
-          <h2>Learn from your educator</h2>
+          <span className="tag">{educator.sectionTag}</span>
+          <h2>{educator.sectionHeading}</h2>
         </div>
         <article className="card edu-educator-card">
           <div className="edu-educator-avatar">

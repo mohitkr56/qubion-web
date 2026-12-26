@@ -267,7 +267,10 @@ export default function EduDailyMcqs() {
 
               {answerChecked && (
                 <div className={`daily-feedback ${answerIsCorrect ? 'is-correct' : 'is-incorrect'}`} role="status">
-                  <strong>{answerIsCorrect ? copy.correctFeedback : copy.incorrectFeedback}</strong>
+                  <div className="daily-feedback-heading">
+                    <span className="feedback-status">{answerIsCorrect ? copy.passLabel : copy.failLabel}</span>
+                    <strong>{answerIsCorrect ? copy.correctFeedback : copy.incorrectFeedback}</strong>
+                  </div>
                   <p>{question.explanation}</p>
                 </div>
               )}

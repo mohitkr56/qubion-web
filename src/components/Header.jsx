@@ -74,7 +74,8 @@ export default function Header() {
                   className={({ isActive }) => (isActive ? 'active' : undefined)}
                   onClick={closeMenu}
                 >
-                  {item.label}
+                  <span className="file-tab-label">{item.fileLabel}</span>
+                  <span className="nav-link-text">{item.label}</span>
                 </NavLink>
               </li>
             ))}

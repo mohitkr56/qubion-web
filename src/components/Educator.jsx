@@ -1,4 +1,4 @@
-import { educator } from '../data/site.js'
+import { eduSiteCopy, educator } from '../data/site.js'
 
 const initials = educator.name
   .trim()

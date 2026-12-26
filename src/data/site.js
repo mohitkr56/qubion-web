@@ -152,22 +152,25 @@ export const steps = [
 
 export const eduSiteCopy = {
   navigation: {
-    brandName: 'QUBION Edu',
-    brandLabel: 'QUBION Edu home',
+    brandName: 'QUBION.edu',
+    brandLabel: 'QUBION.edu home',
     brandSubtext: 'by QUBION Technology',
     links: [
-      { label: 'Home', to: '/' },
-      { label: 'Program', to: '/program' },
-      { label: 'Practice', to: '/practice' },
-      { label: 'About', to: '/about' },
-      { label: 'Contact', to: '/contact' },
+      { label: 'Home', fileLabel: 'Home.java', to: '/' },
+      { label: 'Program', fileLabel: 'Program.java', to: '/program' },
+      { label: 'Practice', fileLabel: 'Practice.java', to: '/practice' },
+      { label: 'About', fileLabel: 'About.java', to: '/about' },
+      { label: 'Contact', fileLabel: 'Contact.java', to: '/contact' },
     ],
     menuLabel: 'Main navigation',
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
     action: 'Start free practice',
   },
-  footer: 'QUBION Edu is a product of QUBION Technology.',
+  footer: {
+    productStatement: 'QUBION Edu is a product of QUBION Technology.',
+    legalNotice: 'Java is a trademark of Oracle and/or its affiliates. QUBION Edu is not affiliated with Oracle.',
+  },
   whatsapp: {
     message: 'Hello QUBION Edu, I would like to know more.',
     label: 'Chat with QUBION Edu on WhatsApp',
@@ -202,10 +205,23 @@ export const eduSiteCopy = {
   home: {
     hero: {
       eyebrow: 'QUBION Edu · Java Developer Program',
-      heading: 'Build practical Java skills, one step at a time.',
+      heading: 'Become a Java Developer.',
       description: 'Explore a planned Java Developer Program and practise with free Java question sets.',
       programButton: 'Explore the program',
       practiceButton: 'Start free practice',
+      codeEditor: {
+        fileName: 'JavaDeveloper.java',
+        accessibleLabel: 'Java code example showing a Java developer class and learn method.',
+        lines: [
+          { parts: [{ text: 'public ', kind: 'keyword' }, { text: 'class ', kind: 'keyword' }, { text: 'JavaDeveloper', kind: 'type' }, { text: ' {' }] },
+          { parts: [{ text: '  ' }, { text: '@SuppressWarnings', kind: 'annotation' }, { text: '(' }, { text: '"unused"', kind: 'string' }, { text: ')' }] },
+          { parts: [{ text: '  ' }, { text: 'void ', kind: 'keyword' }, { text: 'learn() {' }] },
+          { parts: [{ text: '    ' }, { text: 'String', kind: 'type' }, { text: ' skill = ' }, { text: '"Java"', kind: 'string' }, { text: ';' }] },
+          { parts: [{ text: '    ' }, { text: 'System', kind: 'type' }, { text: '.out.println(skill);' }] },
+          { parts: [{ text: '  }' }] },
+          { parts: [{ text: '}' }] },
+        ],
+      },
     },
     highlights: {
       eyebrow: 'Why this program',
@@ -238,6 +254,7 @@ export const eduSiteCopy = {
   program: {
     homeLink: 'QUBION Edu home',
     eyebrow: 'QUBION Edu · Java Developer Program',
+    moduleFileLabel: 'Module{number}.java',
     askButton: 'Ask about the program',
     practiceButton: 'Practise Java MCQs',
     modulesHeading: 'Modules in the program',
@@ -280,6 +297,8 @@ export const eduSiteCopy = {
     progressLabel: 'Practice progress',
     correctFeedback: 'That’s right.',
     incorrectFeedback: 'Not quite — review the concept.',
+    passLabel: 'PASS',
+    failLabel: 'FAIL',
     showResult: 'See your result',
     nextQuestion: 'Next question',
     checkAnswer: 'Check answer',

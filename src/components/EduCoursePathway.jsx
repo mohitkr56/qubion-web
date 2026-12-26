@@ -28,13 +28,17 @@ export default function EduCoursePathway({ pathway }) {
           </header>
           <div className="grid edu-course-grid">
             {pathway.courses.map((course, index) => (
-              <article className="card edu-course-card" key={course.title}>
+              <article className="card edu-course-card module-file-card" key={course.title}>
                 <div className="edu-course-card-top">
-                  <span className="edu-course-number">{pathway.number}.{String(index + 1).padStart(2, '0')}</span>
+                  <span className="module-file-tab">{copy.moduleFileLabel.replace('{number}', String(index + 1).padStart(2, '0'))}</span>
                   <span className="pill build">{copy.plannedLabel}</span>
                 </div>
                 <h3>{course.title}</h3>
-                <p>{course.topics.join(' · ')}</p>
+                <ol className="module-code-lines">
+                  {course.topics.map((topic, topicIndex) => (
+                    <li key={topic}><span aria-hidden="true">{String(topicIndex + 1).padStart(2, '0')}</span><span>{topic}</span></li>
+                  ))}
+                </ol>
               </article>
             ))}
           </div>

@@ -7,7 +7,7 @@ export const site = {
   tagline: 'Learn Java step by step. Free lectures, notes and practice.',
 
   // Example: '919876543210'
-  whatsapp: '',
+  whatsapp: '918436990394',
   authProviders: {
     google: true,
     github: true,

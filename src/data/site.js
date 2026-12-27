@@ -21,8 +21,8 @@ export const site = {
     categoryId: '',
   },
   telegram: '',
-  phoneDisplay: '+91 xxxxx xxxxx',
-  email: 'xxxxx@xxxxx.com',
+  phoneDisplay: '+91 84369 90394',
+  email: 'anandsaha6066@gmail.com',
   city: 'Bengaluru, India',
 }
 
@@ -440,7 +440,7 @@ export const eduSiteCopy = {
   contactPage: {
     tag: 'Contact',
     heading: 'Contact QUBION Technology',
-    description: 'Share your Java learning goals or questions with QUBION Trainer.',
+    description: 'Share your learning goals or questions about either QUBION Trainer program.',
     phoneLabel: 'Phone',
     emailLabel: 'Email',
     locationLabel: 'Location',
@@ -450,7 +450,7 @@ export const eduSiteCopy = {
     messageLabel: 'Details (optional)',
     messagePlaceholder: 'Tell us what you would like to know about the program or practice.',
     sendButton: 'Send on WhatsApp',
-    needs: ['Java Developer Program', 'Free Java practice', 'Something else'],
+    needs: ['Java Developer Program', 'Software Testing Program', 'Free Java practice', 'Something else'],
     whatsappGreeting: 'Hello QUBION Trainer, my name is {name}.',
     whatsappNeed: 'I am interested in: {need}.',
   },

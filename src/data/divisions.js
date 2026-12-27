@@ -1,0 +1,38 @@
+export const divisions = [
+  {
+    id: 'business',
+    name: 'QUBION Business',
+    path: '/business',
+    tagline: 'Software and business solutions.',
+    description: 'Websites and custom software for business needs.',
+    icon: 'Briefcase',
+    highlights: ['Business websites', 'Custom software', 'Details shared when ready'],
+  },
+  {
+    id: 'teaching',
+    name: 'QUBION Teaching',
+    path: '/teaching',
+    tagline: 'Learn with a caring teacher.',
+    description: 'Classroom-style teaching, with details to be shared when ready.',
+    icon: 'Presentation',
+    highlights: ['Classroom-style lessons', 'Subjects coming soon', 'Batches coming soon'],
+  },
+  {
+    id: 'books',
+    name: 'QUBION Books',
+    path: '/books',
+    tagline: 'Stories, writing and reading.',
+    description: 'A place for book writing and reading novels.',
+    icon: 'BookOpen',
+    highlights: ['Writing projects', 'Novel reading', 'Reading list coming soon'],
+  },
+  {
+    id: 'trainer',
+    name: 'QUBION Trainer',
+    path: '/trainer',
+    tagline: 'Java training for learners.',
+    description: 'Java learning, practice and progress tracking.',
+    icon: 'GraduationCap',
+    highlights: ['Free Java topics', 'Practice and student dashboard', 'A structured learning path'],
+  },
+]

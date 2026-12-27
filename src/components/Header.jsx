@@ -1,27 +1,35 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { BookOpen, ClipboardList, Home, Info, Mail, Moon, Sun, UserRound } from 'lucide-react'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Moon, Sun } from 'lucide-react'
+import { authConfigured } from '../config/auth.js'
+import { useAuth } from '../lib/authContext.js'
+import { features, visibleDivisions } from '../config/rollout.js'
+import { divisions } from '../data/divisions.js'
 import { eduSiteCopy } from '../data/site.js'
-import supabase from '../lib/supabase.js'
 
-const navigationIcons = {
-  '/': Home,
-  '/program': BookOpen,
-  '/practice': ClipboardList,
-  '/about': Info,
-  '/contact': Mail,
-  '/account': UserRound,
-}
+const Avatar = authConfigured || import.meta.env.DEV ? lazy(() => import('./Avatar.jsx')) : null
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
   const menuButtonRef = useRef(null)
+  const accountMenuRef = useRef(null)
+  const accountMenuButtonRef = useRef(null)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const { pathname } = useLocation()
-  const { session } = useAuth()
+  const navigate = useNavigate()
+  const { session, user, profile, isPreview, previewHeader, signOut: authSignOut } = useAuth()
+  const headerUser = isPreview ? previewHeader?.user : user
+  const headerProfile = isPreview ? previewHeader?.profile : profile
   const copy = eduSiteCopy.navigation
+  const isTrainerPath = pathname === '/trainer'
+    || pathname.startsWith('/trainer/')
+    || pathname === '/program'
+    || pathname.startsWith('/program/')
+    || pathname === '/practice'
+    || pathname === '/account'
+  const visibleDivisionPaths = new Set(visibleDivisions(divisions).map((division) => division.path))
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 8)
@@ -33,6 +41,7 @@ export default function Header() {
 
   useEffect(() => {
     setMenuOpen(false)
+    setAccountMenuOpen(false)
   }, [pathname])
 
   useEffect(() => {
@@ -49,16 +58,57 @@ export default function Header() {
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [menuOpen])
 
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined
+
+    accountMenuRef.current?.querySelector('[role="menuitem"]')?.focus()
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setAccountMenuOpen(false)
+        accountMenuButtonRef.current?.focus()
+      }
+    }
+    const closeOutside = (event) => {
+      if (!accountMenuRef.current?.contains(event.target)) setAccountMenuOpen(false)
+    }
+
+    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOutside)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+    }
+  }, [accountMenuOpen])
+
   const closeMenu = () => setMenuOpen(false)
-  const signOut = async () => {
-    if (!supabase) return
+  const handleSignOut = async () => {
     try {
-      const { error } = await supabase.auth.signOut()
-      if (error) return
+      const result = await authSignOut()
+      if (result?.previewOnly) {
+        closeMenu()
+        setAccountMenuOpen(false)
+        return
+      }
     } catch {
       return
     }
     closeMenu()
+    setAccountMenuOpen(false)
+    navigate('/', { replace: true })
+  }
+  const handleAccountMenuKeyDown = (event) => {
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End']
+    if (!keys.includes(event.key)) return
+    const items = [...(accountMenuRef.current?.querySelectorAll('[role="menuitem"]') ?? [])]
+    if (!items.length) return
+    event.preventDefault()
+    const currentIndex = items.indexOf(document.activeElement)
+    const nextIndex = event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? items.length - 1
+        : (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+    items[nextIndex]?.focus()
   }
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark'
@@ -82,7 +132,7 @@ export default function Header() {
       <div className="nav">
         <Link className="brand" to="/" aria-label={copy.brandLabel} onClick={closeMenu}>
           <span className="brand-mark">
-            <img src="/brand/logo-mark-256.png" width="40" height="40" alt="QUBION logo" />
+            <img src="/brand/logo-mark-256.png" width="40" height="40" alt="QUBION" />
           </span>
           <span>
             {copy.brandName}<small>{copy.brandSubtext}</small>
@@ -107,31 +157,65 @@ export default function Header() {
           aria-label={copy.menuLabel}
         >
           <ul>
-            {copy.links.filter((item) => item.authOnly !== 'signed-out' || !session).map((item) => {
-              const Icon = navigationIcons[item.to]
+            {copy.links.filter((item) => {
+              if (item.authOnly === 'signed-out' && session) return false
+              const division = divisions.find((entry) => entry.path === item.to)
+              return !division || visibleDivisionPaths.has(item.to)
+            }).map((item) => {
+              const isActive = item.to === '/trainer'
+                ? isTrainerPath
+                : item.to === '/'
+                  ? pathname === '/'
+                  : pathname === item.to
 
               return (
                 <li key={item.to}>
-                  <NavLink
+                  <Link
                     to={item.to}
-                    end={item.to === '/'}
-                    className={({ isActive }) => (isActive ? 'active' : undefined)}
+                    className={isActive ? 'active' : undefined}
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={closeMenu}
                   >
-                    <Icon className="nav-link-icon" aria-hidden="true" />
                     <span className="nav-link-text">{item.label}</span>
-                  </NavLink>
+                  </Link>
                 </li>
               )
             })}
           </ul>
-          {session && (
-            <button className="nav-signout" type="button" onClick={signOut}>
-              {copy.signOut}
-            </button>
+          {features.login && authConfigured && !session && (
+            <Link className="nav-auth-link" to="/login" onClick={closeMenu}>Log in</Link>
           )}
-          <Link className="btn solid sm nav-action" to="/practice" onClick={closeMenu}>
-            {copy.action}
+          {(features.login && authConfigured && user || isPreview && headerUser) && Avatar && (
+            <div className="nav-account-control" ref={accountMenuRef}>
+              <button
+                ref={accountMenuButtonRef}
+                className="profile-menu-trigger"
+                type="button"
+                aria-label="Open account menu"
+                aria-haspopup="menu"
+                aria-expanded={accountMenuOpen}
+                onClick={() => setAccountMenuOpen((open) => !open)}
+              >
+                <Suspense fallback={<span className="profile-avatar-fallback" aria-hidden="true" />}>
+                  <Avatar id={headerProfile?.avatar_id} name={headerProfile?.display_name || headerUser.user_metadata?.full_name || headerUser.user_metadata?.name || headerUser.email || 'User'} size={34} />
+                </Suspense>
+              </button>
+              {accountMenuOpen && (
+                <div className="profile-menu" role="menu" aria-label="Account menu" onKeyDown={handleAccountMenuKeyDown}>
+                  <Link role="menuitem" to="/account" onClick={() => setAccountMenuOpen(false)}>My progress</Link>
+                  <Link role="menuitem" to="/profile" onClick={() => setAccountMenuOpen(false)}>Profile</Link>
+                  <button role="menuitem" type="button" onClick={handleSignOut}>Log out</button>
+                </div>
+              )}
+            </div>
+          )}
+          <Link
+            className="btn solid sm nav-action"
+            to="/contact"
+            aria-current={pathname === '/contact' ? 'page' : undefined}
+            onClick={closeMenu}
+          >
+            Contact
           </Link>
           <button
             className="theme-toggle"

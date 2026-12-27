@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { packages, site } from '../data/site.js'
+import { getWhatsAppLink } from '../lib/contact.js'
 
 export default function Packages() {
   return (
@@ -11,7 +13,7 @@ export default function Packages() {
         <div className="grid">
           {packages.map((pkg) => {
             const message = `Hello ${site.name}, I'm interested in the ${pkg.name} package.`
-            const href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`
+            const href = getWhatsAppLink(message)
 
             return (
               <article className="card" key={pkg.name}>
@@ -23,11 +25,11 @@ export default function Packages() {
                   ))}
                 </ul>
                 <p>{pkg.price}</p>
-                {site.whatsapp && (
+                {href ? (
                   <a className="btn solid" href={href} target="_blank" rel="noopener noreferrer">
                     Choose this
                   </a>
-                )}
+                ) : <Link className="btn solid" to="/contact">Contact us</Link>}
               </article>
             )
           })}

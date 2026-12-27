@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.pages.dev/</loc></url>
+  <url><loc>https://example.pages.dev/about</loc></url>
+  <url><loc>https://example.pages.dev/contact</loc></url>
+  <url><loc>https://example.pages.dev/privacy</loc></url>
+  <url><loc>https://example.pages.dev/trainer</loc></url>
+  <url><loc>https://example.pages.dev/program</loc></url>
+  <url><loc>https://example.pages.dev/program/java-foundations</loc></url>
+  <url><loc>https://example.pages.dev/program/object-oriented-programming</loc></url>
+  <url><loc>https://example.pages.dev/program/core-java</loc></url>
+  <url><loc>https://example.pages.dev/program/databases</loc></url>
+  <url><loc>https://example.pages.dev/program/developer-tools</loc></url>
+  <url><loc>https://example.pages.dev/program/spring-boot-and-rest</loc></url>
+  <url><loc>https://example.pages.dev/program/frontend-for-java-developers</loc></url>
+  <url><loc>https://example.pages.dev/program/capstone-project-and-interview-preparation</loc></url>
+  <url><loc>https://example.pages.dev/practice</loc></url>
+  <url><loc>https://example.pages.dev/account</loc></url>
+  <url><loc>https://example.pages.dev/careers</loc></url>
+</urlset>

@@ -1,4 +1,8 @@
-import { products } from '../data/site.js'
+import { Link } from 'react-router-dom'
+import { visibleDivisions } from '../config/rollout.js'
+import { divisions } from '../data/divisions.js'
+
+const products = visibleDivisions(divisions)
 
 export default function Products() {
   return (
@@ -10,22 +14,18 @@ export default function Products() {
           <p>Each product reuses the same foundation, so new ones reach real users faster.</p>
         </div>
         <div className="grid">
-          {products.map((p, i) => (
-            i === 0 ? (
-              <a className="card feature card-link" href="/edu" key={p.name}>
-                <span className={`pill ${p.state}`}>{p.status}</span>
-                <h3>{p.name}</h3>
-                <p>{p.text}</p>
-                <span className="card-action">Explore QUBION Edu &rarr;</span>
-              </a>
-            ) : (
-              <article className="card" key={p.name}>
-                <span className={`pill ${p.state}`}>{p.status}</span>
-                <h3>{p.name}</h3>
-                <p>{p.text}</p>
+          {products.map((product) => {
+            const isLive = product.status === 'live'
+
+            return (
+              <article className={`card${isLive ? ' feature' : ''}`} key={product.id}>
+                <span className={`pill ${isLive ? 'build' : 'next'}`}>{isLive ? 'Live' : 'Coming soon'}</span>
+                <h3>{product.name}</h3>
+                <p>{product.description}</p>
+                {isLive && <Link className="card-action" to={product.path}>Explore {product.name} →</Link>}
               </article>
             )
-          ))}
+          })}
         </div>
       </div>
     </section>

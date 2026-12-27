@@ -1,0 +1,1 @@
+export { getWhatsAppLink as buildWhatsAppHref } from '../lib/contact.js'

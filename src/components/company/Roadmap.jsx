@@ -1,8 +1,14 @@
 import { Check } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { features, getStatus, isVisible } from '../../config/rollout.js'
 import { roadmap } from '../../data/company.js'
 
 export default function Roadmap({ compact = false }) {
+  if (!features.showRoadmap) return null
+
+  const visibleStages = roadmap.filter((stage) => isVisible(stage.id))
+  if (visibleStages.length < 2) return null
+
   if (compact) {
     return (
       <div className="roadmap-compact" aria-labelledby="home-roadmap-heading">
@@ -11,12 +17,19 @@ export default function Roadmap({ compact = false }) {
           <Link to="/about#roadmap">See our roadmap</Link>
         </div>
         <ol className="roadmap-stage-chips">
-          {roadmap.map((stage) => (
-            <li className={stage.status === 'now' ? 'is-now' : ''} key={stage.id} aria-label={`${stage.label}: ${stage.title}`}>
-              <span>{stage.label}</span>
-              <span>{stage.title}</span>
-            </li>
-          ))}
+          {visibleStages.map((stage) => {
+            const isLive = getStatus(stage.id) === 'live'
+            const label = isLive ? 'Now' : stage.label
+            const statusText = isLive ? 'Live' : 'Coming soon'
+
+            return (
+              <li className={isLive ? 'is-now' : ''} key={stage.id} aria-label={`${label}: ${stage.title}, ${statusText}`}>
+                <span>{label}</span>
+                <span>{stage.title}</span>
+                <span className="roadmap-stage-status">{statusText}</span>
+              </li>
+            )
+          })}
         </ol>
       </div>
     )
@@ -30,21 +43,24 @@ export default function Roadmap({ compact = false }) {
           <h2 id="roadmap-heading">Our roadmap</h2>
         </div>
         <ol className="roadmap-timeline">
-          {roadmap.map((stage, index) => {
-            const isNow = stage.status === 'now'
+          {visibleStages.map((stage, index) => {
+            const isLive = getStatus(stage.id) === 'live'
+            const label = isLive ? 'Now' : stage.label
+            const statusText = isLive ? 'Live' : 'Coming soon'
+            const items = stage.items.filter((item) => item !== 'Student dashboard' || features.login)
 
             return (
-              <li className={`roadmap-stage${isNow ? ' is-now' : ''}`} key={stage.id} aria-label={`${stage.label} stage: ${stage.title}`}>
+              <li className={`roadmap-stage${isLive ? ' is-now' : ''}`} key={stage.id} aria-label={`${label} stage, ${statusText}: ${stage.title}`}>
                 <span className="roadmap-stage-marker" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <article className="roadmap-stage-card">
                   <div className="roadmap-stage-labels">
-                    <span className="roadmap-stage-label">{stage.label}</span>
-                    {isNow && <span className="roadmap-live-badge">Live</span>}
+                    <span className="roadmap-stage-label">{label}</span>
+                    <span className={`roadmap-live-badge${isLive ? '' : ' is-coming-soon'}`}>{statusText}</span>
                   </div>
                   <h3>{stage.title}</h3>
                   <p>{stage.description}</p>
                   <ul className="roadmap-stage-items">
-                    {stage.items.map((item) => (
+                    {items.map((item) => (
                       <li key={item}><Check aria-hidden="true" />{item}</li>
                     ))}
                   </ul>

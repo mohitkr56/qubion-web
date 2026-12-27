@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import dailyMcqTracks from '../data/dailyMcqs.js'
 import { eduSiteCopy } from '../data/site.js'
+import { recordAnswer } from '../lib/progress.js'
 
 const DAILY_MCQ_STORAGE_KEY = 'qubion-edu-daily-mcqs-progress'
 const copy = eduSiteCopy.practiceUI
@@ -79,16 +80,20 @@ function formatCompletionDate(date) {
   return new Date(`${date}T00:00:00`).toLocaleDateString()
 }
 
-export default function EduDailyMcqs() {
-  const [selectedTopic, setSelectedTopic] = useState(dailyMcqTracks[0].questions[0].topic)
+export default function EduDailyMcqs({ heading = copy.heading, description = copy.description }) {
+  const track = dailyMcqTracks[0]
+  const topics = [...new Set(track.questions.map((item) => item.topic))]
+  const [searchParams] = useSearchParams()
+  const requestedTopic = searchParams.get('topic')
+  const [selectedTopic, setSelectedTopic] = useState(() => (
+    topics.includes(requestedTopic) ? requestedTopic : track.questions[0].topic
+  ))
   const [questionIndex, setQuestionIndex] = useState(0)
   const [selectedOption, setSelectedOption] = useState(null)
   const [answerChecked, setAnswerChecked] = useState(false)
   const [score, setScore] = useState(0)
   const [completed, setCompleted] = useState(false)
   const [completionRecords, setCompletionRecords] = useState(readCompletionRecords)
-  const track = dailyMcqTracks[0]
-  const topics = [...new Set(track.questions.map((item) => item.topic))]
   const selectedQuestions = track.questions.filter((item) => item.topic === selectedTopic)
   const question = selectedQuestions[questionIndex]
   const dailyStreak = getDailyStreak(completionRecords)
@@ -109,6 +114,7 @@ export default function EduDailyMcqs() {
 
   function checkAnswer() {
     if (selectedOption === null || answerChecked) return
+    recordAnswer(question, selectedOption === question.answer)
     if (selectedOption === question.answer) setScore((currentScore) => currentScore + 1)
     setAnswerChecked(true)
   }
@@ -136,8 +142,8 @@ export default function EduDailyMcqs() {
       <div className="wrap">
         <header className="edu-course-heading">
           <span className="edu-course-eyebrow">{copy.eyebrow}</span>
-          <h2 id="daily-practice-heading">{copy.heading}</h2>
-          <p>{copy.description}</p>
+          <h2 id="daily-practice-heading">{heading}</h2>
+          <p>{description}</p>
         </header>
 
         <div className="daily-subject-picker" aria-labelledby="daily-subject-heading">

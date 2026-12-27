@@ -1,67 +1,202 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { AuthProvider } from './auth/AuthContext.jsx'
+import { X } from 'lucide-react'
+import { authConfigured } from './config/auth.js'
+import RequireAuth from './auth/RequireAuth.jsx'
 import AboutPage from './components/AboutPage.jsx'
 import AccountDashboard from './components/AccountDashboard.jsx'
-import Business from './pages/Business.jsx'
 import ContactPage from './components/ContactPage.jsx'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import HomePage from './components/HomePage.jsx'
 import ModulePage from './components/ModulePage.jsx'
-import NotFoundPage from './components/NotFoundPage.jsx'
 import PracticePage from './components/PracticePage.jsx'
 import ProgramPage from './components/ProgramPage.jsx'
+import Trainer from './pages/Trainer.jsx'
+import TrainerTeams from './pages/TrainerTeams.jsx'
+import NotFound from './pages/NotFound.jsx'
+import Privacy from './pages/Privacy.jsx'
+import TrainerNavigation from './components/TrainerNavigation.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
 import Careers from './pages/Careers.jsx'
+import { features, getStatus } from './config/rollout.js'
+import { divisions as divisionContent } from './data/divisions.js'
+import TeaserPage from './pages/TeaserPage.jsx'
+import { site } from './data/site.js'
+
+const AuthProvider = features.login && authConfigured
+  ? lazy(() => import('./lib/auth.js').then((module) => ({ default: module.AuthProvider })))
+  : null
+let MockAuthProvider = null
+let PreviewRoutes = null
+if (import.meta.env.DEV) {
+  MockAuthProvider = lazy(() => import('./dev/MockAuthProvider.jsx').then((module) => ({ default: module.MockAuthProvider })))
+  PreviewRoutes = lazy(() => import('./dev/PreviewRoutes.jsx'))
+}
+const Teaching = lazy(() => import('./pages/Teaching.jsx'))
+const Books = lazy(() => import('./pages/Books.jsx'))
+const Business = lazy(() => import('./pages/Business.jsx'))
+const LoginPage = lazy(() => import('./components/AuthPage.jsx'))
+const AuthCallback = lazy(() => import('./pages/AuthCallback.jsx'))
+const Onboarding = lazy(() => import('./pages/Onboarding.jsx'))
+const Profile = lazy(() => import('./pages/Profile.jsx'))
+
+function AuthRoute({ children }) {
+  if (!features.login || !authConfigured) return <NotFound />
+  return <Suspense fallback={<p className="wrap" role="status">Loading account page…</p>}>{children}</Suspense>
+}
+
+function DivisionRoute({ id, Page }) {
+  const status = getStatus(id)
+  const division = divisionContent.find((item) => item.id === id)
+
+  if (!division || status === 'hidden') return <NotFound />
+  if (status === 'teaser') return <TeaserPage division={division} />
+
+  return (
+    <Suspense fallback={<p className="wrap" role="status">Loading page…</p>}>
+      <Page />
+    </Suspense>
+  )
+}
+
+function TrainerRoute({ children }) {
+  const status = getStatus('trainer')
+  const trainer = divisionContent.find((item) => item.id === 'trainer')
+
+  if (!trainer || status === 'hidden') return <NotFound />
+  if (status === 'teaser') return <TeaserPage division={trainer} />
+  return children
+}
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    if (!hash) {
+      window.scrollTo(0, 0)
+      return undefined
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView()
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [pathname, hash])
 
   return null
 }
 
+function WhatsAppDevNotice() {
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem('qubion-whatsapp-dev-note-dismissed') === 'true'
+    } catch {
+      return false
+    }
+  })
+
+  if (!import.meta.env.DEV || String(site.whatsapp || '').trim() || dismissed) return null
+
+  const dismiss = () => {
+    try {
+      window.sessionStorage.setItem('qubion-whatsapp-dev-note-dismissed', 'true')
+    } catch {}
+    setDismissed(true)
+  }
+
+  return (
+    <aside className="whatsapp-dev-note" role="status">
+      <span>WhatsApp number missing in src/data/site.js</span>
+      <button type="button" aria-label="Dismiss WhatsApp setup notice" onClick={dismiss}>
+        <X aria-hidden="true" />
+      </button>
+    </aside>
+  )
+}
+
+function AuthDevNotice() {
+  if (!import.meta.env.DEV || !features.login || authConfigured) return null
+  return <aside className="auth-dev-note" role="status">Login is enabled, but Supabase environment values are missing.</aside>
+}
+
 function Layout() {
+  const { pathname } = useLocation()
+  const isTrainerPage = getStatus('trainer') === 'live' && (pathname === '/trainer'
+    || pathname.startsWith('/trainer/')
+    || pathname === '/program'
+    || pathname.startsWith('/program/')
+    || pathname === '/practice'
+    || pathname === '/account')
+
   return (
     <>
+      <AuthDevNotice />
+      <WhatsAppDevNotice />
       <ScrollToTop />
       <Header />
+      {isTrainerPage && <TrainerNavigation />}
       <main id="top" className="edu-page">
         <Outlet />
       </main>
       <Footer />
-      <WhatsAppButton />
+      {pathname !== '/program' && <WhatsAppButton />}
     </>
   )
 }
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <Routes>
+  const { pathname } = useLocation()
+  const routes = (
+    <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
-          <Route path="program" element={<ProgramPage />} />
-          <Route path="program/:slug" element={<ModulePage />} />
-          <Route path="practice" element={<PracticePage />} />
+          <Route path="trainer" element={<TrainerRoute><Trainer /></TrainerRoute>} />
+          <Route path="trainer/teams" element={features.teams ? <TrainerRoute><TrainerTeams /></TrainerRoute> : <NotFound />} />
+          <Route path="teaching" element={<DivisionRoute id="teaching" Page={Teaching} />} />
+          <Route path="books" element={<DivisionRoute id="books" Page={Books} />} />
+          <Route path="program" element={<TrainerRoute><ProgramPage /></TrainerRoute>} />
+          <Route path="program/:slug" element={<TrainerRoute><ModulePage /></TrainerRoute>} />
+          <Route path="practice" element={<TrainerRoute><PracticePage /></TrainerRoute>} />
           <Route path="about" element={<AboutPage />} />
-          <Route path="careers" element={<Careers />} />
-          <Route path="business" element={<Business />} />
+          <Route path="careers" element={<TrainerRoute><Careers /></TrainerRoute>} />
+          <Route path="business" element={<DivisionRoute id="business" Page={Business} />} />
           <Route path="contact" element={<ContactPage />} />
-          <Route path="account" element={<AccountDashboard />} />
-          <Route path="login" element={<Navigate to="/account?mode=login" replace />} />
-          <Route path="signup" element={<Navigate to="/account?mode=signup" replace />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="account" element={<TrainerRoute><AccountDashboard /></TrainerRoute>} />
+          <Route path="login" element={<AuthRoute><LoginPage /></AuthRoute>} />
+          {import.meta.env.DEV && PreviewRoutes && (
+            <Route path="preview/*" element={(
+              <Suspense fallback={<p className="wrap" role="status">Loading preview…</p>}>
+                <PreviewRoutes />
+              </Suspense>
+            )} />
+          )}
+          <Route path="signup" element={features.login && authConfigured ? <Navigate to="/login?mode=signup" replace /> : <NotFound />} />
+          <Route path="auth/callback" element={<AuthRoute><AuthCallback /></AuthRoute>} />
+          <Route path="onboarding" element={<AuthRoute><RequireAuth onboarding><Onboarding /></RequireAuth></AuthRoute>} />
+          <Route path="profile" element={<AuthRoute><RequireAuth><Profile /></RequireAuth></AuthRoute>} />
           <Route path="edu" element={<Navigate to="/" replace />} />
           <Route path="edu/courses" element={<Navigate to="/program" replace />} />
           <Route path="edu/daily-mcqs" element={<Navigate to="/practice" replace />} />
           <Route path="edu/*" element={<Navigate to="/" replace />} />
-          <Route path="*" element={<NotFoundPage />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
-      </Routes>
-    </AuthProvider>
+    </Routes>
   )
+
+  if (import.meta.env.DEV && pathname.startsWith('/preview/') && MockAuthProvider) {
+    return (
+      <Suspense fallback={<p className="wrap" role="status">Loading preview…</p>}>
+        <MockAuthProvider>{routes}</MockAuthProvider>
+      </Suspense>
+    )
+  }
+
+  return AuthProvider ? (
+    <Suspense fallback={<p className="wrap" role="status">Loading account support…</p>}>
+      <AuthProvider>{routes}</AuthProvider>
+    </Suspense>
+  ) : routes
 }

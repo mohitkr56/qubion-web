@@ -1,27 +1,165 @@
-import { ArrowUpRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, FileCode2, HelpCircle, Video } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import courseCatalog from '../data/courseCatalog.js'
 import moduleContent, { modulePageCopy } from '../data/moduleContent.js'
-import { eduSiteCopy } from '../data/site.js'
+import { getProgress } from '../lib/progress.js'
 import PageMetadata from './PageMetadata.jsx'
 
-function formatCopy(template, values) {
-  return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '')
+const metadata = {
+  title: 'Java Developer Program | QUBION Trainer',
+  exactTitle: true,
+  description: 'Explore Java Developer Program modules, topic outlines and the free topics available from QUBION Trainer. Review the learning path and module details.',
+}
+
+const howItWorks = [
+  { label: 'Watch lectures', Icon: Video },
+  { label: 'Read notes', Icon: BookOpen },
+  { label: 'Practise MCQs', Icon: HelpCircle },
+]
+
+function parseDuration(duration) {
+  const match = String(duration || '').trim().match(/^(?:(\d+)\s*(?:hours?|hrs?|h))?\s*(?:(\d+)\s*(?:minutes?|mins?|m))?$/i)
+  if (!match || (!match[1] && !match[2])) return null
+  return Number(match[1] || 0) * 60 + Number(match[2] || 0)
+}
+
+function formatDuration(minutes) {
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+  return [hours ? `${hours} h` : '', remainingMinutes ? `${remainingMinutes} min` : '']
+    .filter(Boolean)
+    .join(' ')
+}
+
+function getModuleDuration(topics) {
+  if (!topics.length) return ''
+  const durations = topics.map((topic) => parseDuration(topic.duration))
+  if (durations.some((duration) => duration === null)) return ''
+  return formatDuration(durations.reduce((total, duration) => total + duration, 0))
+}
+
+function ProgressBar({ completed, total, label, compact = false }) {
+  if (total < 1) return null
+
+  return (
+    <div className={`program-progress${compact ? ' is-compact' : ''}`}>
+      <div
+        className="program-progress-track"
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={completed}
+      >
+        <span style={{ width: `${Math.min(100, (completed / total) * 100)}%` }} />
+      </div>
+      <p>{completed} of {total} free {compact ? 'completed' : 'lectures completed'}</p>
+    </div>
+  )
 }
 
 export default function ProgramPage() {
   const pathway = courseCatalog[0]
   const copy = modulePageCopy.programIndex
+  const allFreeTopics = moduleContent.flatMap((module) => module.topics
+    .filter((topic) => topic.free)
+    .map((topic) => ({ topic, module })))
+  const [progress, setProgress] = useState(getProgress)
+  const isReturningStudent = Object.keys(progress.opened || {}).length > 0
+  const completedFreeTopics = allFreeTopics.filter(({ topic }) => Boolean(progress.completed?.[topic.id])).length
+  const nextFreeTopic = allFreeTopics.find(({ topic }) => !progress.completed?.[topic.id])
+
+  useEffect(() => {
+    const updateProgress = () => setProgress(getProgress())
+    const handleStorage = (event) => {
+      if (!event || event.key === null || event.key === 'qubion-progress') updateProgress()
+    }
+
+    window.addEventListener('qubion-progress', updateProgress)
+    window.addEventListener('storage', handleStorage)
+    return () => {
+      window.removeEventListener('qubion-progress', updateProgress)
+      window.removeEventListener('storage', handleStorage)
+    }
+  }, [])
 
   return (
     <>
-      <PageMetadata metadata={eduSiteCopy.metadata.program} />
+      <PageMetadata metadata={metadata} />
       <section className="edu-feature-hero">
         <div className="wrap">
-          <Link className="edu-back-link" to="/">&larr; {copy.backLink}</Link>
+          <nav className="program-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+              <li><Link to="/trainer">Trainer</Link></li>
+              <li aria-current="page">Program</li>
+            </ol>
+          </nav>
           <span className="tag">{copy.eyebrow}</span>
           <h1>{pathway.title}</h1>
           <p className="lead">{pathway.description}</p>
+        </div>
+      </section>
+
+      {allFreeTopics.length > 0 && (
+        <section className="section program-start-section" aria-labelledby="program-start-heading">
+          <div className="wrap">
+            <div className="program-start-bar">
+              <div className="program-start-copy">
+                <p className="program-section-kicker">Start here</p>
+                <h2 id="program-start-heading">{isReturningStudent ? 'Continue learning' : 'Start with Module 01'}</h2>
+                {isReturningStudent ? (
+                  nextFreeTopic ? (
+                    <p><strong>{nextFreeTopic.module.title}</strong><span> · {nextFreeTopic.topic.title}</span></p>
+                  ) : <p>You have completed all free lectures.</p>
+                ) : <p>No signup needed.</p>}
+              </div>
+              {isReturningStudent ? (
+                <div className="program-start-progress">
+                  {nextFreeTopic ? (
+                    <Link className="btn solid" to={`/program/${nextFreeTopic.module.slug}`}>
+                      Continue <ArrowRight aria-hidden="true" />
+                    </Link>
+                  ) : null}
+                  <ProgressBar
+                    completed={completedFreeTopics}
+                    total={allFreeTopics.length}
+                    label="Free lectures completed"
+                  />
+                </div>
+              ) : (
+                <Link className="btn solid" to={`/program/${moduleContent[0]?.slug || ''}`}>
+                  Start with Module 01 <ArrowRight aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="section program-how-section" aria-labelledby="program-how-heading">
+        <div className="wrap">
+          <h2 id="program-how-heading">How the program works</h2>
+          <ul className="program-how-list">
+            {howItWorks.map(({ label, Icon }) => (
+              <li key={label}>
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section program-free-section" aria-labelledby="program-free-heading">
+        <div className="wrap">
+          <div className="program-free-box">
+            <div>
+              <h2 id="program-free-heading">What is free?</h2>
+              <p>Some lectures and notes in each module are free. Locked topics open with a subscription later.</p>
+            </div>
+            <Link to="/trainer#waiting-list">Join the waiting list</Link>
+          </div>
         </div>
       </section>
 
@@ -32,27 +170,57 @@ export default function ProgramPage() {
             <p>{copy.description}</p>
           </header>
           <div className="grid edu-course-grid">
-            {moduleContent.map((module, index) => (
-              <Link
-                className="card edu-course-card module-file-card module-index-card"
-                key={module.slug}
-                to={`/program/${module.slug}`}
-                aria-label={formatCopy(copy.openModuleAria, { title: module.title })}
-              >
-                <div className="edu-course-card-top">
-                  <span className="module-file-tab">
-                    {formatCopy(copy.moduleFileLabel, { number: String(index + 1).padStart(2, '0') })}
+            {moduleContent.map((module, index) => {
+              const number = String(index + 1).padStart(2, '0')
+              const topics = Array.isArray(module.topics) ? module.topics : []
+              const freeTopics = topics.filter((topic) => topic.free)
+              const hasPreview = freeTopics.some((topic) => (
+                (typeof topic.videoId === 'string' && topic.videoId.trim())
+                || (typeof topic.notesFile === 'string' && topic.notesFile.trim())
+              ))
+              const duration = getModuleDuration(topics)
+              const moduleCompleted = freeTopics.filter((topic) => Boolean(progress.completed?.[topic.id])).length
+              const StatusIcon = hasPreview ? CircleCheck : Clock3
+
+              return (
+                <Link
+                  className="card edu-course-card module-file-card module-index-card"
+                  key={module.slug}
+                  to={`/program/${module.slug}`}
+                  aria-label={`Module ${number}: ${module.title}`}
+                >
+                  <div className="edu-course-card-top">
+                    <span className="program-module-number">
+                      <FileCode2 aria-hidden="true" />
+                      <span>Module {number}</span>
+                    </span>
+                    <span className={`pill build program-status${hasPreview ? ' is-preview' : ''}`}>
+                      <StatusIcon aria-hidden="true" />
+                      <span>{hasPreview ? 'Free preview' : 'Planned'}</span>
+                    </span>
+                  </div>
+                  <h3>{module.title}</h3>
+                  <p>{module.summary}</p>
+                  <ul className="program-module-meta" aria-label={`${module.title} details`}>
+                    {topics.length > 0 && <li>{topics.length} topics</li>}
+                    {freeTopics.length > 0 && <li>{freeTopics.length} free</li>}
+                    {duration && <li>{duration}</li>}
+                  </ul>
+                  {isReturningStudent && freeTopics.length > 0 && (
+                    <ProgressBar
+                      completed={moduleCompleted}
+                      total={freeTopics.length}
+                      label={`${module.title} free topics completed`}
+                      compact
+                    />
+                  )}
+                  <span className="edu-course-pathway-action">
+                    <span>Open module</span>
+                    <ArrowUpRight aria-hidden="true" />
                   </span>
-                  <span className="pill build">{copy.plannedLabel}</span>
-                </div>
-                <h2>{module.title}</h2>
-                <p>{module.summary}</p>
-                <span className="edu-course-pathway-action">
-                  <span>{copy.openModule}</span>
-                  <ArrowUpRight aria-hidden="true" />
-                </span>
-              </Link>
-            ))}
+                </Link>
+              )
+            })}
           </div>
         </div>
       </section>

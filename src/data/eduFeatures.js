@@ -3,13 +3,13 @@ const eduFeatures = [
     slug: 'courses',
     title: 'Java Developer Program',
     linkTitle: 'Java Developer Program',
-    text: 'Explore a planned full-stack Java learning program.',
+    text: 'Explore a planned Java learning program.',
     heading: 'Build practical skills for Java development.',
-    description: 'Progress from Java foundations through databases, Spring Boot, frontend basics, a capstone project, and interview preparation.',
+    description: 'The planned modules cover Java foundations, databases, Spring Boot, frontend basics, project work, and interview preparation.',
     points: [
       'Follow eight planned learning modules.',
       'Practise Java, databases, Spring Boot, and frontend basics.',
-      'Prepare a full-stack project and interview materials.',
+      'Explore planned project and interview-preparation topics.',
     ],
   },
   {
@@ -31,7 +31,7 @@ const eduFeatures = [
     linkTitle: 'Test series',
     text: 'Practice tests are planned to help learners check progress and prepare with confidence.',
     heading: 'Purposeful test series are planned.',
-    description: 'QUBION Edu is planning structured test series to help learners practise applying what they have learned and check their readiness.',
+    description: 'QUBION Trainer is planning structured test series to help learners practise applying what they have learned and check their readiness.',
     points: [
       'Planned practice tests can be organized around a course or subject.',
       'A structured way for learners to prepare is planned.',
@@ -44,7 +44,7 @@ const eduFeatures = [
     linkTitle: 'Payments',
     text: 'Course access and payment tools are planned together to support the enrollment journey in one place.',
     heading: 'Course access and payments are in development.',
-    description: 'QUBION Edu is planning a connected experience for learners to access the Java Developer Program and manage enrollment payments.',
+    description: 'QUBION Trainer is planning a connected experience for learners to access the Java Developer Program and manage enrollment payments.',
     points: [
       'The planned experience will keep payment information close to course details.',
       'A clearer path from choosing a course to enrollment is planned.',

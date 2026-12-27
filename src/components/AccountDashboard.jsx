@@ -2,43 +2,100 @@ import {
   Activity,
   BookOpen,
   Check,
+  ChevronDown,
   Circle,
+  Download,
   Eye,
   FileText,
+  Flame,
   Lock,
   Play,
   RotateCcw,
-  TrendingUp,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { authConfigured } from '../config/auth.js'
+import { useAuth } from '../lib/authContext.js'
+import { features } from '../config/rollout.js'
 import moduleContent, { modulePageCopy } from '../data/moduleContent.js'
-import { site, eduSiteCopy } from '../data/site.js'
-import { getProgress, markNotesDownloaded, resetProgress } from '../lib/progress.js'
+import { eduSiteCopy } from '../data/site.js'
+import {
+  createProgressBackup,
+  getPracticeStats,
+  getProgress,
+  markNotesDownloaded,
+  resetProgress,
+  restoreProgressBackup,
+  validateProgressBackup,
+} from '../lib/progress.js'
 import PageMetadata from './PageMetadata.jsx'
 import VideoModal from './VideoModal.jsx'
 
+const ProfileAvatar = authConfigured ? lazy(() => import('./Avatar.jsx')) : null
 const statusIcons = { completed: Check, opened: Eye, notStarted: Circle }
+
+function localDateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+function shiftLocalDate(dateKey, days) {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  return localDateKey(new Date(year, month - 1, day + days))
+}
+
+function getActivityDates(progress) {
+  return [
+    ...Object.values(progress.opened),
+    ...Object.values(progress.completed),
+    ...Object.values(progress.notes),
+    ...Object.values(progress.practice).map((result) => result.date),
+  ].map((value) => new Date(value)).filter((date) => !Number.isNaN(date.getTime()))
+}
+
+function getStudyStreak(progress) {
+  const activeDates = new Set(getActivityDates(progress).map(localDateKey))
+  const today = localDateKey(new Date())
+  let date = activeDates.has(today) ? today : shiftLocalDate(today, -1)
+  if (!activeDates.has(date)) return 0
+
+  let streak = 0
+  while (activeDates.has(date)) {
+    streak += 1
+    date = shiftLocalDate(date, -1)
+  }
+  return streak
+}
 
 function getLastSevenDays(progress) {
   const today = new Date()
-  const utcToday = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())
+  const activityDates = getActivityDates(progress)
 
   return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(utcToday - (6 - index) * 86400000)
-    const isoDate = date.toISOString().slice(0, 10)
-    const count = Object.values(progress.completed).filter((completedAt) => completedAt.slice(0, 10) === isoDate).length
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (6 - index))
+    const key = localDateKey(date)
 
     return {
-      date: isoDate,
-      label: new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(date),
-      count,
+      date: key,
+      label: new Intl.DateTimeFormat('en', { weekday: 'short' }).format(date),
+      count: activityDates.filter((activityDate) => localDateKey(activityDate) === key).length,
     }
   })
 }
 
 function formatCopy(template, values) {
   return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '')
+}
+
+function getFreeContentTerm(topic, count = 1) {
+  const hasVideos = Array.isArray(topic)
+    ? topic.length > 0 && topic.every((item) => item.videoId?.trim())
+    : topic?.videoId?.trim()
+  const term = hasVideos ? 'lecture' : 'topic'
+  return `free ${count === 1 ? term : `${term}s`}`
+}
+
+function normalizeTopicTitle(title) {
+  return /^[a-z]/.test(title) ? `${title[0].toUpperCase()}${title.slice(1)}` : title
 }
 
 function ProgressRing({ completed, total, percent, copy }) {
@@ -119,21 +176,33 @@ function TopicStatus({ topic, progress, copy }) {
 
 export default function AccountDashboard() {
   const copy = eduSiteCopy.dashboard
+  const { user, profile } = useAuth()
   const [progress, setProgress] = useState(getProgress)
   const [activeVideo, setActiveVideo] = useState(null)
+  const [backupMessage, setBackupMessage] = useState(null)
+  const [openModuleSlug, setOpenModuleSlug] = useState(() => {
+    const initialProgress = getProgress()
+    const firstUnfinished = moduleContent.flatMap((module) => module.topics
+      .filter((topic) => topic.free)
+      .map((topic) => ({ topic, module })))
+      .find(({ topic }) => !initialProgress.completed[topic.id])
+    return firstUnfinished?.module.slug ?? null
+  })
+  const fileInputRef = useRef(null)
   const closeVideo = useCallback(() => setActiveVideo(null), [])
   const freeTopics = useMemo(() => moduleContent.flatMap((module, moduleIndex) => module.topics
     .filter((topic) => topic.free)
     .map((topic) => ({ topic, module, moduleNumber: moduleIndex + 1 }))), [])
   const totalFree = freeTopics.length
+  const nextFreeTopic = freeTopics.find(({ topic }) => !progress.completed[topic.id])
   const completedCount = freeTopics.filter(({ topic }) => progress.completed[topic.id]).length
   const percent = totalFree ? Math.round((completedCount / totalFree) * 100) : 0
   const notesCount = freeTopics.filter(({ topic }) => progress.notes[topic.id]).length
   const days = useMemo(() => getLastSevenDays(progress), [progress])
-  const hasActivity = Object.keys(progress.completed).length > 0
-    || Object.keys(progress.opened).length > 0
-    || Object.keys(progress.notes).length > 0
-  const whatsappUrl = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(copy.waitingListMessage)}` : ''
+  const studyStreak = useMemo(() => getStudyStreak(progress), [progress])
+  const practiceStats = useMemo(() => getPracticeStats(), [progress])
+  const hasChartActivity = days.some((day) => day.count > 0)
+  const hasOpenedTopic = Object.keys(progress.opened).length > 0
 
   useEffect(() => {
     const updateProgress = () => setProgress(getProgress())
@@ -149,14 +218,19 @@ export default function AccountDashboard() {
     }
   }, [])
 
+  useEffect(() => {
+    setOpenModuleSlug(nextFreeTopic?.module.slug ?? null)
+  }, [nextFreeTopic?.topic.id])
+
   const openTopic = (event, item) => {
     const { topic, module, moduleNumber } = item
+    const nextTopic = topic.nextTopicId
+      ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+      : null
     setActiveVideo({
-      topic,
+      topic: { ...topic, title: normalizeTopicTitle(topic.title) },
       moduleNumber,
-      nextTopic: topic.nextTopicId
-        ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
-        : null,
+      nextTopic: nextTopic ? { ...nextTopic, title: normalizeTopicTitle(nextTopic.title) } : null,
       opener: event.currentTarget,
     })
   }
@@ -165,12 +239,13 @@ export default function AccountDashboard() {
     setActiveVideo((active) => {
       if (!active) return active
       const module = moduleContent[active.moduleNumber - 1]
+      const nextTopic = topic.nextTopicId
+        ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+        : null
       return {
         ...active,
-        topic,
-        nextTopic: topic.nextTopicId
-          ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
-          : null,
+        topic: { ...topic, title: normalizeTopicTitle(topic.title) },
+        nextTopic: nextTopic ? { ...nextTopic, title: normalizeTopicTitle(nextTopic.title) } : null,
       }
     })
   }
@@ -179,21 +254,75 @@ export default function AccountDashboard() {
     if (window.confirm(copy.resetConfirm)) resetProgress()
   }
 
+  const handleDownloadBackup = () => {
+    const file = new Blob([JSON.stringify(createProgressBackup(), null, 2)], { type: 'application/json' })
+    const url = window.URL.createObjectURL(file)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'qubion-progress.json'
+    anchor.hidden = true
+    document.body.append(anchor)
+    anchor.click()
+    anchor.remove()
+    window.setTimeout(() => window.URL.revokeObjectURL(url), 0)
+  }
+
+  const handleRestoreBackup = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    if (file.size > 200 * 1024) {
+      setBackupMessage({ type: 'error', text: copy.backup.tooLarge })
+      return
+    }
+
+    try {
+      const parsed = JSON.parse(await file.text())
+      const validation = validateProgressBackup(parsed)
+      if (!validation.valid) {
+        setBackupMessage({ type: 'error', text: validation.error })
+        return
+      }
+
+      if (!window.confirm(copy.backup.confirm)) {
+        setBackupMessage({ type: 'success', text: copy.backup.cancelled })
+        return
+      }
+
+      const result = restoreProgressBackup(parsed)
+      setBackupMessage(result.valid
+        ? { type: 'success', text: copy.backup.success }
+        : { type: 'error', text: result.error })
+    } catch {
+      setBackupMessage({ type: 'error', text: copy.backup.invalidFile })
+    }
+  }
+
   return (
     <>
       <PageMetadata metadata={eduSiteCopy.metadata.account} />
       <section className="edu-feature-hero dashboard-hero">
         <div className="wrap">
-          <span className="tag">{copy.eyebrow}</span>
+          {authConfigured && user && profile && ProfileAvatar && (
+            <Suspense fallback={null}>
+              <div className="dashboard-profile-greeting">
+                <ProfileAvatar id={profile.avatar_id} name={profile.display_name} size={48} />
+                <div>
+                  <p>Hi, <strong>{profile.display_name}</strong></p>
+                  <span>Your progress is saved in this browser. Syncing across devices is coming later.</span>
+                </div>
+              </div>
+            </Suspense>
+          )}
           <h1>{copy.heading}</h1>
           <p className="lead">{copy.description}</p>
-          {!hasActivity && <p className="dashboard-empty-welcome">{copy.emptyWelcome}</p>}
         </div>
       </section>
 
       <section className="section dashboard-section">
         <div className="wrap dashboard-wrap">
-          {!hasActivity && (
+          {!hasOpenedTopic && (
             <div className="dashboard-empty-card card">
               <div>
                 <h2>{copy.emptyHeading}</h2>
@@ -207,12 +336,7 @@ export default function AccountDashboard() {
             <article className="dashboard-stat-card card">
               <BookOpen aria-hidden="true" />
               <span>{copy.stats.completed}</span>
-              <strong>{completedCount} <small>{formatCopy(copy.outOf, { total: totalFree })}</small></strong>
-            </article>
-            <article className="dashboard-stat-card card">
-              <TrendingUp aria-hidden="true" />
-              <span>{copy.stats.progress}</span>
-              <strong>{percent}%</strong>
+              <strong>{completedCount} <small>{formatCopy(copy.outOf, { total: totalFree, unit: getFreeContentTerm(freeTopics.map(({ topic }) => topic), totalFree) })}</small></strong>
             </article>
             <article className="dashboard-stat-card card">
               <FileText aria-hidden="true" />
@@ -224,14 +348,45 @@ export default function AccountDashboard() {
               <span>{copy.stats.plan}</span>
               <strong>{copy.freePlan}</strong>
             </article>
+            <article className="dashboard-stat-card card">
+              <Flame aria-hidden="true" />
+              <span>{copy.stats.streak}</span>
+              <strong>{studyStreak} {studyStreak === 1 ? copy.streakDay : copy.streakDays}</strong>
+              {studyStreak === 0 && <small className="dashboard-stat-note">{copy.streakStart}</small>}
+            </article>
           </div>
+
+          <section className="dashboard-continue-card card" aria-labelledby="dashboard-continue-heading">
+            <div>
+              <h2 id="dashboard-continue-heading">{copy.continueHeading}</h2>
+              {nextFreeTopic ? (
+                <p><strong>{nextFreeTopic.module.title}</strong><span> · {normalizeTopicTitle(nextFreeTopic.topic.title)}</span></p>
+              ) : <p>{copy.allTopicsComplete}</p>}
+            </div>
+            {nextFreeTopic ? (
+              <div className="dashboard-continue-actions">
+                <button
+                  className="btn solid"
+                  type="button"
+                  onClick={(event) => openTopic(event, nextFreeTopic)}
+                >
+                  <Play aria-hidden="true" />Continue
+                </button>
+                <Link to={`/program/${nextFreeTopic.module.slug}`}>{copy.openModule}</Link>
+              </div>
+            ) : <Link className="btn solid" to="/practice">{copy.practice.startPractice}</Link>}
+          </section>
 
           <div className="dashboard-overview-grid">
             <section className="dashboard-panel card" aria-labelledby="dashboard-overall-heading">
               <h2 id="dashboard-overall-heading">{copy.overallHeading}</h2>
               <div className="dashboard-ring-layout">
-                <ProgressRing completed={completedCount} total={totalFree} percent={percent} copy={copy.ring} />
-                <p>{formatCopy(copy.overallSummary, { completed: completedCount, total: totalFree })}</p>
+                <ProgressRing
+                  completed={completedCount}
+                  total={totalFree}
+                  percent={percent}
+                  copy={{ ...copy.ring, unit: getFreeContentTerm(freeTopics.map(({ topic }) => topic), totalFree) }}
+                />
               </div>
             </section>
 
@@ -242,12 +397,13 @@ export default function AccountDashboard() {
                   const moduleFree = module.topics.filter((topic) => topic.free)
                   const completed = moduleFree.filter((topic) => progress.completed[topic.id]).length
                   const modulePercent = moduleFree.length ? Math.round((completed / moduleFree.length) * 100) : 0
+                  const unit = getFreeContentTerm(moduleFree, moduleFree.length)
 
                   return (
                     <div className="dashboard-module-progress" key={module.slug}>
                       <div className="dashboard-module-progress-label">
                         <span>{module.title}</span>
-                        <strong>{completed} {formatCopy(copy.outOf, { total: moduleFree.length })}</strong>
+                        <strong>{completed} {formatCopy(copy.outOf, { total: moduleFree.length, unit })}</strong>
                       </div>
                       <div
                         className="dashboard-progress-track"
@@ -267,11 +423,14 @@ export default function AccountDashboard() {
             </section>
           </div>
 
-          <section className="dashboard-panel dashboard-activity-panel card" aria-labelledby="dashboard-activity-heading">
-            <h2 id="dashboard-activity-heading">{copy.activityHeading}</h2>
-            <p>{copy.activityDescription}</p>
-            <ActivityChart days={days} copy={copy.activity} />
-            {!days.some((day) => day.count > 0) && <p className="dashboard-no-activity">{copy.noActivity}</p>}
+          <section className="dashboard-panel dashboard-activity-panel card" aria-label={copy.activityHeading}>
+            {hasChartActivity ? (
+              <>
+                <h2 id="dashboard-activity-heading">{copy.activityHeading}</h2>
+                <p>{copy.activityDescription}</p>
+                <ActivityChart days={days} copy={copy.activity} />
+              </>
+            ) : <p className="dashboard-no-activity">{copy.noActivity}</p>}
           </section>
 
           <section className="dashboard-panel dashboard-lectures-panel" aria-labelledby="dashboard-lectures-heading">
@@ -279,81 +438,187 @@ export default function AccountDashboard() {
               <h2 id="dashboard-lectures-heading">{copy.lecturesHeading}</h2>
               <p>{copy.lecturesDescription}</p>
             </header>
-            {moduleContent.map((module, moduleIndex) => (
-              <section className="dashboard-module-group" key={module.slug} aria-labelledby={`dashboard-module-${module.slug}`}>
-                <h3 id={`dashboard-module-${module.slug}`}>{module.title}</h3>
-                <ul className="dashboard-lecture-list">
-                  {module.topics.map((topic) => {
-                    if (!topic.free) {
-                      return (
-                        <li className="dashboard-lecture-row is-locked" key={topic.id}>
-                          <span className="dashboard-lock-label"><Lock aria-hidden="true" />{copy.lockedTopic}</span>
-                          <span className="module-topic-badge is-locked">{modulePageCopy.detail.subscriptionBadge}</span>
-                        </li>
-                      )
-                    }
+            {moduleContent.map((module, moduleIndex) => {
+              const moduleFree = module.topics.filter((topic) => topic.free)
+              const completed = moduleFree.filter((topic) => progress.completed[topic.id]).length
+              const lockedCount = module.topics.length - moduleFree.length
+              const expanded = openModuleSlug === module.slug
+              const panelId = `dashboard-module-panel-${module.slug}`
+              const headingId = `dashboard-module-toggle-${module.slug}`
 
-                    const item = { topic, module, moduleNumber: moduleIndex + 1 }
+              return (
+                <section className="dashboard-module-group" key={module.slug}>
+                  <h3>
+                    <button
+                      className="dashboard-accordion-trigger"
+                      id={headingId}
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={panelId}
+                      onClick={() => setOpenModuleSlug(expanded ? null : module.slug)}
+                    >
+                      <span>{module.title}</span>
+                      <span className="dashboard-accordion-count">{completed} of {moduleFree.length} free completed</span>
+                      <ChevronDown aria-hidden="true" />
+                    </button>
+                  </h3>
+                  <div className="dashboard-module-content" id={panelId} aria-labelledby={headingId} hidden={!expanded}>
+                    <ul className="dashboard-lecture-list">
+                      {moduleFree.map((topic) => {
+                        const item = { topic, module, moduleNumber: moduleIndex + 1 }
+                        const title = normalizeTopicTitle(topic.title)
 
-                    return (
-                      <li className="dashboard-lecture-row" key={topic.id}>
-                        <div className="dashboard-lecture-info">
-                          <h4>{topic.title}</h4>
-                          <div className="dashboard-lecture-chips">
-                            <TopicStatus topic={topic} progress={progress} copy={copy} />
-                            {progress.notes[topic.id] && (
-                              <span className="dashboard-notes-chip"><FileText aria-hidden="true" />{copy.notesDownloaded}</span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="dashboard-lecture-actions">
-                          <button
-                            className="module-topic-action"
-                            type="button"
-                            onClick={(event) => openTopic(event, item)}
-                            aria-label={formatCopy(copy.watchAria, { title: topic.title })}
-                          >
-                            <Play aria-hidden="true" /><span>{copy.watch}</span>
-                          </button>
-                          {topic.notesFile ? (
-                            <a
-                              className="module-topic-action"
-                              href={`${import.meta.env.BASE_URL}notes/${topic.notesFile}`}
-                              download
-                              onClick={() => markNotesDownloaded(topic.id)}
-                              aria-label={formatCopy(copy.notesAria, { title: topic.title })}
-                            >
-                              <FileText aria-hidden="true" /><span>{copy.notes}</span>
-                            </a>
-                          ) : (
-                            <button className="module-topic-action is-disabled" type="button" disabled aria-disabled="true">
-                              <FileText aria-hidden="true" /><span>{copy.notesComingSoon}</span>
-                            </button>
-                          )}
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </section>
-            ))}
+                        return (
+                          <li className="dashboard-lecture-row" key={topic.id}>
+                            <div className="dashboard-lecture-info">
+                              <h4>{title}</h4>
+                              <div className="dashboard-lecture-chips">
+                                <TopicStatus topic={topic} progress={progress} copy={copy} />
+                                {progress.notes[topic.id] && (
+                                  <span className="dashboard-notes-chip"><FileText aria-hidden="true" />{copy.notesDownloaded}</span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="dashboard-lecture-actions">
+                              <button
+                                className="module-topic-action"
+                                type="button"
+                                onClick={(event) => openTopic(event, item)}
+                                aria-label={formatCopy(copy.watchAria, { title })}
+                              >
+                                <Play aria-hidden="true" /><span>{copy.watch}</span>
+                              </button>
+                              {topic.notesFile ? (
+                                <a
+                                  className="module-topic-action"
+                                  href={`${import.meta.env.BASE_URL}notes/${topic.notesFile}`}
+                                  download
+                                  onClick={() => markNotesDownloaded(topic.id)}
+                                  aria-label={formatCopy(copy.notesAria, { title })}
+                                >
+                                  <FileText aria-hidden="true" /><span>{copy.notes}</span>
+                                </a>
+                              ) : (
+                                <span className="dashboard-notes-coming-chip">{copy.notesComingSoon}</span>
+                              )}
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    {lockedCount > 0 && (
+                      <p className="dashboard-locked-topics">
+                        <Lock aria-hidden="true" />
+                        {formatCopy(copy.lockedTopics, { count: lockedCount })}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              )
+            })}
           </section>
 
-          <section className="dashboard-plan-card card" aria-labelledby="dashboard-plan-heading">
+          <section className="dashboard-practice-panel dashboard-panel card" aria-labelledby="dashboard-practice-heading">
+            <h2 id="dashboard-practice-heading">{copy.practice.heading}</h2>
+            <div className="dashboard-practice-stats">
+              <article>
+                <span>{copy.practice.attempted}</span>
+                <strong>{practiceStats.attempted}</strong>
+              </article>
+              <article>
+                <span>{copy.practice.accuracy}</span>
+                <strong>{practiceStats.accuracy}%</strong>
+              </article>
+            </div>
+            {practiceStats.attempted > 0 ? (
+              <>
+                <h3>{copy.practice.byTopic}</h3>
+                <ul className="dashboard-practice-topic-list">
+                  {practiceStats.topics.map((topic) => (
+                    <li key={topic.topic}>
+                      <div className="dashboard-practice-topic-label">
+                        <strong>{topic.topic}</strong>
+                        <span>{formatCopy(copy.practice.correctCount, { correct: topic.correct, attempted: topic.attempted })}</span>
+                      </div>
+                      <div className="dashboard-practice-topic-bar-wrap">
+                        <div
+                          className="dashboard-progress-track"
+                          role="progressbar"
+                          aria-label={formatCopy(copy.practice.accuracyAria, { topic: topic.topic })}
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          aria-valuenow={topic.accuracy}
+                        >
+                          <span style={{ width: `${topic.accuracy}%` }} />
+                        </div>
+                        <span>{topic.accuracy}%</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {practiceStats.topics.some((topic) => topic.attempted >= 3) && (
+                  <div className="dashboard-revise-topics">
+                    <h3>{copy.practice.revise}</h3>
+                    <ul>
+                      {practiceStats.topics
+                        .filter((topic) => topic.attempted >= 3)
+                        .sort((first, second) => first.accuracy - second.accuracy || second.attempted - first.attempted)
+                        .slice(0, 3)
+                        .map((topic) => (
+                          <li key={topic.topic}>
+                            <Link to={`/practice?topic=${encodeURIComponent(topic.topic)}`}>{topic.topic}</Link>
+                            <span>{topic.accuracy}%</span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="dashboard-no-practice">
+                <p>{copy.practice.noPractice}</p>
+                <Link className="btn solid" to="/practice">{copy.practice.startPractice}</Link>
+              </div>
+            )}
+          </section>
+
+          {features.subscription && (
+            <section className="dashboard-plan-card card" aria-labelledby="dashboard-plan-heading">
+              <div>
+                <span className="module-topic-badge is-free">{copy.freePlan}</span>
+                <h2 id="dashboard-plan-heading">{copy.planHeading}</h2>
+                <p>{copy.freePlanDescription}</p>
+              </div>
+              <div className="dashboard-plan-subscription">
+                <span className="module-topic-badge is-locked">{copy.subscriptionComingSoon}</span>
+                <p>Subscription options are not available yet.</p>
+              </div>
+            </section>
+          )}
+
+          <section className="dashboard-backup-card card" aria-labelledby="dashboard-backup-heading">
             <div>
-              <span className="module-topic-badge is-free">{copy.freePlan}</span>
-              <h2 id="dashboard-plan-heading">{copy.planHeading}</h2>
-              <p>{copy.freePlanDescription}</p>
+              <h2 id="dashboard-backup-heading">{copy.backup.heading}</h2>
+              <p>{copy.backup.description}</p>
             </div>
-            <div className="dashboard-plan-subscription">
-              <span className="module-topic-badge is-locked">{copy.subscriptionComingSoon}</span>
-              <p>{site.subscription.text}</p>
-              {site.whatsapp && (
-                <a className="btn solid" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  {copy.joinWaitingList}
-                </a>
-              )}
+            <div className="dashboard-backup-controls">
+              <button className="btn solid" type="button" onClick={handleDownloadBackup}>
+                <Download aria-hidden="true" />{copy.backup.download}
+              </button>
+              <label className="dashboard-file-label" htmlFor="dashboard-progress-backup">
+                {copy.backup.restore}
+                <input
+                  ref={fileInputRef}
+                  id="dashboard-progress-backup"
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleRestoreBackup}
+                />
+              </label>
             </div>
+            <p className={`dashboard-backup-message${backupMessage?.type === 'error' ? ' is-error' : ''}`} role="status" aria-live="polite">
+              {backupMessage?.text || ''}
+            </p>
           </section>
 
           <div className="dashboard-reset-row">

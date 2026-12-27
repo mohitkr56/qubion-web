@@ -1,10 +1,10 @@
-import { eduSiteCopy, site } from '../data/site.js'
+import { eduSiteCopy } from '../data/site.js'
+import { getWhatsAppLink } from '../lib/contact.js'
 
 export default function WhatsAppButton() {
   const { message, label, button } = eduSiteCopy.whatsapp
-  if (!site.whatsapp) return null
-
-  const href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`
+  const href = getWhatsAppLink(message)
+  if (!href) return null
 
   return (
     <a

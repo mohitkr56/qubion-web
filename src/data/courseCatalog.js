@@ -5,7 +5,7 @@ const courseCatalog = [
     number: '01',
     eyebrow: 'Java Developer Program',
     title: 'Java Developer Program',
-    description: 'Build practical Java full-stack skills from programming foundations through a capstone project and interview preparation.',
+    description: 'The planned program covers Java foundations, Core Java, databases, developer tools, Spring Boot and REST, frontend basics, and project and interview-preparation topics.',
     courses: [
       {
         title: 'Java Foundations',
@@ -37,7 +37,7 @@ const courseCatalog = [
       },
       {
         title: 'Capstone Project and Interview Preparation',
-        topics: ['full-stack project', 'resume', 'interview practice'],
+        topics: ['Java project', 'resume', 'interview practice'],
       },
     ],
   },

@@ -8,15 +8,15 @@ export function EduHero() {
     <section className="edu-hero">
       <div className="wrap edu-hero-grid">
         <div>
-          <span className="tag">QUBION Edu &middot; Java Developer Program</span>
+          <span className="tag">QUBION Trainer &middot; Java Developer Program</span>
           <h1>Build your Java skills. <em>One step at a time.</em></h1>
-          <p className="lead">QUBION Edu offers free Java practice and a planned full-stack Java Developer Program.</p>
+          <p className="lead">QUBION Trainer offers free Java practice and a planned Java Developer Program.</p>
           <div className="cta">
             <a className="btn solid" href="/edu/courses">Explore the program</a>
             <a className="btn ghost" href="/edu/daily-mcqs">Start free practice</a>
           </div>
         </div>
-        <div className="edu-preview" aria-label="QUBION Edu platform features">
+        <div className="edu-preview" aria-label="QUBION Trainer platform features">
           <span className="edu-preview-label">JAVA DEVELOPER LEARNING</span>
           {eduFeatures.map((feature, index) => (
             <a className="edu-preview-item" href={`/edu/${feature.slug}`} key={feature.slug}>
@@ -33,7 +33,7 @@ export function EduHero() {
 
 export default function Edu() {
   useEffect(() => {
-    document.title = 'QUBION Edu | Java Developer Program'
+    document.title = 'QUBION Trainer | Java Developer Program'
   }, [])
 
   return (

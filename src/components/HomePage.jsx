@@ -1,33 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, BookOpen, Briefcase, Building2, Gift, GraduationCap, HelpCircle, Layers, Play, RefreshCw, TrendingUp } from 'lucide-react'
+import { ArrowUp, BookOpen, BookOpenCheck, Briefcase, CircleCheck, Clock3, GraduationCap, Presentation, Route, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import courseCatalog from '../data/courseCatalog.js'
-import { branches } from '../data/company.js'
-import javaMcqTracks from '../data/javaMcqs.js'
-import { eduSiteCopy, educator } from '../data/site.js'
-import WaitingListBanner from './home/WaitingListBanner.jsx'
+import { about, approach, homeHero } from '../data/company.js'
+import { divisions as divisionData } from '../data/divisions.js'
+import { features, visibleDivisions } from '../config/rollout.js'
 import PageMetadata from './PageMetadata.jsx'
 import Roadmap from './company/Roadmap.jsx'
+import { getWhatsAppLink } from '../lib/contact.js'
 
-const audienceIcons = { GraduationCap, Briefcase, RefreshCw, TrendingUp }
-const factIcons = [BookOpen, HelpCircle, Layers, Gift]
-const branchIcons = {
-  now: GraduationCap,
-  future: Briefcase,
-  later: Building2,
+const divisionIcons = { Briefcase, Presentation, BookOpen, GraduationCap }
+const approachIcons = { ShieldCheck, Route, BookOpenCheck }
+const visibleDivisionList = visibleDivisions(divisionData)
+const homeMetadata = {
+  title: 'QUBION Technology',
+  description: `${homeHero.tagline} ${homeHero.subtext}`,
 }
 
 export default function HomePage() {
-  const copy = eduSiteCopy.home
-  const modules = courseCatalog[0].courses
-  const questions = javaMcqTracks.flatMap((track) => track.questions ?? [])
-  const practiceTopics = new Set(questions.map((question) => question.topic).filter(Boolean))
-  const facts = [
-    { value: modules.length, label: copy.facts.modulesLabel },
-    { value: questions.length, label: copy.facts.questionsLabel },
-    { value: practiceTopics.size, label: copy.facts.topicsLabel },
-    { value: copy.facts.freeValue, label: copy.facts.freeLabel },
-  ]
   const homeRef = useRef(null)
   const [showBackToTop, setShowBackToTop] = useState(false)
 
@@ -74,200 +63,128 @@ export default function HomePage() {
 
   return (
     <div className="home-page" ref={homeRef}>
-      <PageMetadata metadata={eduSiteCopy.metadata.home} />
-      <section className="edu-hero">
+      <PageMetadata metadata={homeMetadata} />
+      <section className="edu-hero company-home-hero">
         <div className="wrap edu-hero-grid">
-          <div>
-            <span className="tag">{copy.hero.eyebrow}</span>
-            <h1>{copy.hero.heading}</h1>
-            <p className="lead">{copy.hero.description}</p>
+          <div className="home-hero-copy">
+            <span className="tag">{homeHero.eyebrow}</span>
+            <h1>{homeHero.heading}</h1>
+            <p className="lead">{homeHero.tagline}</p>
+            <p className="home-hero-subtext">{homeHero.subtext}</p>
             <div className="cta">
-              <Link className="btn solid" to="/program">{copy.hero.programButton}</Link>
-              <Link className="btn ghost" to="/practice">{copy.hero.practiceButton}</Link>
+              <Link className="btn solid" to={homeHero.primaryAction.href}>{homeHero.primaryAction.label}</Link>
+              <Link className="btn ghost" to={homeHero.secondaryAction.href}>{homeHero.secondaryAction.label}</Link>
             </div>
           </div>
-          <div className="home-hero-code-wrap">
-            <figure className="java-editor" aria-label={copy.hero.codeEditor.accessibleLabel}>
-              <div className="java-editor-bar">
-                <span className="java-editor-dots" aria-hidden="true"><i /><i /><i /></span>
-                <span className="java-editor-file-name">{copy.hero.codeEditor.fileName}</span>
-              </div>
-              <pre className="java-editor-code"><code>{copy.hero.codeEditor.lines.map((line, index) => (
-                <span className="java-code-line" key={index} style={{ animationDelay: `${index * 0.12}s` }}>
-                  {line.parts.map((part, partIndex) => (
-                    part.kind
-                      ? <span className={`syntax-${part.kind}`} key={partIndex}>{part.text}</span>
-                      : <span key={partIndex}>{part.text}</span>
-                  ))}
-                </span>
-              ))}<span className="java-cursor" aria-hidden="true" /></code></pre>
-            </figure>
-          </div>
-        </div>
-        <div className="wrap home-facts-wrap">
-          <ul className="home-facts" aria-label={`${copy.facts.modulesLabel}, ${copy.facts.questionsLabel}, ${copy.facts.topicsLabel}, ${copy.facts.freeValue}`}>
-            {facts.map((fact, index) => {
-              const Icon = factIcons[index]
-              return (
-                <li className="home-fact" key={fact.label}>
-                  <Icon aria-hidden="true" />
-                  <span className="home-fact-copy">
-                    <strong>{fact.value}</strong>
-                    <span>{fact.label}</span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section home-reveal" aria-labelledby="home-audience-heading">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="tag">{copy.audience.eyebrow}</span>
-            <h2 id="home-audience-heading">{copy.audience.heading}</h2>
-          </div>
-          <div className="grid home-audience-grid">
-            {copy.audience.cards.map((card) => {
-              const Icon = audienceIcons[card.icon]
-              return (
-                <article className="card home-audience-card" key={card.title}>
-                  <Icon className="home-audience-icon" aria-hidden="true" />
-                  <h3>{card.title}</h3>
-                  <p>{card.text}</p>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="section home-reveal" aria-labelledby="why-program-heading">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="tag">{copy.highlights.eyebrow}</span>
-            <h2 id="why-program-heading">{copy.highlights.heading}</h2>
-          </div>
-          <div className="grid">
-            {copy.highlights.cards.map((card) => (
-              <article className="card" key={card.title}>
-                <h3>{card.title}</h3>
-                <p>{card.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section edu-course-catalog home-reveal" aria-labelledby="program-preview-heading">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="tag">{copy.modules.eyebrow}</span>
-            <h2 id="program-preview-heading">{copy.modules.heading}</h2>
-            <p>{copy.modules.description}</p>
-          </div>
-          <div className="grid edu-course-grid">
-            {modules.map((module, index) => (
-              <article className="card edu-course-card module-file-card" key={module.title}>
-                <span className="module-file-tab">{eduSiteCopy.program.moduleFileLabel.replace('{number}', String(index + 1).padStart(2, '0'))}</span>
-                <h3>{module.title}</h3>
-                <ol className="module-code-lines">
-                  {module.topics.slice(0, 3).map((topic, topicIndex) => (
-                    <li key={topic}><span aria-hidden="true">{String(topicIndex + 1).padStart(2, '0')}</span><span>{topic}</span></li>
-                  ))}
-                </ol>
-              </article>
-            ))}
-          </div>
-          <div className="cta">
-            <Link className="btn solid" to="/program">{copy.modules.button}</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="section home-reveal" aria-labelledby="practice-teaser-heading">
-        <div className="wrap">
-          <div className="card">
-            <span className="tag">{copy.practice.eyebrow}</span>
-            <h2 id="practice-teaser-heading">{copy.practice.heading}</h2>
-            <p>{copy.practice.description}</p>
-            <div className="cta">
-              <Link className="btn solid" to="/practice">{copy.practice.button}</Link>
+          <div className="home-hero-side">
+            <div className="card home-logo-card">
+              <img src="/brand/logo-mark-512.png" alt="QUBION logo" />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section home-reveal" aria-labelledby="home-educator-heading">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 id="home-educator-heading">{copy.educator.heading}</h2>
-          </div>
-          <article className="card home-educator-card">
-            {educator.videoUrl ? (
-              <iframe className="home-educator-video" src={educator.videoUrl} title={copy.educator.videoTitle} allowFullScreen />
-            ) : (
-              <div className="home-educator-video home-educator-video-placeholder" role="img" aria-label={copy.educator.videoPlaceholderAccessibleLabel}>
-                <Play aria-hidden="true" />
-                <span>{copy.educator.videoPlaceholderLabel}</span>
-              </div>
-            )}
-            <div className="edu-educator-content">
-              <h3>{educator.name}</h3>
-              <p className="edu-educator-role">{educator.role}</p>
-              <p>{educator.bio}</p>
-              <ul className="ticks">
-                {educator.focus.map((item) => <li key={item}>{item}</li>)}
+            <section className="card home-hero-divisions" aria-labelledby="home-hero-divisions-heading">
+              <h2 id="home-hero-divisions-heading">Our divisions</h2>
+              <ul className="home-hero-division-list">
+                {visibleDivisionList.map((division) => {
+                  const isLive = division.status === 'live'
+                  const StatusIcon = isLive ? CircleCheck : Clock3
+                  return (
+                    <li key={division.id}>
+                      <Link to={division.path}>{division.name}</Link>
+                      <span className={`home-division-status${isLive ? ' is-live' : ''}`}>
+                        <StatusIcon aria-hidden="true" />{isLive ? 'Live' : 'Coming soon'}
+                      </span>
+                    </li>
+                  )
+                })}
               </ul>
-            </div>
-          </article>
+            </section>
+          </div>
         </div>
       </section>
 
-      <section className="edu-cta-section home-reveal">
-        <div className="wrap edu-cta">
-          <div>
-            <span className="tag">{copy.closing.eyebrow}</span>
-            <h2>{copy.closing.heading}</h2>
-            <p>{copy.closing.description}</p>
+      <section className="section home-about-section home-reveal" aria-labelledby="home-about-heading">
+        <div className="wrap home-about-layout">
+          <div className="sec-head">
+            <span className="tag">QUBION Technology</span>
+            <h2 id="home-about-heading">About QUBION</h2>
           </div>
-          <Link className="btn solid" to="/contact">{copy.closing.button}</Link>
+          <div className="home-about-copy">
+            {about.map((line) => <p key={line}>{line}</p>)}
+          </div>
         </div>
       </section>
-      <section className="section home-company-section home-reveal" aria-labelledby="home-company-heading">
+
+      {visibleDivisionList.length >= 2 && (
+        <section className="section home-divisions-section home-reveal" id="home-divisions" aria-labelledby="home-divisions-heading">
+          <div className="wrap">
+            <div className="sec-head">
+              <h2 id="home-divisions-heading">Our divisions</h2>
+            </div>
+            <div className="grid home-divisions-grid">
+              {visibleDivisionList.map((division) => {
+                const Icon = divisionIcons[division.icon]
+                const isLive = division.status === 'live'
+                const StatusIcon = isLive ? CircleCheck : Clock3
+                const notifyMessage = `Hi, please notify me when ${division.name} starts.`
+                const notifyHref = isLive ? '' : getWhatsAppLink(notifyMessage)
+
+                return (
+                  <article className={`card home-division-card${isLive ? '' : ' is-coming-soon'}`} key={division.id}>
+                    <Icon className="division-icon" aria-hidden="true" />
+                    <span className={`home-division-status${isLive ? ' is-live' : ''}`}>
+                      <StatusIcon aria-hidden="true" />{isLive ? 'Live' : 'Coming soon'}
+                    </span>
+                    <h3>{division.name}</h3>
+                    <p>{division.tagline}</p>
+                    <ul className="home-division-highlights">
+                      {division.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                    </ul>
+                    {isLive ? (
+                      <Link className="card-action" to={division.path}>Explore</Link>
+                    ) : notifyHref ? (
+                      <a className="card-action" href={notifyHref} target="_blank" rel="noopener noreferrer">Get notified</a>
+                    ) : (
+                      <Link className="card-action" to="/contact">Contact us</Link>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {features.showRoadmap && visibleDivisionList.length >= 2 && (
+        <section className="section home-roadmap-section home-reveal" aria-label="QUBION roadmap preview">
+          <div className="wrap">
+            <Roadmap compact />
+          </div>
+        </section>
+      )}
+
+      <section className="section home-approach-section home-reveal" aria-labelledby="home-approach-heading">
         <div className="wrap">
           <div className="sec-head">
-            <span className="tag">The QUBION family</span>
-            <h2 id="home-company-heading">QUBION Technology</h2>
-            <p>QUBION Edu is live today. More branches are on the way.</p>
+            <h2 id="home-approach-heading">Our approach</h2>
           </div>
-          <div className="grid home-company-grid">
-            {branches.map((branch) => {
-              const Icon = branchIcons[branch.id]
-              const isLive = branch.status === 'live'
-
+          <div className="grid home-approach-grid">
+            {approach.map((item) => {
+              const Icon = approachIcons[item.icon]
               return (
-                <article className={`card home-company-card${isLive ? '' : ' is-coming-soon'}`} key={branch.id}>
-                  <Icon className="home-company-icon" aria-hidden="true" />
-                  <span className={`home-company-status${isLive ? ' is-live' : ''}`}>
-                    {isLive ? 'Live' : 'Coming soon'}
-                  </span>
-                  <h3>{branch.name}</h3>
-                  <p>{branch.description}</p>
-                  {isLive && branch.href && <Link className="card-action" to={branch.href}>Open</Link>}
+                <article className="card home-approach-card" key={item.id}>
+                  <Icon className="home-approach-icon" aria-hidden="true" />
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
                 </article>
               )
             })}
           </div>
-          <Roadmap compact />
         </div>
       </section>
-      <WaitingListBanner copy={copy.waitingList} />
+
       {showBackToTop && (
         <button className="back-to-top" type="button" onClick={scrollToTop}>
           <ArrowUp aria-hidden="true" />
-          <span>{copy.backToTop.label}</span>
+          <span>Back to top</span>
         </button>
       )}
     </div>

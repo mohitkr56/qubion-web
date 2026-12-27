@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { eduFaq } from '../data/site.js'
 
 export default function EduFaq() {
-  const [expandedIndex, setExpandedIndex] = useState(null)
+  const [expandedIndex, setExpandedIndex] = useState(0)
 
   return (
     <section className="section edu-faq" aria-labelledby="edu-faq-heading">
@@ -38,7 +39,10 @@ export default function EduFaq() {
                   aria-labelledby={questionId}
                   hidden={!isExpanded}
                 >
-                  <p>{item.answer}</p>
+                  <p>
+                    {item.answer}
+                    {item.link && <> <Link to={item.link.to}>{item.link.label}</Link></>}
+                  </p>
                 </div>
               </article>
             )

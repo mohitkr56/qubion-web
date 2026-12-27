@@ -107,7 +107,7 @@ const moduleContent = moduleDefinitions.map((definition, moduleIndex) => {
       return topic
     }),
     metadata: {
-      title: `${course.title} | Java Developer Program | QUBION Edu`,
+      title: `QUBION Trainer | ${course.title} | Java Developer Program`,
       description: `${definition.summary} This planned module is part of the Java Developer Program.`,
     },
   }
@@ -115,10 +115,10 @@ const moduleContent = moduleDefinitions.map((definition, moduleIndex) => {
 
 export const modulePageCopy = {
   programIndex: {
-    backLink: 'QUBION Edu home',
-    eyebrow: 'QUBION Edu · Java Developer Program',
+    backLink: 'QUBION home',
+    eyebrow: 'QUBION Trainer · Java Developer Program',
     heading: 'Modules in the program',
-    description: 'A planned progression from Java foundations through a full-stack capstone and interview preparation.',
+    description: 'A planned progression from Java foundations to Spring Boot and REST, followed by project and interview-preparation topics.',
     moduleFileLabel: 'Module{number}.java',
     plannedLabel: 'Planned pathway',
     openModule: 'Open module',
@@ -153,13 +153,6 @@ export const modulePageCopy = {
     actionStatusSeparator: ' — ',
     watchAria: 'Watch: {title}',
     notesAria: 'Notes PDF: {title}',
-    lockedActionAria: 'Subscribers only: {title}. Open the WhatsApp waiting list.',
-    lockedWaitingListMessage: 'Hi, I want to join the QUBION Edu waiting list for the Java Developer course.',
-    priceLabel: 'Price',
-    waitingListButton: 'Join the waiting list',
-    waitingListAria: 'Join the subscription waiting list on WhatsApp',
-    waitingListMessage: 'Hello QUBION Edu, please add me to the subscription waiting list for the Java Developer Program.',
-    subscriptionStatus: 'Coming soon',
     previousModule: 'Previous module',
     nextModule: 'Next module',
     moduleNavigationLabel: 'Module navigation',

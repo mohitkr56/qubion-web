@@ -9,14 +9,17 @@ npm install
 npm run dev        # opens http://localhost:5173
 ```
 
-## Configure login and sign-up
+## Configure accounts
 
 1. Copy `.env.example` to `.env.local`.
-2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the project URL and public anon key from your Supabase project settings.
-3. In Supabase Auth URL configuration, allow the local and deployed app URLs, including the `/practice` redirect path used after email confirmation.
-4. Restart the Vite dev server after changing environment variables.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the project URL and public anon key from Supabase.
+3. Run `supabase/profiles.sql` in the Supabase SQL editor to create the profiles table and its owner-only access policies.
+4. Enable the Google, GitHub, and email providers you want to use in Supabase Auth.
+5. Set `features.login` to `true` in `src/config/rollout.js`.
+6. In Supabase Auth URL configuration, allow your local and deployed app URLs, including the `/auth/callback` path.
+7. Restart the Vite dev server after changing environment variables.
 
-Keep `.env.local` private and never put a Supabase `service_role` key in this frontend. Without the two Vite variables, the login and sign-up pages show setup guidance and keep account submission disabled.
+Keep `.env.local` private. Without both Vite variables, account routes stay hidden and the rest of the site remains available.
 
 ## Change the content
 

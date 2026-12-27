@@ -6,7 +6,7 @@ import EduDailyMcqs from './EduDailyMcqs.jsx'
 
 export default function EduFeature({ feature }) {
   useEffect(() => {
-    document.title = `${feature.linkTitle} | QUBION Edu`
+    document.title = `${feature.linkTitle} | QUBION Trainer`
   }, [feature])
 
   return (
@@ -15,12 +15,12 @@ export default function EduFeature({ feature }) {
       <main id="top" className="edu-page">
         <section className="edu-feature-hero">
           <div className="wrap">
-            <a className="edu-back-link" href="/edu">&larr; QUBION Edu overview</a>
+            <a className="edu-back-link" href="/edu">&larr; QUBION Trainer overview</a>
             {['test-series', 'payments'].includes(feature.slug) && (
               <span className="tag">Coming soon</span>
             )}
             <span className="tag">
-              {feature.slug === 'courses' ? 'QUBION Edu · Java Developer Program' : `QUBION Edu · Feature 0${feature.index}`}
+              {feature.slug === 'courses' ? 'QUBION Trainer · Java Developer Program' : `QUBION Trainer · Feature 0${feature.index}`}
             </span>
             <h1>{feature.heading}</h1>
             <p className="lead">{feature.description}</p>
@@ -32,8 +32,8 @@ export default function EduFeature({ feature }) {
                 </>
               ) : (
                 <>
-                  <a className="btn solid" href="/#contact">Talk to us about QUBION Edu</a>
-                  <a className="btn ghost" href="/edu">Back to QUBION Edu</a>
+                  <a className="btn solid" href="/contact">Contact us</a>
+                  <a className="btn ghost" href="/edu">Back to QUBION Trainer</a>
                 </>
               )}
             </div>
@@ -66,11 +66,11 @@ export default function EduFeature({ feature }) {
         <section className="edu-cta-section">
           <div className="wrap edu-cta">
             <div>
-              <span className="tag">QUBION Edu is building now</span>
+              <span className="tag">QUBION Trainer is building now</span>
               <h2>Build toward a Java developer role.</h2>
               <p>Tell us which Java skills you want to build and what would help you progress.</p>
             </div>
-            <a className="btn solid" href="/edu">Explore QUBION Edu</a>
+            <a className="btn solid" href="/edu">Explore QUBION Trainer</a>
           </div>
         </section>
       </main>

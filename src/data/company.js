@@ -1,79 +1,66 @@
-export const branches = [
-  {
-    id: 'now',
-    name: 'QUBION Edu',
-    status: 'live',
-    description: 'Learn Java Developer skills with free lectures, notes and practice.',
-    href: '/program',
-  },
-  {
-    id: 'future',
-    name: 'QUBION Business',
-    status: 'coming-soon',
-    description: 'Software tools for small businesses.',
-  },
-  {
-    id: 'later',
-    name: 'QUBION Academy',
-    status: 'coming-soon',
-    description: 'Advanced and career programs.',
-  },
-]
+export const homeHero = {
+  eyebrow: 'QUBION Technology',
+  heading: 'QUBION',
+  tagline: 'A technology company, built step by step.',
+  subtext: 'Our first division, QUBION Trainer, is live. More will come when they are ready.',
+  primaryAction: { label: 'Explore QUBION Trainer', href: '/trainer' },
+  secondaryAction: { label: 'Contact us', href: '/contact' },
+}
 
 export const roadmap = [
   {
-    id: 'now',
+    id: 'trainer',
     label: 'Now',
-    status: 'now',
-    title: 'QUBION Edu',
-    description: 'We teach Java Developer skills with free lectures, notes and practice.',
+    title: 'QUBION Trainer',
+    description: 'Java training for learners.',
     items: ['Free lectures and notes', 'Practice MCQs', 'Student dashboard', 'Hands-on Java projects'],
   },
   {
-    id: 'next',
+    id: 'teaching',
     label: 'Next',
-    status: 'next',
-    title: 'Training for teams',
-    description: 'Practical training for colleges and companies.',
-    items: ['College workshops', 'Corporate Java training', 'Spring Boot and microservices programs', 'Cloud and DevOps basics'],
+    title: 'QUBION Teaching',
+    description: 'Learn with a caring teacher.',
+    items: ['Classroom-style lessons', 'Subjects shared when ready', 'Batch details shared when ready'],
   },
   {
-    id: 'later',
+    id: 'books',
     label: 'Later',
-    status: 'later',
-    title: 'QUBION Academy',
-    description: 'More programs and more instructors.',
-    items: ['New instructors joining', 'System design and cloud programs', 'Project-based learning tracks'],
+    title: 'QUBION Books',
+    description: 'Stories, writing and reading.',
+    items: ['Writing projects', 'Novel reading', 'Updates shared when ready'],
   },
   {
-    id: 'future',
+    id: 'business',
     label: 'Future',
-    status: 'future',
     title: 'QUBION Business',
-    description: 'Software products for small businesses.',
-    items: ['Simple business tools (SaaS)', 'Built from what we learn while teaching', 'Launched only when ready'],
+    description: 'Software and business solutions.',
+    items: ['Business websites', 'Custom software', 'Details shared when ready'],
   },
 ]
 
-export const trainingOffers = [
+export const about = [
+  'QUBION Technology is a company building step by step.',
+  'We are growing our divisions and sharing details as each part is ready.',
+  'Explore the divisions below to learn more about each one.',
+]
+
+export const approach = [
   {
-    id: 'college-workshops',
-    title: 'College workshops',
-    description: 'Short Java and Spring Boot workshops for students.',
+    id: 'simple-and-honest',
+    title: 'Simple and honest',
+    text: 'We share only what is ready and say clearly when something is still in progress.',
+    icon: 'ShieldCheck',
   },
   {
-    id: 'corporate-training',
-    title: 'Corporate training',
-    description: 'Java upskilling for company teams.',
+    id: 'step-by-step',
+    title: 'Step by step',
+    text: 'We build one division at a time and grow at a steady pace.',
+    icon: 'Route',
   },
   {
-    id: 'placement-readiness-batches',
-    title: 'Placement-readiness batches',
-    description: 'Java practice and mock interviews for final-year students.',
-  },
-  {
-    id: 'custom-curriculum',
-    title: 'Custom curriculum',
-    description: "Topics chosen to match your team's needs.",
+    id: 'learning-first',
+    title: 'Learning first',
+    text: 'We keep learning as we build and grow.',
+    icon: 'BookOpenCheck',
   },
 ]

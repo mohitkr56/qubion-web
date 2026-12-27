@@ -124,6 +124,7 @@ const softwareTestingProgram = {
   tagline: 'Manual testing, Selenium, MySQL and TypeScript.',
   description: 'Learn how software is tested by hand and by code: test design, bug reporting, SQL for testers, TypeScript basics and browser automation with Selenium.',
   audience: ['Freshers and students', 'Non-IT to IT career switchers', 'Manual testers who want to learn automation'],
+  trainer: { name: 'Mr. Raza', role: 'Trainer', bio: '', photo: '' },
   modules,
 }
 

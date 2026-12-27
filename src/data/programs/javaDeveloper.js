@@ -161,6 +161,7 @@ const javaDeveloperProgram = {
   tagline: 'Java foundations, databases, developer tools and more.',
   description: javaCourseCatalog[0].description,
   audience: ['Freshers and students', 'Beginners learning Java', 'Career switchers'],
+  trainer: { name: 'Mr. Mohit', role: 'Trainer', bio: '', photo: '' },
   modules,
 }
 

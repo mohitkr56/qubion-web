@@ -202,8 +202,6 @@ export default function AccountDashboard() {
     .map((topic) => ({ topic, module, moduleNumber: moduleIndex + 1 }))), [moduleContent])
   const scopedProgress = useMemo(() => {
     const topicIds = new Set(moduleContent.flatMap((module) => module.topics.map((topic) => topic.id)))
-    const practiceTopics = new Set(getPracticeTracks(selectedProgram?.id)
-      .flatMap((track) => track.questions.map((question) => question.topicId ?? question.topic)))
     const filterTopicMap = (map) => Object.fromEntries(Object.entries(map).filter(([topicId]) => topicIds.has(topicId)))
 
     return {
@@ -212,13 +210,22 @@ export default function AccountDashboard() {
       opened: filterTopicMap(progress.opened),
       notes: filterTopicMap(progress.notes),
       practice: Object.fromEntries(Object.entries(progress.practice)
-        .filter(([, answer]) => practiceTopics.has(answer.topic))),
+        .filter(([, answer]) => (answer.program ?? 'java-developer') === selectedProgram?.id)),
     }
   }, [moduleContent, progress, selectedProgram])
   const programSummaries = availablePrograms.map((program) => {
     const topics = program.modules.flatMap((module) => module.topics.filter((topic) => topic.free))
     const completed = topics.filter((topic) => progress.completed[topic.id]).length
-    return { program, completed, total: topics.length, percent: topics.length ? Math.round((completed / topics.length) * 100) : 0 }
+    const practice = getPracticeStats(program.id, progress.practice)
+    const practiceTotal = getPracticeTracks(program.id).reduce((total, track) => total + track.questions.length, 0)
+    return {
+      program,
+      completed,
+      total: topics.length,
+      percent: topics.length ? Math.round((completed / topics.length) * 100) : 0,
+      practiceAttempted: practice.attempted,
+      practiceTotal,
+    }
   })
   const totalFree = freeTopics.length
   const nextFreeTopic = freeTopics.find(({ topic }) => !scopedProgress.completed[topic.id])
@@ -227,7 +234,10 @@ export default function AccountDashboard() {
   const notesCount = freeTopics.filter(({ topic }) => scopedProgress.notes[topic.id]).length
   const days = useMemo(() => getLastSevenDays(scopedProgress), [scopedProgress])
   const studyStreak = useMemo(() => getStudyStreak(scopedProgress), [scopedProgress])
-  const practiceStats = useMemo(() => getPracticeStats(scopedProgress.practice), [scopedProgress])
+  const practiceStats = useMemo(
+    () => getPracticeStats(selectedProgram?.id, progress.practice),
+    [selectedProgram, progress.practice],
+  )
   const hasChartActivity = days.some((day) => day.count > 0)
   const hasOpenedTopic = Object.keys(scopedProgress.opened).length > 0
 
@@ -362,7 +372,7 @@ export default function AccountDashboard() {
           <section className="dashboard-programs" aria-labelledby="dashboard-programs-heading">
             <h2 id="dashboard-programs-heading">Your program progress</h2>
             <div className="dashboard-program-card-list">
-              {programSummaries.map(({ program, completed, total, percent: programPercent }) => (
+              {programSummaries.map(({ program, completed, total, percent: programPercent, practiceAttempted, practiceTotal }) => (
                 <Link
                   className={`dashboard-program-card card${selectedProgram?.id === program.id ? ' is-selected' : ''}`}
                   key={program.id}
@@ -372,6 +382,7 @@ export default function AccountDashboard() {
                   <span className="dashboard-program-percent">{programPercent}%</span>
                   <strong>{program.name}</strong>
                   <span>{completed} of {total} free topics</span>
+                  <span>Practice: {practiceAttempted} of {practiceTotal} questions tried</span>
                 </Link>
               ))}
             </div>
@@ -574,7 +585,7 @@ export default function AccountDashboard() {
             <div className="dashboard-practice-stats">
               <article>
                 <span>{copy.practice.attempted}</span>
-                <strong>{practiceStats.attempted}</strong>
+                <strong>{practiceStats.attempted} of {getPracticeTracks(selectedProgram?.id).reduce((total, track) => total + track.questions.length, 0)}</strong>
               </article>
               <article>
                 <span>{copy.practice.accuracy}</span>
@@ -689,6 +700,7 @@ export default function AccountDashboard() {
           onClose={closeVideo}
           returnFocusTo={activeVideo.opener}
           copy={modulePageCopy.detail}
+          program={selectedProgram}
         />
       )}
     </>

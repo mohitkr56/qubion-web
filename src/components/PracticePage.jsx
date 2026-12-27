@@ -11,7 +11,9 @@ export default function PracticePage() {
   const [searchParams] = useSearchParams()
   const programs = visiblePrograms()
   const program = getSelectedProgram(searchParams.get('p'), programs)
-  const tracks = program ? getPracticeTracks(program.id) : []
+  const tracks = program
+    ? getPracticeTracks(program.id).filter((track) => Array.isArray(track.questions) && track.questions.length > 0)
+    : []
   const metadata = program ? {
     title: `Practice | ${program.name} | QUBION Trainer`,
     description: `Practice questions for the ${program.name}.`,

@@ -6,6 +6,7 @@ import EduHowItWorks from '../components/EduHowItWorks.jsx'
 import PageMetadata from '../components/PageMetadata.jsx'
 import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
+import TrainerIdentity from '../components/TrainerIdentity.jsx'
 import { getPracticeTracks } from '../data/practice/index.js'
 import { modulePageCopy } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
@@ -48,7 +49,7 @@ const facts = [
 ].filter((fact) => Number.isFinite(fact.value) && fact.value > 0)
 const freeTopics = availablePrograms.flatMap((program) => program.modules.flatMap((module, index) => module.topics
   .filter((topic) => topic.free)
-  .map((topic) => ({ topic, module, moduleNumber: index + 1 }))))
+  .map((topic) => ({ topic, module, moduleNumber: index + 1, program }))))
 const firstVideoTopic = freeTopics.find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim())
 
 export default function Trainer() {
@@ -162,6 +163,7 @@ export default function Trainer() {
                     </span>
                   </div>
                   <p>{program.tagline}</p>
+                  <TrainerIdentity trainer={program.trainer} compact />
                   <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
                     {program.audience.map((audience) => <li key={audience}>{audience}</li>)}
                   </ul>
@@ -223,6 +225,7 @@ export default function Trainer() {
           onClose={closeVideo}
           returnFocusTo={activeVideo.opener}
           copy={modulePageCopy.detail}
+          program={activeVideo.program}
         />
       )}
     </div>

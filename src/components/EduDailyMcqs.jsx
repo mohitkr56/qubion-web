@@ -120,7 +120,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
 
   function checkAnswer() {
     if (selectedOption === null || answerChecked) return
-    recordAnswer(question, selectedOption === question.answer)
+    recordAnswer(question, programId ?? 'java-developer', selectedOption === question.answer)
     if (selectedOption === question.answer) setScore((currentScore) => currentScore + 1)
     setAnswerChecked(true)
   }

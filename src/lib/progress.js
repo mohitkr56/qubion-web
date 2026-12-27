@@ -1,4 +1,5 @@
-import { getAllTopics } from '../data/programs/index.js'
+import { getAllTopics, getProgram } from '../data/programs/index.js'
+import { practiceByProgram, getPracticeTracks } from '../data/practice/index.js'
 
 const STORAGE_KEY = 'qubion-progress'
 const freeTopicIds = new Set(
@@ -40,8 +41,14 @@ function normalizeProgress(value) {
       && !Array.isArray(result)
       && typeof result.correct === 'boolean'
       && typeof result.topic === 'string'
+      && (result.program === undefined || getProgram(result.program))
       && isIsoDate(result.date)
-        ? [[questionKey, { correct: result.correct, topic: result.topic, date: result.date }]]
+        ? [[questionKey, {
+          correct: result.correct,
+          topic: result.topic,
+          program: result.program ?? 'java-developer',
+          date: result.date,
+        }]]
         : []
     )))
   }
@@ -126,27 +133,73 @@ function hashString(value, seed) {
   return (hash >>> 0).toString(36)
 }
 
-function getQuestionKey(question) {
+function getQuestionKey(question, programId) {
+  const value = `${programId}\u0000${question.topic}\u0000${question.prompt}`
+  return `q-${hashString(value, 2166136261)}-${hashString(value, 2246822519)}`
+}
+
+function getLegacyQuestionKey(question) {
   const value = `${question.topicId ?? question.topic}\u0000${question.prompt}`
   return `q-${hashString(value, 2166136261)}-${hashString(value, 2246822519)}`
 }
 
-export function recordAnswer(question, correct) {
-  if (!question || typeof question.topic !== 'string' || typeof question.prompt !== 'string' || typeof correct !== 'boolean') {
+function getKnownPracticeQuestionKeys() {
+  const keys = new Map()
+
+  Object.entries(practiceByProgram).forEach(([programId, tracks]) => {
+    tracks.forEach((track) => track.questions.forEach((question) => {
+      const currentKey = getQuestionKey(question, programId)
+      keys.set(currentKey, {
+        type: 'current',
+        program: programId,
+        topics: [question.topic, question.topicId].filter(Boolean),
+      })
+
+      const legacyKey = getLegacyQuestionKey(question)
+      if (!keys.has(legacyKey)) {
+        keys.set(legacyKey, {
+          type: 'legacy',
+          topics: [question.topic, question.topicId].filter(Boolean),
+        })
+      }
+    }))
+  })
+
+  return keys
+}
+
+const knownPracticeQuestionKeys = getKnownPracticeQuestionKeys()
+
+export function recordAnswer(question, programId, correct) {
+  if (
+    !question
+    || !getProgram(programId)
+    || typeof question.topic !== 'string'
+    || typeof question.prompt !== 'string'
+    || typeof correct !== 'boolean'
+    || !getPracticeTracks(programId).some((track) => track.questions.some((candidate) => (
+      candidate.topic === question.topic && candidate.prompt === question.prompt
+    )))
+  ) {
     return getProgress()
   }
 
   const progress = getProgress()
-  progress.practice[getQuestionKey(question)] = {
+  if (programId === 'java-developer') delete progress.practice[getLegacyQuestionKey(question)]
+  progress.practice[getQuestionKey(question, programId)] = {
     correct,
-    topic: question.topicId ?? question.topic,
+    topic: question.topic,
+    program: programId,
     date: new Date().toISOString(),
   }
   return writeProgress(progress)
 }
 
-export function getPracticeStats(practice = getProgress().practice) {
-  const answers = Object.values(practice)
+export function getPracticeStats(programId, practice = getProgress().practice) {
+  const selectedProgramId = getProgram(programId) ? programId : 'java-developer'
+  const answers = Object.values(practice).filter((answer) => (
+    (answer.program ?? 'java-developer') === selectedProgramId
+  ))
   const topicStats = new Map()
   const topicTitles = new Map(getAllTopics().map((topic) => [topic.id, topic.title]))
 
@@ -192,7 +245,7 @@ export function validateProgressBackup(value) {
   for (const mapName of mapNames) {
     const entries = Object.entries(value[mapName])
     entryCount += entries.length
-    if (entries.some(([key, date]) => typeof key !== 'string' || !isIsoDate(date))) {
+    if (entries.some(([key, date]) => !freeTopicIds.has(key) || !isIsoDate(date))) {
       return { valid: false, error: 'The backup contains an invalid progress date.' }
     }
   }
@@ -200,11 +253,18 @@ export function validateProgressBackup(value) {
   const practiceEntries = Object.entries(value.practice)
   entryCount += practiceEntries.length
   if (practiceEntries.some(([key, result]) => (
-    typeof key !== 'string'
+    !knownPracticeQuestionKeys.has(key)
     || !isRecord(result)
     || typeof result.correct !== 'boolean'
     || typeof result.topic !== 'string'
+    || (result.program !== undefined && (typeof result.program !== 'string' || !getProgram(result.program)))
     || !isIsoDate(result.date)
+    || Object.keys(result).some((field) => !['correct', 'topic', 'program', 'date'].includes(field))
+    || !knownPracticeQuestionKeys.get(key).topics.includes(result.topic)
+    || (knownPracticeQuestionKeys.get(key).type === 'current'
+      && knownPracticeQuestionKeys.get(key).program !== (result.program ?? 'java-developer'))
+    || (knownPracticeQuestionKeys.get(key).type === 'legacy'
+      && (result.program ?? 'java-developer') !== 'java-developer')
   ))) {
     return { valid: false, error: 'The backup contains an invalid practice result.' }
   }

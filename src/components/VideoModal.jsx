@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { eduSiteCopy } from '../data/site.js'
 import { getProgress, markCompleted, markOpened, markNotesDownloaded, unmarkCompleted } from '../lib/progress.js'
 
-export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic, onClose, returnFocusTo, copy }) {
+export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic, onClose, returnFocusTo, copy, program }) {
   const dialogRef = useRef(null)
   const closeButtonRef = useRef(null)
   const previousTopicIdRef = useRef(topic.id)
@@ -98,6 +98,7 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
             <p className="video-modal-meta">
               {copy.moduleLabel} {String(moduleNumber).padStart(2, '0')}
               {topic.duration && ` · ${topic.duration}`} · {copy.freeLabel}
+              {program?.trainer?.name && ` · Trainer: ${program.trainer.name}`}
             </p>
           </div>
           <button className="video-modal-close" type="button" onClick={onClose} aria-label={copy.closeVideo} ref={closeButtonRef}>

@@ -7,6 +7,7 @@ import { getProgress } from '../lib/progress.js'
 import { getSelectedProgram } from '../lib/programSelection.js'
 import ProgramSwitcher from './ProgramSwitcher.jsx'
 import PageMetadata from './PageMetadata.jsx'
+import TrainerIdentity from './TrainerIdentity.jsx'
 
 const howItWorks = [
   { label: 'Watch lectures', Icon: Video },
@@ -109,6 +110,7 @@ export default function ProgramPage() {
           <span className="tag">QUBION Trainer · {program.shortName} Program</span>
           <h1>{program.name}</h1>
           <p className="lead">{program.description}</p>
+          <TrainerIdentity trainer={program.trainer} label="Taught by" showBio />
         </div>
       </section>
 

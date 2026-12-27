@@ -7,6 +7,7 @@ import { markNotesDownloaded } from '../lib/progress.js'
 import NotFoundPage from './NotFoundPage.jsx'
 import PageMetadata from './PageMetadata.jsx'
 import VideoModal from './VideoModal.jsx'
+import TrainerIdentity from './TrainerIdentity.jsx'
 
 const CommentsSection = import.meta.env.QUBION_COMMENTS_ENABLED
   ? lazy(() => import('./CommentsSection.jsx'))
@@ -103,6 +104,7 @@ export default function ModulePage() {
           <span className="tag">QUBION Trainer · {program.shortName}</span>
           <h1>{module.title}</h1>
           <p className="lead">{module.summary}</p>
+          <TrainerIdentity trainer={program.trainer} compact />
           <div className="module-page-facts">
             <span>{formatCopy(copy.factsTopics, { count: module.topics.length })}</span>
             <span>{formatCopy(copy.factsFreeTopics, { count: freeTopicCount })}</span>
@@ -214,6 +216,7 @@ export default function ModulePage() {
           onClose={closeVideo}
           returnFocusTo={activeVideo.opener}
           copy={copy}
+          program={program}
         />
       )}
     </>

@@ -203,7 +203,7 @@ export default function AccountDashboard() {
   const scopedProgress = useMemo(() => {
     const topicIds = new Set(moduleContent.flatMap((module) => module.topics.map((topic) => topic.id)))
     const practiceTopics = new Set(getPracticeTracks(selectedProgram?.id)
-      .flatMap((track) => track.questions.map((question) => question.topic)))
+      .flatMap((track) => track.questions.map((question) => question.topicId ?? question.topic)))
     const filterTopicMap = (map) => Object.fromEntries(Object.entries(map).filter(([topicId]) => topicIds.has(topicId)))
 
     return {
@@ -586,7 +586,7 @@ export default function AccountDashboard() {
                 <h3>{copy.practice.byTopic}</h3>
                 <ul className="dashboard-practice-topic-list">
                   {practiceStats.topics.map((topic) => (
-                    <li key={topic.topic}>
+                    <li key={topic.topicId}>
                       <div className="dashboard-practice-topic-label">
                         <strong>{topic.topic}</strong>
                         <span>{formatCopy(copy.practice.correctCount, { correct: topic.correct, attempted: topic.attempted })}</span>
@@ -616,8 +616,8 @@ export default function AccountDashboard() {
                         .sort((first, second) => first.accuracy - second.accuracy || second.attempted - first.attempted)
                         .slice(0, 3)
                         .map((topic) => (
-                          <li key={topic.topic}>
-                            <Link to={`/practice?topic=${encodeURIComponent(topic.topic)}`}>{topic.topic}</Link>
+                          <li key={topic.topicId}>
+                            <Link to={`/practice?p=${encodeURIComponent(selectedProgram?.id ?? '')}&topic=${encodeURIComponent(topic.topic)}`}>{topic.topic}</Link>
                             <span>{topic.accuracy}%</span>
                           </li>
                         ))}
@@ -628,7 +628,7 @@ export default function AccountDashboard() {
             ) : (
               <div className="dashboard-no-practice">
                 <p>{copy.practice.noPractice}</p>
-                <Link className="btn solid" to="/practice">{copy.practice.startPractice}</Link>
+                <Link className="btn solid" to={`/practice?p=${encodeURIComponent(selectedProgram?.id ?? '')}`}>{copy.practice.startPractice}</Link>
               </div>
             )}
           </section>

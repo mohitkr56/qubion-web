@@ -22,7 +22,13 @@ export default function PracticePage() {
       <PageMetadata metadata={metadata} />
       <ProgramSwitcher programs={programs} selectedProgramId={program?.id} basePath="/practice" />
       {tracks.length > 0 ? (
-        <EduDailyMcqs key={program.id} tracks={tracks} />
+        <EduDailyMcqs
+          key={program.id}
+          tracks={tracks}
+          programId={program.id}
+          heading={program.id === 'java-developer' ? undefined : `${program.shortName} practice`}
+          description={program.id === 'java-developer' ? undefined : `Practice questions for the ${program.name}.`}
+        />
       ) : program ? (
         <section className="section">
           <div className="wrap">

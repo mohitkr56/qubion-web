@@ -24,10 +24,16 @@ function isValidDateKey(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function readCompletionRecords() {
+function getCompletionStorageKey(programId) {
+  return programId && programId !== 'java-developer'
+    ? `${DAILY_MCQ_STORAGE_KEY}-${programId}`
+    : DAILY_MCQ_STORAGE_KEY
+}
+
+function readCompletionRecords(programId) {
   try {
     if (typeof window === 'undefined') return []
-    const storedRecords = window.localStorage.getItem(DAILY_MCQ_STORAGE_KEY)
+    const storedRecords = window.localStorage.getItem(getCompletionStorageKey(programId))
     if (!storedRecords) return []
     const parsedRecords = JSON.parse(storedRecords)
     if (!Array.isArray(parsedRecords)) return []
@@ -48,10 +54,10 @@ function readCompletionRecords() {
   }
 }
 
-function saveCompletionRecords(records) {
+function saveCompletionRecords(records, programId) {
   try {
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem(DAILY_MCQ_STORAGE_KEY, JSON.stringify(records))
+      window.localStorage.setItem(getCompletionStorageKey(programId), JSON.stringify(records))
     }
   } catch {
     // Keep practice usable when browser storage is unavailable.
@@ -80,7 +86,7 @@ function formatCompletionDate(date) {
   return new Date(`${date}T00:00:00`).toLocaleDateString()
 }
 
-export default function EduDailyMcqs({ heading = copy.heading, description = copy.description, tracks = dailyMcqTracks }) {
+export default function EduDailyMcqs({ heading = copy.heading, description = copy.description, tracks = dailyMcqTracks, programId }) {
   const track = tracks[0]
   const topics = [...new Set(track.questions.map((item) => item.topic))]
   const [searchParams] = useSearchParams()
@@ -93,7 +99,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
   const [answerChecked, setAnswerChecked] = useState(false)
   const [score, setScore] = useState(0)
   const [completed, setCompleted] = useState(false)
-  const [completionRecords, setCompletionRecords] = useState(readCompletionRecords)
+  const [completionRecords, setCompletionRecords] = useState(() => readCompletionRecords(programId))
   const selectedQuestions = track.questions.filter((item) => item.topic === selectedTopic)
   const question = selectedQuestions[questionIndex]
   const dailyStreak = getDailyStreak(completionRecords)
@@ -126,7 +132,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
         ...completionRecords,
       ]
       setCompletionRecords(nextRecords)
-      saveCompletionRecords(nextRecords)
+      saveCompletionRecords(nextRecords, programId)
       setCompleted(true)
       return
     }

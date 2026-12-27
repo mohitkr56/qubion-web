@@ -127,7 +127,7 @@ function hashString(value, seed) {
 }
 
 function getQuestionKey(question) {
-  const value = `${question.topic}\u0000${question.prompt}`
+  const value = `${question.topicId ?? question.topic}\u0000${question.prompt}`
   return `q-${hashString(value, 2166136261)}-${hashString(value, 2246822519)}`
 }
 
@@ -139,7 +139,7 @@ export function recordAnswer(question, correct) {
   const progress = getProgress()
   progress.practice[getQuestionKey(question)] = {
     correct,
-    topic: question.topic,
+    topic: question.topicId ?? question.topic,
     date: new Date().toISOString(),
   }
   return writeProgress(progress)
@@ -148,9 +148,10 @@ export function recordAnswer(question, correct) {
 export function getPracticeStats(practice = getProgress().practice) {
   const answers = Object.values(practice)
   const topicStats = new Map()
+  const topicTitles = new Map(getAllTopics().map((topic) => [topic.id, topic.title]))
 
   answers.forEach(({ correct, topic }) => {
-    const stats = topicStats.get(topic) ?? { topic, attempted: 0, correct: 0 }
+    const stats = topicStats.get(topic) ?? { topic: topicTitles.get(topic) ?? topic, topicId: topic, attempted: 0, correct: 0 }
     stats.attempted += 1
     if (correct) stats.correct += 1
     topicStats.set(topic, stats)

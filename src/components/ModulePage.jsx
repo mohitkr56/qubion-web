@@ -1,8 +1,8 @@
 import { FileText, Lock, Video } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { features } from '../config/rollout.js'
-import moduleContent, { modulePageCopy } from '../data/moduleContent.js'
+import { features, isProgramVisible } from '../config/rollout.js'
+import { getModuleBySlug, modulePageCopy } from '../data/programs/index.js'
 import { markNotesDownloaded } from '../lib/progress.js'
 import NotFoundPage from './NotFoundPage.jsx'
 import PageMetadata from './PageMetadata.jsx'
@@ -76,15 +76,16 @@ export default function ModulePage() {
   const [activeVideo, setActiveVideo] = useState(null)
   const closeVideo = useCallback(() => setActiveVideo(null), [])
   const { slug } = useParams()
-  const moduleIndex = moduleContent.findIndex((item) => item.slug === slug)
+  const result = getModuleBySlug(slug)
 
-  if (moduleIndex < 0) return <NotFoundPage />
+  if (!result || !isProgramVisible(result.program.id)) return <NotFoundPage />
 
-  const module = moduleContent[moduleIndex]
+  const { program, module } = result
+  const moduleIndex = program.modules.findIndex((item) => item.slug === slug)
   const copy = modulePageCopy.detail
   const freeTopicCount = module.topics.filter((topic) => topic.free).length
-  const previousModule = moduleContent[moduleIndex - 1]
-  const nextModule = moduleContent[moduleIndex + 1]
+  const previousModule = program.modules[moduleIndex - 1]
+  const nextModule = program.modules[moduleIndex + 1]
 
   return (
     <>
@@ -93,11 +94,13 @@ export default function ModulePage() {
         <div className="wrap">
           <nav className="module-breadcrumb" aria-label={copy.breadcrumbLabel}>
             <ol>
-              <li><Link to="/program">{copy.programBreadcrumb}</Link></li>
+              <li><Link to="/trainer">Trainer</Link></li>
+              <li><Link to={`/program?p=${encodeURIComponent(program.id)}`}>{copy.programBreadcrumb}</Link></li>
+              <li>{program.shortName}</li>
               <li aria-current="page">{module.title}</li>
             </ol>
           </nav>
-          <span className="tag">{modulePageCopy.programIndex.eyebrow}</span>
+          <span className="tag">QUBION Trainer · {program.shortName}</span>
           <h1>{module.title}</h1>
           <p className="lead">{module.summary}</p>
           <div className="module-page-facts">

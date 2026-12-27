@@ -1,8 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { features, isLive } from '../src/config/rollout.js'
+import { features, isLive, visiblePrograms } from '../src/config/rollout.js'
 import { divisions } from '../src/data/divisions.js'
-import moduleContent from '../src/data/moduleContent.js'
 
 const siteUrl = (process.env.VITE_SITE_URL || 'https://example.pages.dev').replace(/\/+$/, '')
 const trainerRoutes = isLive('trainer')
@@ -10,7 +9,7 @@ const trainerRoutes = isLive('trainer')
       '/trainer',
       ...(features.teams ? ['/trainer/teams'] : []),
       '/program',
-      ...moduleContent.map((module) => `/program/${module.slug}`),
+      ...visiblePrograms().flatMap((program) => program.modules.map((module) => `/program/${module.slug}`)),
       '/practice',
       '/account',
       '/careers',

@@ -6,23 +6,21 @@ import EduHowItWorks from '../components/EduHowItWorks.jsx'
 import PageMetadata from '../components/PageMetadata.jsx'
 import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
-import courseCatalog from '../data/courseCatalog.js'
-import javaMcqTracks from '../data/javaMcqs.js'
-import moduleContent, { modulePageCopy } from '../data/moduleContent.js'
+import { getPracticeTracks } from '../data/practice/index.js'
+import { modulePageCopy } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
-import { features } from '../config/rollout.js'
+import { features, visiblePrograms } from '../config/rollout.js'
 import NotFound from './NotFound.jsx'
 
 const metadata = {
-  title: 'Learn Java step by step | QUBION Trainer',
-  description: 'Free topics, notes and practice questions for beginners who want to build Java skills.',
+  title: 'Learn Java and Software Testing | QUBION Trainer',
+  description: 'Free topics, notes and practice questions for beginners.',
 }
 const copy = eduSiteCopy.home
 const codeEditor = copy.hero.codeEditor
-const catalogModules = Array.isArray(courseCatalog?.[0]?.courses) ? courseCatalog[0].courses : []
-const questions = Array.isArray(javaMcqTracks)
-  ? javaMcqTracks.flatMap((track) => Array.isArray(track?.questions) ? track.questions : [])
-  : []
+const availablePrograms = visiblePrograms()
+const questions = availablePrograms.flatMap((program) => getPracticeTracks(program.id)
+  .flatMap((track) => Array.isArray(track?.questions) ? track.questions : []))
 const validQuestions = questions.filter((question) => (
   typeof question?.prompt === 'string'
   && question.prompt.trim().length > 0
@@ -43,15 +41,14 @@ const uniqueQuestions = [...new Map(validQuestions.map((question) => {
   ])
   return [key, question]
 })).values()]
-const practiceTopics = new Set(uniqueQuestions.map((question) => question.topic).filter(Boolean))
 const facts = [
-  { value: catalogModules.length, label: copy.facts.modulesLabel, icon: BookOpen },
-  { value: uniqueQuestions.length, label: copy.facts.questionsLabel, icon: HelpCircle },
-  { value: practiceTopics.size, label: copy.facts.topicsLabel, icon: Layers },
+  { value: availablePrograms.length, label: 'Programs', icon: Layers },
+  { value: availablePrograms.reduce((total, program) => total + program.modules.length, 0), label: 'Program modules', icon: BookOpen },
+  { value: uniqueQuestions.length, label: 'Practice questions', icon: HelpCircle },
 ].filter((fact) => Number.isFinite(fact.value) && fact.value > 0)
-const freeTopics = moduleContent.flatMap((module, index) => module.topics
+const freeTopics = availablePrograms.flatMap((program) => program.modules.flatMap((module, index) => module.topics
   .filter((topic) => topic.free)
-  .map((topic) => ({ topic, module, moduleNumber: index + 1 })))
+  .map((topic) => ({ topic, module, moduleNumber: index + 1 }))))
 const firstVideoTopic = freeTopics.find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim())
 
 export default function Trainer() {
@@ -94,8 +91,8 @@ export default function Trainer() {
         <div className="wrap edu-hero-grid">
           <div>
             <span className="tag">QUBION Trainer</span>
-            <h1>Learn Java step by step</h1>
-            <p className="lead">Free topics, notes and practice questions for beginners who want to build Java skills.</p>
+            <h1>Learn Java and Software Testing, step by step</h1>
+            <p className="lead">Free topics, notes and practice questions for beginners.</p>
             <div className="cta trainer-hero-actions">
               {firstVideoTopic ? (
                 <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a free lecture</button>
@@ -145,18 +142,33 @@ export default function Trainer() {
         </section>
       )}
 
-      <section className="section trainer-audience-section" aria-labelledby="trainer-audience-heading">
+      <section className="section trainer-programs-section" aria-labelledby="trainer-programs-heading">
         <div className="wrap">
           <div className="sec-head">
-            <h2 id="trainer-audience-heading">Who is this for?</h2>
+            <h2 id="trainer-programs-heading">Our programs</h2>
           </div>
-          <div className="grid home-audience-grid">
-            {copy.audience.cards.map((card) => (
-              <article className="card home-audience-card" key={card.title}>
-                <h3>{card.title}</h3>
-                <p>{card.text}</p>
-              </article>
-            ))}
+          <div className="grid trainer-program-grid">
+            {availablePrograms.map((program) => {
+              const hasPreview = program.modules.some((module) => module.topics.some((topic) => topic.free
+                && ((typeof topic.videoId === 'string' && topic.videoId.trim())
+                  || (typeof topic.notesFile === 'string' && topic.notesFile.trim()))))
+
+              return (
+                <article className="card trainer-program-card" key={program.id}>
+                  <div className="trainer-program-card-heading">
+                    <h3>{program.name}</h3>
+                    <span className={`pill build program-status${hasPreview ? ' is-preview' : ''}`}>
+                      {hasPreview ? 'Free preview' : 'Planned'}
+                    </span>
+                  </div>
+                  <p>{program.tagline}</p>
+                  <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
+                    {program.audience.map((audience) => <li key={audience}>{audience}</li>)}
+                  </ul>
+                  <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -174,23 +186,6 @@ export default function Trainer() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className="section trainer-roadmap-section" aria-labelledby="trainer-roadmap-heading">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 id="trainer-roadmap-heading">Course roadmap</h2>
-          </div>
-          <ol className="trainer-course-list">
-            {moduleContent.map((module) => (
-              <li key={module.slug}>
-                <h3>{module.title}</h3>
-                <span className="pill build">{modulePageCopy.programIndex.plannedLabel}</span>
-              </li>
-            ))}
-          </ol>
-          <Link className="trainer-text-link" to="/program">See full program</Link>
         </div>
       </section>
 

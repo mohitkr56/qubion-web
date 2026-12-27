@@ -1,8 +1,15 @@
+import { programs as programContent } from '../data/programs/index.js'
+
 export const divisions = {
   trainer: 'live',
   teaching: 'hidden',
   books: 'hidden',
   business: 'hidden',
+}
+
+export const programs = {
+  'java-developer': 'live',
+  'software-testing': 'live',
 }
 
 export const features = {
@@ -32,4 +39,12 @@ export function visibleDivisions(allDivisions) {
     if (isVisible(division.id)) visible.push({ ...division, status: getStatus(division.id) })
     return visible
   }, [])
+}
+
+export function isProgramVisible(id) {
+  return programs[id] === 'live'
+}
+
+export function visiblePrograms() {
+  return programContent.filter((program) => isProgramVisible(program.id))
 }

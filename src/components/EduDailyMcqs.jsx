@@ -80,8 +80,8 @@ function formatCompletionDate(date) {
   return new Date(`${date}T00:00:00`).toLocaleDateString()
 }
 
-export default function EduDailyMcqs({ heading = copy.heading, description = copy.description }) {
-  const track = dailyMcqTracks[0]
+export default function EduDailyMcqs({ heading = copy.heading, description = copy.description, tracks = dailyMcqTracks }) {
+  const track = tracks[0]
   const topics = [...new Set(track.questions.map((item) => item.topic))]
   const [searchParams] = useSearchParams()
   const requestedTopic = searchParams.get('topic')

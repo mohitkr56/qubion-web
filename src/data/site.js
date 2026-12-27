@@ -65,7 +65,7 @@ export const eduFaq = {
     },
     {
       question: 'What does the Java program cover?',
-      answer: 'The planned modules cover Java Foundations, Object-Oriented Programming, Core Java, Databases, Developer Tools, Spring Boot and REST, Frontend for Java Developers, and a capstone project with interview preparation.',
+      answer: 'QUBION Trainer has two planned pathways: the Java Developer Program covers Java foundations, databases, developer tools, Spring Boot and REST, and project practice; the Software Testing Program covers manual testing, test design, MySQL, TypeScript basics, browser automation with Selenium, and project practice. Some topics in both programs are free to explore.',
     },
     {
       question: 'Will there be live doubt sessions?',

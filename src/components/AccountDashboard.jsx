@@ -13,11 +13,12 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { authConfigured } from '../config/auth.js'
+import { features, visiblePrograms } from '../config/rollout.js'
 import { useAuth } from '../lib/authContext.js'
-import { features } from '../config/rollout.js'
-import moduleContent, { modulePageCopy } from '../data/moduleContent.js'
+import { getPracticeTracks } from '../data/practice/index.js'
+import { modulePageCopy } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
 import {
   createProgressBackup,
@@ -29,7 +30,9 @@ import {
   validateProgressBackup,
 } from '../lib/progress.js'
 import PageMetadata from './PageMetadata.jsx'
+import ProgramSwitcher from './ProgramSwitcher.jsx'
 import VideoModal from './VideoModal.jsx'
+import { getSelectedProgram } from '../lib/programSelection.js'
 
 const ProfileAvatar = authConfigured ? lazy(() => import('./Avatar.jsx')) : null
 const statusIcons = { completed: Check, opened: Eye, notStarted: Circle }
@@ -176,6 +179,10 @@ function TopicStatus({ topic, progress, copy }) {
 
 export default function AccountDashboard() {
   const copy = eduSiteCopy.dashboard
+  const [searchParams] = useSearchParams()
+  const availablePrograms = visiblePrograms()
+  const selectedProgram = getSelectedProgram(searchParams.get('p'), availablePrograms)
+  const moduleContent = selectedProgram?.modules ?? []
   const { user, profile } = useAuth()
   const [progress, setProgress] = useState(getProgress)
   const [activeVideo, setActiveVideo] = useState(null)
@@ -192,17 +199,37 @@ export default function AccountDashboard() {
   const closeVideo = useCallback(() => setActiveVideo(null), [])
   const freeTopics = useMemo(() => moduleContent.flatMap((module, moduleIndex) => module.topics
     .filter((topic) => topic.free)
-    .map((topic) => ({ topic, module, moduleNumber: moduleIndex + 1 }))), [])
+    .map((topic) => ({ topic, module, moduleNumber: moduleIndex + 1 }))), [moduleContent])
+  const scopedProgress = useMemo(() => {
+    const topicIds = new Set(moduleContent.flatMap((module) => module.topics.map((topic) => topic.id)))
+    const practiceTopics = new Set(getPracticeTracks(selectedProgram?.id)
+      .flatMap((track) => track.questions.map((question) => question.topic)))
+    const filterTopicMap = (map) => Object.fromEntries(Object.entries(map).filter(([topicId]) => topicIds.has(topicId)))
+
+    return {
+      ...progress,
+      completed: filterTopicMap(progress.completed),
+      opened: filterTopicMap(progress.opened),
+      notes: filterTopicMap(progress.notes),
+      practice: Object.fromEntries(Object.entries(progress.practice)
+        .filter(([, answer]) => practiceTopics.has(answer.topic))),
+    }
+  }, [moduleContent, progress, selectedProgram])
+  const programSummaries = availablePrograms.map((program) => {
+    const topics = program.modules.flatMap((module) => module.topics.filter((topic) => topic.free))
+    const completed = topics.filter((topic) => progress.completed[topic.id]).length
+    return { program, completed, total: topics.length, percent: topics.length ? Math.round((completed / topics.length) * 100) : 0 }
+  })
   const totalFree = freeTopics.length
-  const nextFreeTopic = freeTopics.find(({ topic }) => !progress.completed[topic.id])
-  const completedCount = freeTopics.filter(({ topic }) => progress.completed[topic.id]).length
+  const nextFreeTopic = freeTopics.find(({ topic }) => !scopedProgress.completed[topic.id])
+  const completedCount = freeTopics.filter(({ topic }) => scopedProgress.completed[topic.id]).length
   const percent = totalFree ? Math.round((completedCount / totalFree) * 100) : 0
-  const notesCount = freeTopics.filter(({ topic }) => progress.notes[topic.id]).length
-  const days = useMemo(() => getLastSevenDays(progress), [progress])
-  const studyStreak = useMemo(() => getStudyStreak(progress), [progress])
-  const practiceStats = useMemo(() => getPracticeStats(), [progress])
+  const notesCount = freeTopics.filter(({ topic }) => scopedProgress.notes[topic.id]).length
+  const days = useMemo(() => getLastSevenDays(scopedProgress), [scopedProgress])
+  const studyStreak = useMemo(() => getStudyStreak(scopedProgress), [scopedProgress])
+  const practiceStats = useMemo(() => getPracticeStats(scopedProgress.practice), [scopedProgress])
   const hasChartActivity = days.some((day) => day.count > 0)
-  const hasOpenedTopic = Object.keys(progress.opened).length > 0
+  const hasOpenedTopic = Object.keys(scopedProgress.opened).length > 0
 
   useEffect(() => {
     const updateProgress = () => setProgress(getProgress())
@@ -328,9 +355,33 @@ export default function AccountDashboard() {
                 <h2>{copy.emptyHeading}</h2>
                 <p>{copy.emptyDescription}</p>
               </div>
-              <Link className="btn solid" to="/program/java-foundations">{copy.startModule}</Link>
+              {moduleContent[0] && <Link className="btn solid" to={`/program/${moduleContent[0].slug}`}>{copy.startModule}</Link>}
             </div>
           )}
+
+          <section className="dashboard-programs" aria-labelledby="dashboard-programs-heading">
+            <h2 id="dashboard-programs-heading">Your program progress</h2>
+            <div className="dashboard-program-card-list">
+              {programSummaries.map(({ program, completed, total, percent: programPercent }) => (
+                <Link
+                  className={`dashboard-program-card card${selectedProgram?.id === program.id ? ' is-selected' : ''}`}
+                  key={program.id}
+                  to={`/account?p=${encodeURIComponent(program.id)}`}
+                  aria-current={selectedProgram?.id === program.id ? 'page' : undefined}
+                >
+                  <span className="dashboard-program-percent">{programPercent}%</span>
+                  <strong>{program.name}</strong>
+                  <span>{completed} of {total} free topics</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+          <ProgramSwitcher
+            programs={availablePrograms}
+            selectedProgramId={selectedProgram?.id}
+            basePath="/account"
+            label="Choose a program for progress details"
+          />
 
           <div className="dashboard-stat-grid">
             <article className="dashboard-stat-card card">
@@ -374,7 +425,7 @@ export default function AccountDashboard() {
                 </button>
                 <Link to={`/program/${nextFreeTopic.module.slug}`}>{copy.openModule}</Link>
               </div>
-            ) : <Link className="btn solid" to="/practice">{copy.practice.startPractice}</Link>}
+            ) : <Link className="btn solid" to={`/practice?p=${encodeURIComponent(selectedProgram?.id ?? '')}`}>{copy.practice.startPractice}</Link>}
           </section>
 
           <div className="dashboard-overview-grid">
@@ -395,7 +446,7 @@ export default function AccountDashboard() {
               <div className="dashboard-module-progress-list">
                 {moduleContent.map((module) => {
                   const moduleFree = module.topics.filter((topic) => topic.free)
-                  const completed = moduleFree.filter((topic) => progress.completed[topic.id]).length
+                  const completed = moduleFree.filter((topic) => scopedProgress.completed[topic.id]).length
                   const modulePercent = moduleFree.length ? Math.round((completed / moduleFree.length) * 100) : 0
                   const unit = getFreeContentTerm(moduleFree, moduleFree.length)
 
@@ -440,7 +491,7 @@ export default function AccountDashboard() {
             </header>
             {moduleContent.map((module, moduleIndex) => {
               const moduleFree = module.topics.filter((topic) => topic.free)
-              const completed = moduleFree.filter((topic) => progress.completed[topic.id]).length
+              const completed = moduleFree.filter((topic) => scopedProgress.completed[topic.id]).length
               const lockedCount = module.topics.length - moduleFree.length
               const expanded = openModuleSlug === module.slug
               const panelId = `dashboard-module-panel-${module.slug}`
@@ -473,8 +524,8 @@ export default function AccountDashboard() {
                             <div className="dashboard-lecture-info">
                               <h4>{title}</h4>
                               <div className="dashboard-lecture-chips">
-                                <TopicStatus topic={topic} progress={progress} copy={copy} />
-                                {progress.notes[topic.id] && (
+                                <TopicStatus topic={topic} progress={scopedProgress} copy={copy} />
+                                {scopedProgress.notes[topic.id] && (
                                   <span className="dashboard-notes-chip"><FileText aria-hidden="true" />{copy.notesDownloaded}</span>
                                 )}
                               </div>

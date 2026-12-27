@@ -1284,6 +1284,15 @@ iframe.home-educator-video { display: block; }
 .trainer-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .trainer-fact { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--color-surface); box-shadow: 0 8px 22px var(--color-shadow); }
 .trainer-fact > svg { width: 21px; height: 21px; flex: 0 0 auto; color: var(--color-primary); }
+.trainer-program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
+.trainer-program-card { display: grid; align-content: start; gap: 16px; }
+.trainer-program-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.trainer-program-card-heading h3 { margin: 0; font-size: clamp(19px, 2.1vw, 23px); }
+.trainer-program-card-heading .pill { flex: 0 0 auto; }
+.trainer-program-card > p { margin: 0; color: var(--color-muted); line-height: 1.6; }
+.trainer-program-audiences { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.trainer-program-audiences li { padding: 6px 9px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-editor-background); color: var(--color-text-soft); font-size: 11px; line-height: 1.35; }
+.trainer-program-card .btn { justify-self: start; }
 .trainer-free-lecture-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
 .trainer-free-lecture-card > div { max-width: 700px; }
 .trainer-free-lecture-card p { margin: 12px 0 0; }
@@ -1293,10 +1302,6 @@ iframe.home-educator-video { display: block; }
 .trainer-outcomes-list li { align-items: flex-start; }
 .trainer-outcomes-list h3 { margin-bottom: 8px; font-size: 19px; }
 .trainer-outcomes-list p { margin: 0; color: var(--muted); font-size: 14px; }
-.trainer-course-list { display: grid; gap: 0; margin: 0 0 18px; padding: 0; border-top: 1px solid var(--line); list-style: none; }
-.trainer-course-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
-.trainer-course-list h3 { margin: 0; font-size: 16px; }
-.trainer-course-list .pill { flex: 0 0 auto; }
 .trainer-text-link { color: var(--color-primary); font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
 .trainer-free-lecture-section { scroll-margin-top: 24px; }
 .trainer-hero-actions { flex-wrap: wrap; }
@@ -1314,6 +1319,7 @@ iframe.home-educator-video { display: block; }
   .trainer-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
+  .trainer-program-grid { grid-template-columns: minmax(0, 1fr); }
   .home-hero-side { justify-self: stretch; margin: 0 auto; }
   .trainer-free-lecture-card { align-items: flex-start; flex-direction: column; }
   .trainer-free-lecture-card .btn { width: 100%; }
@@ -1333,9 +1339,15 @@ iframe.home-educator-video { display: block; }
   .trainer-fact > svg { width: 18px; height: 18px; }
   .trainer-fact .home-fact-copy strong { font-size: 12px; }
   .trainer-fact .home-fact-copy > span { font-size: 10px; }
-  .trainer-course-list li { align-items: flex-start; flex-direction: column; }
 }
 
+.program-switcher { padding: 14px 0 0; }
+.program-switcher ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border-bottom: 1px solid var(--color-border); list-style: none; }
+.program-switcher a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 9px 13px; border-bottom: 3px solid transparent; color: var(--color-text-soft); font-size: 14px; font-weight: 600; text-decoration: none; }
+.program-switcher a:hover { color: var(--color-primary); }
+.program-switcher a.is-selected { border-bottom-color: var(--color-primary); color: var(--color-text); }
+.program-switcher a:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+.program-switcher-check { color: var(--color-primary); font-size: 14px; font-weight: 700; }
 .program-breadcrumb { margin-bottom: 30px; }
 .program-breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 0; padding: 0; color: var(--muted); font-size: 14px; list-style: none; }
 .program-breadcrumb li + li::before { margin-right: 9px; color: var(--muted); content: '/'; }
@@ -1395,6 +1407,14 @@ iframe.home-educator-video { display: block; }
 }
 
 .dashboard-stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dashboard-programs h2 { margin: 0 0 12px; color: var(--color-text); font-size: clamp(19px, 2.3vw, 24px); }
+.dashboard-program-card-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dashboard-program-card { display: grid; min-width: 0; gap: 8px; padding: 18px; color: var(--color-text); text-decoration: none; }
+.dashboard-program-card:hover, .dashboard-program-card.is-selected { border-color: var(--color-primary); }
+.dashboard-program-card:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 3px; }
+.dashboard-program-card strong { font-size: 16px; }
+.dashboard-program-card > span:last-child { color: var(--color-muted); font-size: 13px; }
+.dashboard-program-percent { color: var(--color-primary); font: 700 22px/1.2 var(--body); }
 .dashboard-stat-note { color: var(--color-muted); font-size: 12px; }
 .dashboard-continue-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .dashboard-continue-card h2, .dashboard-backup-card h2 { margin: 0; color: var(--color-text); font-size: clamp(19px, 2.3vw, 24px); line-height: 1.35; }
@@ -1449,6 +1469,7 @@ iframe.home-educator-video { display: block; }
 }
 @media (max-width: 700px) {
   .dashboard-continue-card, .dashboard-backup-card { align-items: stretch; grid-template-columns: 1fr; flex-direction: column; }
+  .dashboard-program-card-list { grid-template-columns: minmax(0, 1fr); }
   .dashboard-continue-actions { align-items: flex-start; flex-wrap: wrap; }
   .dashboard-backup-controls { align-items: stretch; flex-direction: column; }
   .dashboard-backup-controls > * { width: 100%; }

@@ -1,8 +1,8 @@
-import moduleContent from '../data/moduleContent.js'
+import { getAllTopics } from '../data/programs/index.js'
 
 const STORAGE_KEY = 'qubion-progress'
 const freeTopicIds = new Set(
-  moduleContent.flatMap((module) => module.topics.filter((topic) => topic.free).map((topic) => topic.id)),
+  getAllTopics().filter((topic) => topic.free).map((topic) => topic.id),
 )
 
 let memoryProgress = createDefaultProgress()
@@ -145,8 +145,8 @@ export function recordAnswer(question, correct) {
   return writeProgress(progress)
 }
 
-export function getPracticeStats() {
-  const answers = Object.values(getProgress().practice)
+export function getPracticeStats(practice = getProgress().practice) {
+  const answers = Object.values(practice)
   const topicStats = new Map()
 
   answers.forEach(({ correct, topic }) => {

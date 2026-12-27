@@ -1,16 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, FileCode2, HelpCircle, Video } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import courseCatalog from '../data/courseCatalog.js'
-import moduleContent, { modulePageCopy } from '../data/moduleContent.js'
+import { Link, useSearchParams } from 'react-router-dom'
+import { isProgramVisible, visiblePrograms } from '../config/rollout.js'
+import { modulePageCopy } from '../data/programs/index.js'
 import { getProgress } from '../lib/progress.js'
+import { getSelectedProgram } from '../lib/programSelection.js'
+import ProgramSwitcher from './ProgramSwitcher.jsx'
 import PageMetadata from './PageMetadata.jsx'
-
-const metadata = {
-  title: 'Java Developer Program | QUBION Trainer',
-  exactTitle: true,
-  description: 'Explore Java Developer Program modules, topic outlines and the free topics available from QUBION Trainer. Review the learning path and module details.',
-}
 
 const howItWorks = [
   { label: 'Watch lectures', Icon: Video },
@@ -54,21 +50,33 @@ function ProgressBar({ completed, total, label, compact = false }) {
       >
         <span style={{ width: `${Math.min(100, (completed / total) * 100)}%` }} />
       </div>
-      <p>{completed} of {total} free {compact ? 'completed' : 'lectures completed'}</p>
+      <p>{completed} of {total} free {compact ? 'completed' : 'topics completed'}</p>
     </div>
   )
 }
 
 export default function ProgramPage() {
-  const pathway = courseCatalog[0]
+  const [searchParams] = useSearchParams()
+  const availablePrograms = visiblePrograms()
+  const program = getSelectedProgram(searchParams.get('p'), availablePrograms)
+  const moduleContent = program?.modules ?? []
   const copy = modulePageCopy.programIndex
+  const moduleListingDescription = program
+    ? `Explore the modules in the ${program.shortName} program.`
+    : copy.description
   const allFreeTopics = moduleContent.flatMap((module) => module.topics
     .filter((topic) => topic.free)
     .map((topic) => ({ topic, module })))
   const [progress, setProgress] = useState(getProgress)
-  const isReturningStudent = Object.keys(progress.opened || {}).length > 0
+  const topicIds = new Set(moduleContent.flatMap((module) => module.topics.map((topic) => topic.id)))
+  const isReturningStudent = Object.keys(progress.opened || {}).some((topicId) => topicIds.has(topicId))
   const completedFreeTopics = allFreeTopics.filter(({ topic }) => Boolean(progress.completed?.[topic.id])).length
   const nextFreeTopic = allFreeTopics.find(({ topic }) => !progress.completed?.[topic.id])
+  const metadata = useMemo(() => program ? ({
+    title: `${program.name} | QUBION Trainer`,
+    exactTitle: true,
+    description: program.description,
+  }) : null, [program])
 
   useEffect(() => {
     const updateProgress = () => setProgress(getProgress())
@@ -84,9 +92,12 @@ export default function ProgramPage() {
     }
   }, [])
 
+  if (!program || !isProgramVisible(program.id)) return <section className="section"><div className="wrap">No programs are available right now.</div></section>
+
   return (
     <>
       <PageMetadata metadata={metadata} />
+      <ProgramSwitcher programs={availablePrograms} selectedProgramId={program.id} basePath="/program" />
       <section className="edu-feature-hero">
         <div className="wrap">
           <nav className="program-breadcrumb" aria-label="Breadcrumb">
@@ -95,9 +106,9 @@ export default function ProgramPage() {
               <li aria-current="page">Program</li>
             </ol>
           </nav>
-          <span className="tag">{copy.eyebrow}</span>
-          <h1>{pathway.title}</h1>
-          <p className="lead">{pathway.description}</p>
+          <span className="tag">QUBION Trainer · {program.shortName} Program</span>
+          <h1>{program.name}</h1>
+          <p className="lead">{program.description}</p>
         </div>
       </section>
 
@@ -111,7 +122,7 @@ export default function ProgramPage() {
                 {isReturningStudent ? (
                   nextFreeTopic ? (
                     <p><strong>{nextFreeTopic.module.title}</strong><span> · {nextFreeTopic.topic.title}</span></p>
-                  ) : <p>You have completed all free lectures.</p>
+                  ) : <p>You have completed all free topics.</p>
                 ) : <p>No signup needed.</p>}
               </div>
               {isReturningStudent ? (
@@ -124,7 +135,7 @@ export default function ProgramPage() {
                   <ProgressBar
                     completed={completedFreeTopics}
                     total={allFreeTopics.length}
-                    label="Free lectures completed"
+                    label="Free topics completed"
                   />
                 </div>
               ) : (
@@ -167,7 +178,7 @@ export default function ProgramPage() {
         <div className="wrap">
           <header className="edu-course-heading">
             <h2>{copy.heading}</h2>
-            <p>{copy.description}</p>
+            <p>{moduleListingDescription}</p>
           </header>
           <div className="grid edu-course-grid">
             {moduleContent.map((module, index) => {

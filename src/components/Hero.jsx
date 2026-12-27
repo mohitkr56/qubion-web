@@ -11,9 +11,9 @@ function CoreDiagram() {
       <line className="ln" x1="405" y1="58" x2="240" y2="220" />
       <line className="ln" x1="75" y1="382" x2="240" y2="220" />
       <line className="ln" x1="405" y1="382" x2="240" y2="220" />
-      <path d="M240 168 292 198 240 228 188 198Z" fill="#75A5F5" />
-      <path d="M188 198 240 228V288L188 258Z" fill="#2F6FDB" />
-      <path d="M292 198 240 228V288L292 258Z" fill="#1C4E9E" />
+      <path className="core-top-face" d="M240 168 292 198 240 228 188 198Z" />
+      <path className="core-left-face" d="M188 198 240 228V288L188 258Z" />
+      <path className="core-right-face" d="M292 198 240 228V288L292 258Z" />
       <text x="240" y="318" textAnchor="middle" className="core-label">QUBION CORE</text>
 
       <a href="/edu" aria-label="Explore QUBION Edu">

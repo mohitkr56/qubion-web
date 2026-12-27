@@ -23,9 +23,11 @@ export default function Packages() {
                   ))}
                 </ul>
                 <p>{pkg.price}</p>
-                <a className="btn solid" href={href} target="_blank" rel="noopener noreferrer">
-                  Choose this
-                </a>
+                {site.whatsapp && (
+                  <a className="btn solid" href={href} target="_blank" rel="noopener noreferrer">
+                    Choose this
+                  </a>
+                )}
               </article>
             )
           })}

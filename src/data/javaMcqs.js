@@ -1,3 +1,5 @@
+import moduleMcqs from './moduleMcqs.js'
+
 const javaMcqTracks = [
   {
     id: 'java-programming',
@@ -245,6 +247,7 @@ const javaMcqTracks = [
         answer: 0,
         explanation: 'The server.port property configures the embedded server port in a Spring Boot application.',
       },
+      ...moduleMcqs,
     ],
   },
 ]

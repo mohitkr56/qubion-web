@@ -29,28 +29,30 @@ export default function Contact() {
             <h2>{copy.heading}</h2>
             <p>{copy.description}</p>
             <ul className="ticks">
-              <li><strong>{copy.phoneLabel}:</strong> <a href={`tel:${site.phoneDisplay.replace(/[^\d+]/g, '')}`}>{site.phoneDisplay}</a></li>
-              <li><strong>{copy.emailLabel}:</strong> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+              <li><strong>{copy.phoneLabel}:</strong> {site.phoneDisplay}</li>
+              <li><strong>{copy.emailLabel}:</strong> {site.email}</li>
               <li><strong>{copy.locationLabel}:</strong> {site.city}</li>
             </ul>
           </div>
 
-          <form className="form" onSubmit={handleSubmit}>
-            <label htmlFor="name">{copy.yourName}</label>
-            <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={copy.namePlaceholder} autoComplete="name" />
+          {site.whatsapp && (
+            <form className="form" onSubmit={handleSubmit}>
+              <label htmlFor="name">{copy.yourName}</label>
+              <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={copy.namePlaceholder} autoComplete="name" />
 
-            <label htmlFor="need">{copy.needLabel}</label>
-            <select id="need" value={need} onChange={(e) => setNeed(e.target.value)}>
-              {needs.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
+              <label htmlFor="need">{copy.needLabel}</label>
+              <select id="need" value={need} onChange={(e) => setNeed(e.target.value)}>
+                {needs.map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
 
-            <label htmlFor="message">{copy.messageLabel}</label>
-            <textarea id="message" rows="4" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={copy.messagePlaceholder} />
+              <label htmlFor="message">{copy.messageLabel}</label>
+              <textarea id="message" rows="4" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={copy.messagePlaceholder} />
 
-            <button className="btn solid" type="submit">{copy.sendButton}</button>
-          </form>
+              <button className="btn solid" type="submit">{copy.sendButton}</button>
+            </form>
+          )}
         </div>
       </div>
     </section>

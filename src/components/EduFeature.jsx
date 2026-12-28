@@ -16,7 +16,7 @@ export default function EduFeature({ feature }) {
         <section className="edu-feature-hero">
           <div className="wrap">
             <a className="edu-back-link" href="/edu">&larr; QUBION Trainer overview</a>
-            {['test-series', 'payments'].includes(feature.slug) && (
+            {feature.slug === 'test-series' && (
               <span className="tag">Coming soon</span>
             )}
             <span className="tag">

@@ -137,7 +137,7 @@ const modules = moduleDefinitions.map((definition, moduleIndex) => {
             ? 'Installing JDK and IntelliJ'
             : title,
         duration: '',
-        free: topicIndex < 2,
+        free: true,
       }
 
       if (topic.free) {

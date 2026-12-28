@@ -39,7 +39,10 @@ if (typeof import.meta.env !== 'undefined' && import.meta.env.DEV) {
   checkUniqueTopicIds()
 }
 
-export const FREE_TOPIC_COUNT = 2
+export const FREE_TOPIC_COUNT = programs[0].modules.reduce(
+  (count, module) => count + module.topics.filter((topic) => topic.free).length,
+  0,
+)
 
 export const modulePageCopy = {
   programIndex: {
@@ -58,10 +61,8 @@ export const modulePageCopy = {
     factsTopics: '{count} topics',
     factsFreeTopics: '{count} free topics',
     topicsHeading: 'Topics in this module',
-    accessNote: 'Free lectures and notes are being added. Locked topics unlock with a subscription.',
+    accessNote: 'All topics are free. No subscription is needed. Videos and notes are being added.',
     freeBadge: 'FREE',
-    subscriptionBadge: 'Subscription',
-    lockedNotice: 'Locked topic. Available with a subscription.',
     watch: 'Watch',
     notes: 'Notes',
     videoComingSoon: 'Video coming soon',
@@ -76,7 +77,6 @@ export const modulePageCopy = {
     downloadNotesAria: 'Download notes: {title}',
     nextTopic: 'Next topic',
     nextTopicAria: 'Next topic: {title}',
-    subscribersOnly: 'Subscribers only',
     closeVideo: 'Close video',
     actionStatusSeparator: ' — ',
     watchAria: 'Watch: {title}',

@@ -95,7 +95,7 @@ const modules = moduleDefinitions.map((definition, moduleIndex) => ({
     const topic = {
       id: `st-m${moduleIndex + 1}-t${topicIndex + 1}`,
       title,
-      free: topicIndex < 2,
+      free: true,
       duration: '',
     }
 

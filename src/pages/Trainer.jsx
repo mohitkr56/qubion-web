@@ -16,7 +16,7 @@ import NotFound from './NotFound.jsx'
 
 const metadata = {
   title: 'Learn Java and Software Testing | QUBION Trainer',
-  description: 'Free topics, notes and practice questions for beginners.',
+  description: 'Free Java and Software Testing topics and practice. No subscription is needed.',
 }
 const copy = eduSiteCopy.home
 const availablePrograms = visiblePrograms()
@@ -93,7 +93,7 @@ export default function Trainer() {
           <div>
             <span className="tag">QUBION Trainer</span>
             <h1>Learn Java and Software Testing, step by step</h1>
-            <p className="lead">Free topics, notes and practice questions for beginners.</p>
+            <p className="lead">Explore free Java and Software Testing topics. No subscription is needed.</p>
             <div className="cta trainer-hero-actions">
               {firstVideoTopic ? (
                 <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a free lecture</button>
@@ -133,16 +133,12 @@ export default function Trainer() {
           </div>
           <div className="grid trainer-program-grid">
             {availablePrograms.map((program) => {
-              const hasPreview = program.modules.some((module) => module.topics.some((topic) => topic.free
-                && ((typeof topic.videoId === 'string' && topic.videoId.trim())
-                  || (typeof topic.notesFile === 'string' && topic.notesFile.trim()))))
-
               return (
                 <article className="card trainer-program-card" key={program.id}>
                   <div className="trainer-program-card-heading">
                     <h3>{program.name}</h3>
-                    <span className={`pill build program-status${hasPreview ? ' is-preview' : ''}`}>
-                      {hasPreview ? 'Free preview' : 'Planned'}
+                    <span className="pill build program-status">
+                      Free · no subscription
                     </span>
                   </div>
                   <p>{program.tagline}</p>
@@ -178,7 +174,7 @@ export default function Trainer() {
       <section className="section trainer-free-lecture-section" id="free-lecture" aria-labelledby="trainer-lecture-heading">
         <div className="wrap">
           <div className="sec-head">
-            <h2 id="trainer-lecture-heading">{firstVideoTopic ? 'Try before you decide' : 'Explore free topics'}</h2>
+            <h2 id="trainer-lecture-heading">{firstVideoTopic ? 'Start learning for free' : 'Explore free topics'}</h2>
           </div>
           <article className="card trainer-free-lecture-card">
             <div>

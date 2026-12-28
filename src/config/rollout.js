@@ -13,9 +13,7 @@ export const programs = {
 }
 
 export const features = {
-  payments: false,
   login: false,
-  subscription: false,
   app: false,
   teams: false,
   comments: false,

@@ -8,14 +8,13 @@ import {
   Eye,
   FileText,
   Flame,
-  Lock,
   Play,
   RotateCcw,
 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { authConfigured } from '../config/auth.js'
-import { features, visiblePrograms } from '../config/rollout.js'
+import { visiblePrograms } from '../config/rollout.js'
 import { useAuth } from '../lib/authContext.js'
 import { getPracticeTracks } from '../data/practice/index.js'
 import { modulePageCopy } from '../data/programs/index.js'
@@ -503,7 +502,6 @@ export default function AccountDashboard() {
             {moduleContent.map((module, moduleIndex) => {
               const moduleFree = module.topics.filter((topic) => topic.free)
               const completed = moduleFree.filter((topic) => scopedProgress.completed[topic.id]).length
-              const lockedCount = module.topics.length - moduleFree.length
               const expanded = openModuleSlug === module.slug
               const panelId = `dashboard-module-panel-${module.slug}`
               const headingId = `dashboard-module-toggle-${module.slug}`
@@ -568,12 +566,6 @@ export default function AccountDashboard() {
                         )
                       })}
                     </ul>
-                    {lockedCount > 0 && (
-                      <p className="dashboard-locked-topics">
-                        <Lock aria-hidden="true" />
-                        {formatCopy(copy.lockedTopics, { count: lockedCount })}
-                      </p>
-                    )}
                   </div>
                 </section>
               )
@@ -644,19 +636,6 @@ export default function AccountDashboard() {
             )}
           </section>
 
-          {features.subscription && (
-            <section className="dashboard-plan-card card" aria-labelledby="dashboard-plan-heading">
-              <div>
-                <span className="module-topic-badge is-free">{copy.freePlan}</span>
-                <h2 id="dashboard-plan-heading">{copy.planHeading}</h2>
-                <p>{copy.freePlanDescription}</p>
-              </div>
-              <div className="dashboard-plan-subscription">
-                <span className="module-topic-badge is-locked">{copy.subscriptionComingSoon}</span>
-                <p>Subscription options are not available yet.</p>
-              </div>
-            </section>
-          )}
 
           <section className="dashboard-backup-card card" aria-labelledby="dashboard-backup-heading">
             <div>

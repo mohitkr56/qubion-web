@@ -38,19 +38,6 @@ const eduFeatures = [
       'Progress checks are planned to help learners track their studies.',
     ],
   },
-  {
-    slug: 'payments',
-    title: 'Payments together',
-    linkTitle: 'Payments',
-    text: 'Course access and payment tools are planned together to support the enrollment journey in one place.',
-    heading: 'Course access and payments are in development.',
-    description: 'QUBION Trainer is planning a connected experience for learners to access the Java Developer Program and manage enrollment payments.',
-    points: [
-      'The planned experience will keep payment information close to course details.',
-      'A clearer path from choosing a course to enrollment is planned.',
-      'Managing course access and payments together is planned.',
-    ],
-  },
 ]
 
 export default eduFeatures

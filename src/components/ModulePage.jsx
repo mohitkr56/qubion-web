@@ -1,4 +1,4 @@
-import { FileText, Lock, Video } from 'lucide-react'
+import { FileText, Video } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { features, isProgramVisible } from '../config/rollout.js'
@@ -18,21 +18,6 @@ function formatCopy(template, values) {
 }
 
 function TopicAction({ topic, type, copy, onWatch, onNotesDownloaded }) {
-  if (!topic.free) {
-    return (
-      <button
-        className="module-topic-action is-locked-action"
-        type="button"
-        aria-disabled="true"
-        disabled
-        aria-label={`${copy.subscribersOnly}: ${topic.title}`}
-      >
-        <Lock aria-hidden="true" />
-        <span>{copy.subscribersOnly}</span>
-      </button>
-    )
-  }
-
   if (type === 'watch') {
     return (
       <button className="module-topic-action" type="button" onClick={onWatch} aria-label={formatCopy(copy.watchAria, { title: topic.title })}>
@@ -116,7 +101,7 @@ export default function ModulePage() {
         <div className="wrap">
           <header className="edu-course-heading module-topics-heading">
             <h2>{copy.topicsHeading}</h2>
-            <p>{features.subscription ? copy.accessNote : 'Free lectures and notes are being added. Additional topics are not available yet.'}</p>
+            <p>{copy.accessNote}</p>
           </header>
           <ol className="module-topic-list">
             {module.topics.map((topic, index) => (
@@ -129,40 +114,26 @@ export default function ModulePage() {
                   </div>
                   {topic.free ? (
                     <span className="module-topic-badge is-free">{copy.freeBadge}</span>
-                  ) : features.subscription ? (
-                    <div className="module-topic-locked">
-                      <span className="module-topic-badge is-locked">{copy.subscriptionBadge}</span>
-                      <span className="module-topic-lock-text">
-                        <Lock aria-hidden="true" />
-                        {copy.lockedNotice}
-                      </span>
-                    </div>
                   ) : (
                     <span className="module-topic-badge is-locked">Not available yet</span>
                   )}
                 </div>
-                {(topic.free || features.subscription) && (
-                  <div className={`module-topic-actions${topic.free ? '' : ' is-locked-actions'}`}>
-                    {topic.free ? (
-                      <>
-                        <TopicAction
-                          topic={topic}
-                          type="watch"
-                          copy={copy}
-                          onWatch={(event) => setActiveVideo({
-                            topic,
-                            moduleNumber: moduleIndex + 1,
-                            nextTopic: topic.nextTopicId
-                              ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
-                              : null,
-                            opener: event.currentTarget,
-                          })}
-                        />
-                        <TopicAction topic={topic} type="notes" copy={copy} onNotesDownloaded={() => markNotesDownloaded(topic.id)} />
-                      </>
-                    ) : (
-                      <TopicAction topic={topic} copy={copy} />
-                    )}
+                {topic.free && (
+                  <div className="module-topic-actions">
+                    <TopicAction
+                      topic={topic}
+                      type="watch"
+                      copy={copy}
+                      onWatch={(event) => setActiveVideo({
+                        topic,
+                        moduleNumber: moduleIndex + 1,
+                        nextTopic: topic.nextTopicId
+                          ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+                          : null,
+                        opener: event.currentTarget,
+                      })}
+                    />
+                    <TopicAction topic={topic} type="notes" copy={copy} onNotesDownloaded={() => markNotesDownloaded(topic.id)} />
                   </div>
                 )}
               </li>

@@ -3,8 +3,8 @@ import { BookOpen, HelpCircle, Layers } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import EduFaq from '../components/EduFaq.jsx'
 import EduHowItWorks from '../components/EduHowItWorks.jsx'
-import IntroAudio from '../components/IntroAudio.jsx'
 import PageMetadata from '../components/PageMetadata.jsx'
+import QubiGuide from '../components/QubiGuide.jsx'
 import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
 import TrainerIdentity from '../components/TrainerIdentity.jsx'
@@ -19,7 +19,6 @@ const metadata = {
   description: 'Free topics, notes and practice questions for beginners.',
 }
 const copy = eduSiteCopy.home
-const codeEditor = copy.hero.codeEditor
 const availablePrograms = visiblePrograms()
 const questions = availablePrograms.flatMap((program) => getPracticeTracks(program.id)
   .flatMap((track) => Array.isArray(track?.questions) ? track.questions : []))
@@ -104,28 +103,9 @@ export default function Trainer() {
               <Link className="btn ghost" to="/practice">Practise free questions</Link>
             </div>
           </div>
-          <div className="trainer-code-wrap">
-            <p className="division-source">From QUBION Trainer</p>
-            <figure className="java-editor" aria-label={codeEditor.accessibleLabel}>
-              <div className="java-editor-bar">
-                <span className="java-editor-dots" aria-hidden="true"><i /><i /><i /></span>
-                <span className="java-editor-file-name">{codeEditor.fileName}</span>
-              </div>
-              <pre className="java-editor-code"><code>{codeEditor.lines.map((line, index) => (
-                <span className="java-code-line" key={index} style={{ animationDelay: `${index * 0.12}s` }}>
-                  {line.parts.map((part, partIndex) => (
-                    part.kind
-                      ? <span className={`syntax-${part.kind}`} key={partIndex}>{part.text}</span>
-                      : <span key={partIndex}>{part.text}</span>
-                  ))}
-                </span>
-              ))}<span className="java-cursor" aria-hidden="true" /></code></pre>
-            </figure>
-          </div>
+          <QubiGuide />
         </div>
       </section>
-
-      <IntroAudio />
 
       {facts.length > 0 && (
         <section className="section trainer-facts-section" aria-label="QUBION Trainer statistics">

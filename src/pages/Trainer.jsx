@@ -3,6 +3,7 @@ import { BookOpen, HelpCircle, Layers } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import EduFaq from '../components/EduFaq.jsx'
 import EduHowItWorks from '../components/EduHowItWorks.jsx'
+import IntroAudio from '../components/IntroAudio.jsx'
 import PageMetadata from '../components/PageMetadata.jsx'
 import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
@@ -123,6 +124,8 @@ export default function Trainer() {
           </div>
         </div>
       </section>
+
+      <IntroAudio />
 
       {facts.length > 0 && (
         <section className="section trainer-facts-section" aria-label="QUBION Trainer statistics">

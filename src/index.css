@@ -735,6 +735,16 @@ h1, h2, h3 { letter-spacing: -0.07em; }
 iframe.home-educator-video { display: block; }
 .home-educator-video-placeholder { align-content: center; gap: 12px; background: radial-gradient(ellipse at center, var(--color-hero-glow), transparent 72%), var(--color-editor-background); color: var(--ink-soft); text-align: center; font: 500 12px/1.5 var(--mono); }
 .home-educator-video-placeholder svg { width: 34px; height: 34px; color: var(--color-primary); }
+.home-live-classes-heading { margin-bottom: 22px; }
+.home-live-classes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 18px; }
+.home-live-class-card { display: grid; min-width: 0; align-content: start; gap: 14px; padding: 24px; }
+.home-live-class-chip { display: inline-flex; width: fit-content; align-items: center; padding: 5px 10px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent); font: 600 11px/1.3 var(--mono); }
+.home-live-class-date { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.home-live-class-card h3 { color: var(--ink); font-size: clamp(18px, 2vw, 22px); line-height: 1.35; overflow-wrap: anywhere; }
+.home-live-class-details { display: grid; gap: 7px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.home-live-class-details p { overflow-wrap: anywhere; }
+.home-live-class-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.home-live-class-actions .btn { flex: 1 1 160px; }
 .home-page .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); }
 .back-to-top { position: fixed; z-index: 21; right: 24px; bottom: calc(92px + env(safe-area-inset-bottom)); display: inline-flex; min-height: 48px; align-items: center; gap: 8px; padding: 11px 15px; border: 1px solid var(--line); border-radius: 999px; background: var(--color-card); color: var(--ink); box-shadow: 0 8px 24px var(--color-shadow-strong); font: 600 12px/1.2 var(--mono); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
 .back-to-top:hover { transform: translateY(-2px); box-shadow: 0 12px 30px var(--color-shadow-strong); }
@@ -748,6 +758,7 @@ iframe.home-educator-video { display: block; }
 }
 @media (max-width: 700px) {
   .home-educator-card { grid-template-columns: 1fr; gap: 22px; }
+  .home-live-classes-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .home-page .edu-hero { padding-bottom: 28px; }
@@ -759,6 +770,7 @@ iframe.home-educator-video { display: block; }
   .home-fact-copy > span { font-size: 10px; }
   .home-audience-grid { grid-template-columns: 1fr; }
   .home-audience-card { min-height: 0; }
+  .home-live-class-card { padding: 19px; }
   .back-to-top { right: 18px; bottom: calc(88px + env(safe-area-inset-bottom)); min-height: 44px; padding: 10px 12px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {

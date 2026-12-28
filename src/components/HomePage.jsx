@@ -6,6 +6,7 @@ import { divisions as divisionData } from '../data/divisions.js'
 import { features, visibleDivisions } from '../config/rollout.js'
 import PageMetadata from './PageMetadata.jsx'
 import Roadmap from './company/Roadmap.jsx'
+import UpcomingLiveClasses from './home/UpcomingLiveClasses.jsx'
 import { getWhatsAppLink } from '../lib/contact.js'
 
 const divisionIcons = { Briefcase, Presentation, BookOpen, GraduationCap }
@@ -100,6 +101,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <UpcomingLiveClasses />
 
       <section className="section home-about-section home-reveal" aria-labelledby="home-about-heading">
         <div className="wrap home-about-layout">

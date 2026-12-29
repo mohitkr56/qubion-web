@@ -1340,7 +1340,11 @@ img.trainer-identity-avatar { object-fit: cover; }
 .careers-consent-field { display: grid; grid-template-columns: 19px minmax(0, 1fr); align-items: start; gap: 10px; }
 .careers-consent-field input[type="checkbox"] { width: 18px; height: 18px; margin: 3px 0 0; padding: 0; accent-color: var(--color-primary); }
 .careers-consent-field label { margin: 0; color: var(--ink-soft); font: 400 14px/1.5 var(--body); letter-spacing: 0; }
-.careers-email-button { justify-self: start; text-align: center; }
+.careers-email-button { display: inline-flex; min-height: 52px; align-items: center; justify-self: start; gap: 11px; border-color: var(--color-accent); background: linear-gradient(145deg, var(--color-card), var(--color-editor-surface)); color: var(--color-primary); box-shadow: 0 4px 0 var(--color-accent-soft), 0 9px 22px var(--color-shadow); text-align: center; transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+.careers-email-button:hover { transform: translateY(-2px); border-color: var(--color-primary); background: linear-gradient(145deg, var(--color-card), var(--color-accent-soft)); box-shadow: 0 6px 0 var(--color-accent-soft), 0 14px 28px var(--color-shadow-strong); }
+.careers-email-button:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 3px; }
+.careers-email-button svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.careers-email-button span { min-width: 0; }
 .about-careers-link { margin-top: 20px; font-size: 14px; }
 .about-careers-link a, .site-footer a { color: var(--color-primary); font-weight: 600; text-underline-offset: 3px; }
 .site-footer a { color: var(--color-footer-text); }

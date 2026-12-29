@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Mail } from 'lucide-react'
 import careers from '../data/careers.js'
 import { site } from '../data/site.js'
 import PageMetadata from '../components/PageMetadata.jsx'
@@ -273,7 +274,8 @@ function CareersApplicationForm({ selectedRoleId, onRoleChange }) {
       </form> : <Link className="btn solid" to="/contact">Contact us</Link>}
       {hasEmail && (
         <a className="btn ghost careers-email-button" href={emailHref}>
-          Prefer email? Send your resume by email
+          <Mail aria-hidden="true" focusable="false" />
+          <span>Prefer email? Send your resume by email</span>
         </a>
       )}
     </div>

@@ -105,10 +105,7 @@ export default function UpcomingLiveClasses() {
     .map(getClassDetails)
     .filter((classDetails) => classDetails && classDetails.liveClass.date >= today)
     .sort((first, second) => first.liveClass.date.localeCompare(second.liveClass.date))
-
-  if (upcomingClasses.length === 0) return null
-
-  const earliestDate = upcomingClasses[0].liveClass.date
+  const earliestDate = upcomingClasses[0]?.liveClass.date
 
   return (
     <section className="section home-live-classes-section home-reveal" aria-labelledby="home-live-classes-heading">
@@ -119,56 +116,60 @@ export default function UpcomingLiveClasses() {
             <h2 id="home-live-classes-heading">Upcoming live classes</h2>
           </div>
         </div>
-        <div className="home-live-classes-grid">
-          {upcomingClasses.map(({ liveClass, program, module, moduleNumber, topic, topicNumber }) => {
-            const formattedDate = formatClassDate(liveClass.date)
-            const dateTileParts = getDateTileParts(liveClass.date)
-            const countdownLabel = getCountdownLabel(getDaysUntil(liveClass.date, today))
-            const reminderMessage = `Hi, please remind me about the live class for ${program.name}, ${module.title}, Topic ${topicNumber}: ${topic.title} on ${formattedDate}.`
-            const whatsappHref = getWhatsAppLink(reminderMessage)
-            const joinHref = getSecureJoinLink(liveClass.joinLink)
-            const calendarHref = getCalendarLink(liveClass, program, module, moduleNumber, topic, topicNumber)
-            const programTone = liveClass.programId === 'java-developer' ? 'java' : 'testing'
+        {upcomingClasses.length > 0 ? (
+          <div className="home-live-classes-grid">
+            {upcomingClasses.map(({ liveClass, program, module, moduleNumber, topic, topicNumber }) => {
+              const formattedDate = formatClassDate(liveClass.date)
+              const dateTileParts = getDateTileParts(liveClass.date)
+              const countdownLabel = getCountdownLabel(getDaysUntil(liveClass.date, today))
+              const reminderMessage = `Hi, please remind me about the live class for ${program.name}, ${module.title}, Topic ${topicNumber}: ${topic.title} on ${formattedDate}.`
+              const whatsappHref = getWhatsAppLink(reminderMessage)
+              const joinHref = getSecureJoinLink(liveClass.joinLink)
+              const calendarHref = getCalendarLink(liveClass, program, module, moduleNumber, topic, topicNumber)
+              const programTone = liveClass.programId === 'java-developer' ? 'java' : 'testing'
 
-            return (
-              <article className="card home-live-class-card" key={liveClass.id}>
-                <div className="home-live-class-date-tile" aria-hidden="true">
-                  <span>{dateTileParts.weekday.toUpperCase()}</span>
-                  <strong>{dateTileParts.day}</strong>
-                  <span>{dateTileParts.month.toUpperCase()}</span>
-                </div>
-                <div className="home-live-class-summary">
-                  <div className="home-live-class-badges">
-                    <span className="home-live-class-chip">Live class</span>
-                    {liveClass.date === earliestDate && <span className="home-live-class-chip home-live-class-next-chip">Next class</span>}
-                    <span className="home-live-class-chip home-live-class-countdown"><Clock aria-hidden="true" />{countdownLabel}</span>
+              return (
+                <article className="card home-live-class-card" key={liveClass.id}>
+                  <div className="home-live-class-date-tile" aria-hidden="true">
+                    <span>{dateTileParts.weekday.toUpperCase()}</span>
+                    <strong>{dateTileParts.day}</strong>
+                    <span>{dateTileParts.month.toUpperCase()}</span>
                   </div>
-                  <time className="home-live-class-date" dateTime={liveClass.date}>{formattedDate}</time>
-                  <span className={`home-live-class-program-tag home-live-class-program-tag--${programTone}`}>{program.shortName}</span>
-                  <h3>{program.name}</h3>
-                </div>
-                <div className="home-live-class-details">
-                  <p>Time: {liveClass.time || 'Time to be announced'}</p>
-                  <p>Module {moduleNumber}: {module.title}</p>
-                  <p>Topic {topicNumber}: {topic.title}</p>
-                  <p>Trainer: {program.trainer.name}</p>
-                </div>
-                <div className="home-live-class-actions">
-                  <Link className={`btn ${joinHref ? 'ghost' : 'solid'} sm`} to={`/program/${liveClass.moduleSlug}`}>View module</Link>
-                  <a className="btn ghost sm" href={calendarHref} target="_blank" rel="noopener noreferrer">Add to calendar</a>
-                  {whatsappHref ? (
-                    <a className="btn ghost sm" href={whatsappHref} target="_blank" rel="noopener noreferrer">Remind me on WhatsApp</a>
-                  ) : (
-                    <Link className="btn ghost sm" to="/contact">Remind me on WhatsApp</Link>
-                  )}
-                  {joinHref && (
-                    <a className="btn solid sm" href={joinHref} target="_blank" rel="noopener noreferrer">Join class</a>
-                  )}
-                </div>
-              </article>
-            )
-          })}
-        </div>
+                  <div className="home-live-class-summary">
+                    <div className="home-live-class-badges">
+                      <span className="home-live-class-chip">Live class</span>
+                      {liveClass.date === earliestDate && <span className="home-live-class-chip home-live-class-next-chip">Next class</span>}
+                      <span className="home-live-class-chip home-live-class-countdown"><Clock aria-hidden="true" />{countdownLabel}</span>
+                    </div>
+                    <time className="home-live-class-date" dateTime={liveClass.date}>{formattedDate}</time>
+                    <span className={`home-live-class-program-tag home-live-class-program-tag--${programTone}`}>{program.shortName}</span>
+                    <h3>{program.name}</h3>
+                  </div>
+                  <div className="home-live-class-details">
+                    <p>Time: {liveClass.time || 'Time to be announced'}</p>
+                    <p>Module {moduleNumber}: {module.title}</p>
+                    <p>Topic {topicNumber}: {topic.title}</p>
+                    <p>Trainer: {program.trainer.name}</p>
+                  </div>
+                  <div className="home-live-class-actions">
+                    <Link className={`btn ${joinHref ? 'ghost' : 'solid'} sm`} to={`/program/${liveClass.moduleSlug}`}>View module</Link>
+                    <a className="btn ghost sm" href={calendarHref} target="_blank" rel="noopener noreferrer">Add to calendar</a>
+                    {whatsappHref ? (
+                      <a className="btn ghost sm" href={whatsappHref} target="_blank" rel="noopener noreferrer">Remind me on WhatsApp</a>
+                    ) : (
+                      <Link className="btn ghost sm" to="/contact">Remind me on WhatsApp</Link>
+                    )}
+                    {joinHref && (
+                      <a className="btn solid sm" href={joinHref} target="_blank" rel="noopener noreferrer">Join class</a>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="home-live-classes-empty">No upcoming live classes are scheduled right now.</p>
+        )}
       </div>
     </section>
   )

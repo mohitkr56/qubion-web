@@ -13,7 +13,7 @@ export const roadmap = [
     label: 'Now',
     title: 'QUBION Trainer',
     description: 'Java training for learners.',
-    items: ['Free lectures and notes', 'Practice MCQs', 'Student dashboard', 'Hands-on Java projects'],
+    items: ['Lectures and notes', 'Practice MCQs', 'Student dashboard', 'Hands-on Java projects'],
   },
   {
     id: 'teaching',

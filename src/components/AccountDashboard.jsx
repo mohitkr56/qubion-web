@@ -93,7 +93,7 @@ function getFreeContentTerm(topic, count = 1) {
     ? topic.length > 0 && topic.every((item) => item.videoId?.trim())
     : topic?.videoId?.trim()
   const term = hasVideos ? 'lecture' : 'topic'
-  return `free ${count === 1 ? term : `${term}s`}`
+  return count === 1 ? term : `${term}s`
 }
 
 function normalizeTopicTitle(title) {
@@ -380,7 +380,7 @@ export default function AccountDashboard() {
                 >
                   <span className="dashboard-program-percent">{programPercent}%</span>
                   <strong>{program.name}</strong>
-                  <span>{completed} of {total} free topics</span>
+                  <span>{completed} of {total} topics</span>
                   <span>Practice: {practiceAttempted} of {practiceTotal} questions tried</span>
                 </Link>
               ))}
@@ -518,7 +518,7 @@ export default function AccountDashboard() {
                       onClick={() => setOpenModuleSlug(expanded ? null : module.slug)}
                     >
                       <span>{module.title}</span>
-                      <span className="dashboard-accordion-count">{completed} of {moduleFree.length} free completed</span>
+                      <span className="dashboard-accordion-count">{completed} of {moduleFree.length} completed</span>
                       <ChevronDown aria-hidden="true" />
                     </button>
                   </h3>

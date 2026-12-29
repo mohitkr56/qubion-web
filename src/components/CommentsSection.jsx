@@ -76,7 +76,7 @@ export default function CommentsSection({ term, title }) {
       <div className="wrap">
         <header className="edu-course-heading module-topics-heading">
           <h2 id="comments-heading">Questions and comments</h2>
-          <p>Ask a doubt or share feedback. You need a free GitHub account to comment.</p>
+          <p>Ask a doubt or share feedback. You need a GitHub account to comment.</p>
         </header>
         <button className="btn outline" type="button" onClick={loadComments} disabled={loaded}>
           {loaded ? 'Comments loaded' : 'Load comments'}

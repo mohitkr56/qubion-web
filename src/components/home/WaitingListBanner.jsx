@@ -14,7 +14,7 @@ export default function WaitingListBanner({ copy }) {
             <p>{copy.description}</p>
           </div>
           <div className="trainer-final-actions">
-            <Link className="btn ghost" to="/practice">Start free practice</Link>
+            <Link className="btn ghost" to="/practice">Start practice</Link>
             {href ? (
               <a className="btn solid" href={href} target="_blank" rel="noopener noreferrer">{copy.button}</a>
             ) : (

@@ -53,7 +53,7 @@ export default function Hero() {
           </h1>
           <p className="lead">{site.tagline} QUBION Trainer shares Java topics and practice as they are ready.</p>
           <div className="cta">
-            <a className="btn solid" href="#contact">Get a free quote</a>
+            <a className="btn solid" href="#contact">Get a quote</a>
             <a className="btn ghost" href="#services">See services</a>
           </div>
         </div>

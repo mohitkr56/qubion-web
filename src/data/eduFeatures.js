@@ -20,7 +20,7 @@ const eduFeatures = [
     heading: 'Make daily practice a habit.',
     description: 'Choose a Java subject, answer focused multiple-choice questions, and review clear explanations connected to the Java Developer Program.',
     points: [
-      'Practise Java programming with free starter sets.',
+      'Practise Java programming with starter sets.',
       'Review concepts from the Java Developer Program.',
       'Get immediate feedback and explanations to reinforce each answer.',
     ],

@@ -59,7 +59,7 @@ const careers = [
     ],
     whatYouGet: [
       'Flexible hours.',
-      'Free access to our Java learning material.',
+      'Access to our Java learning material.',
       'A chance to grow into a Java instructor.',
       'Support and guidance from the team.',
     ],

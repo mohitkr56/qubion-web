@@ -33,6 +33,6 @@ export const divisions = [
     tagline: 'Java training for learners.',
     description: 'Java learning, practice and progress tracking.',
     icon: 'GraduationCap',
-    highlights: ['Free Java topics', 'Practice and student dashboard', 'A structured learning path'],
+    highlights: ['Java topics', 'Practice and student dashboard', 'A structured learning path'],
   },
 ]

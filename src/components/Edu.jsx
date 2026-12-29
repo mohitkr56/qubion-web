@@ -13,7 +13,7 @@ export function EduHero() {
           <p className="lead">QUBION Trainer offers Java practice and a planned Java Developer Program.</p>
           <div className="cta">
             <a className="btn solid" href="/edu/courses">Explore the program</a>
-            <a className="btn ghost" href="/edu/daily-mcqs">Start free practice</a>
+            <a className="btn ghost" href="/edu/daily-mcqs">Start practice</a>
           </div>
         </div>
         <div className="edu-preview" aria-label="QUBION Trainer platform features">

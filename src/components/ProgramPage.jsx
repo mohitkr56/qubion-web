@@ -51,7 +51,7 @@ function ProgressBar({ completed, total, label, compact = false }) {
       >
         <span style={{ width: `${Math.min(100, (completed / total) * 100)}%` }} />
       </div>
-      <p>{completed} of {total} free {compact ? 'completed' : 'topics completed'}</p>
+      <p>{completed} of {total} {compact ? 'completed' : 'topics completed'}</p>
     </div>
   )
 }
@@ -126,7 +126,7 @@ export default function ProgramPage() {
                 {isReturningStudent ? (
                   nextFreeTopic ? (
                     <p><strong>{nextFreeTopic.module.title}</strong><span> · {nextFreeTopic.topic.title}</span></p>
-                  ) : <p>You have completed all free topics.</p>
+                  ) : <p>You have completed all topics.</p>
                 ) : <p>No signup needed.</p>}
               </div>
               {isReturningStudent ? (
@@ -139,7 +139,7 @@ export default function ProgramPage() {
                   <ProgressBar
                     completed={completedFreeTopics}
                     total={allFreeTopics.length}
-                    label="Free topics completed"
+                    label="Topics completed"
                   />
                 </div>
               ) : (
@@ -170,8 +170,8 @@ export default function ProgramPage() {
         <div className="wrap">
           <div className="program-free-box">
             <div>
-              <h2 id="program-free-heading">All learning is free</h2>
-              <p>No subscription or sign-up is needed. Some videos and notes are still being added.</p>
+              <h2 id="program-free-heading">Content updates</h2>
+              <p>Some videos and notes are still being added.</p>
             </div>
           </div>
         </div>
@@ -220,14 +220,14 @@ export default function ProgramPage() {
                   {module.summary && <p>{module.summary}</p>}
                   <ul className="program-module-meta" aria-label={`${module.title} details`}>
                     {topics.length > 0 && <li>{topics.length} topics</li>}
-                    {freeTopics.length > 0 && <li>{freeTopics.length} free</li>}
+                    {freeTopics.length > 0 && <li>{freeTopics.length} available</li>}
                     {duration && <li>{duration}</li>}
                   </ul>
                   {isReturningStudent && freeTopics.length > 0 && (
                     <ProgressBar
                       completed={moduleCompleted}
                       total={freeTopics.length}
-                      label={`${module.title} free topics completed`}
+                      label={`${module.title} topics completed`}
                       compact
                     />
                   )}

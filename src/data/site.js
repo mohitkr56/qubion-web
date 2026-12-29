@@ -4,7 +4,7 @@
 
 export const site = {
   name: 'QUBION Technology',
-  tagline: 'Learn Java step by step. Free lectures, notes and practice.',
+  tagline: 'Learn Java step by step with lectures, notes and practice.',
 
   // Example: '919876543210'
   whatsapp: '918436990394',
@@ -28,8 +28,8 @@ export const site = {
 
 export const eduHero = {
   headline: 'Learn. Practise. Get ready.',
-  subtext: 'Free Java practice with clear explanations, alongside a planned Java learning program.',
-  primaryButton: { text: 'Start free practice', href: '/edu/daily-mcqs' },
+  subtext: 'Java practice with clear explanations, alongside a planned Java learning program.',
+  primaryButton: { text: 'Start practice', href: '/edu/daily-mcqs' },
   secondaryButton: { text: 'View the program', href: '/edu/courses' },
 }
 
@@ -37,7 +37,7 @@ export const eduHowItWorks = {
   heading: 'How you learn',
   steps: [
     { number: '1', title: 'Explore the Java program' },
-    { number: '2', title: 'Start with free topic summaries' },
+    { number: '2', title: 'Start with Java topic outlines' },
     { number: '3', title: 'Watch lectures as they are added' },
     { number: '4', title: 'Practise with MCQs and explanations' },
     { number: '5', title: 'Track your progress in My progress' },
@@ -56,12 +56,12 @@ export const eduFaq = {
       answer: 'No prior coding experience is needed.',
     },
     {
-      question: 'Is practice free?',
-      answer: 'Yes. All practice questions are free, and no subscription is needed.',
+      question: 'What does practice include?',
+      answer: 'Practice questions include explanations.',
     },
     {
-      question: 'Are the topics, lectures and notes free?',
-      answer: 'All topics are free. Video lessons and notes are being added.',
+      question: 'What learning materials are available?',
+      answer: 'Topic outlines are available. Video lessons and notes are being added.',
     },
     {
       question: 'What programs does QUBION Trainer offer?',
@@ -72,8 +72,8 @@ export const eduFaq = {
       answer: 'Details will be shared when it opens.',
     },
     {
-      question: 'Do I need a subscription?',
-      answer: 'No. Everything on QUBION Trainer is free to use. You do not need a subscription.',
+      question: 'Can I browse QUBION Trainer without an account?',
+      answer: 'Yes. You can explore program outlines without signing in.',
     },
     {
       question: 'How can I contact you?',
@@ -168,7 +168,7 @@ export const eduSiteCopy = {
     menuLabel: 'Main navigation',
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
-    action: 'Start free practice',
+    action: 'Start practice',
     signOut: 'Sign out',
   },
   footer: {
@@ -183,7 +183,7 @@ export const eduSiteCopy = {
   metadata: {
     home: {
       title: 'QUBION Technology | Java learning',
-      description: 'Learn Java step by step with free lectures, notes and practice from QUBION Trainer.',
+      description: 'Learn Java step by step with lectures, notes and practice from QUBION Trainer.',
     },
     program: {
       title: 'QUBION Trainer | Java Developer Program',
@@ -191,7 +191,7 @@ export const eduSiteCopy = {
     },
     practice: {
       title: 'QUBION Trainer | Daily Java MCQ Practice',
-      description: 'Practise Java with free starter MCQ sets across six subjects and review clear explanations.',
+      description: 'Practise Java with starter MCQ sets across six subjects and review clear explanations.',
     },
     about: {
       title: 'About | QUBION Trainer',
@@ -211,7 +211,7 @@ export const eduSiteCopy = {
     },
     onboarding: {
       title: 'Set up your profile | QUBION Trainer',
-      description: 'Choose a display name, free avatar, and learning goal for your QUBION Trainer profile.',
+      description: 'Choose a display name, avatar, and learning goal for your QUBION Trainer profile.',
     },
     profile: {
       title: 'Your profile | QUBION Trainer',
@@ -226,7 +226,7 @@ export const eduSiteCopy = {
     heading: 'Your learning dashboard',
     description: 'Your progress is saved in this browser.',
     emptyHeading: 'Start your first topic',
-    emptyDescription: 'Open a free topic to begin tracking your progress.',
+    emptyDescription: 'Open a topic to begin tracking your progress.',
     startModule: 'Start with Module 01',
     stats: {
       completed: 'Lectures completed',
@@ -235,7 +235,7 @@ export const eduSiteCopy = {
       plan: 'Access',
       streak: 'Study streak',
     },
-    freePlan: 'Free · no subscription',
+    freePlan: 'Included',
     outOf: 'of {total} {unit}',
     overallHeading: 'Overall progress',
     ring: {
@@ -257,7 +257,7 @@ export const eduSiteCopy = {
     allTopicsComplete: 'All topics completed',
     openModule: 'Open module',
     lecturesHeading: 'Your topics',
-    lecturesDescription: 'All program topics are free and grouped by module.',
+    lecturesDescription: 'All program topics are grouped by module.',
     status: {
       notStarted: 'Not started',
       opened: 'Opened',
@@ -279,7 +279,7 @@ export const eduSiteCopy = {
       byTopic: 'By topic',
       revise: 'Topics to revise',
       noPractice: 'No practice yet',
-      startPractice: 'Start free practice',
+      startPractice: 'Start practice',
       correctCount: '{correct} of {attempted} correct',
       accuracyAria: '{topic} accuracy',
     },
@@ -305,9 +305,9 @@ export const eduSiteCopy = {
     hero: {
       eyebrow: 'QUBION Technology',
       heading: 'QUBION',
-      description: 'Learn Java step by step. Free lectures, notes and practice.',
-      programButton: 'Watch a free lecture',
-      practiceButton: 'Start free Java practice',
+      description: 'Learn Java step by step with lectures, notes and practice.',
+      programButton: 'Watch a lecture',
+      practiceButton: 'Start Java practice',
       codeEditor: {
         fileName: 'JavaDeveloper.java',
         accessibleLabel: 'Java code example showing a Java developer class and learn method.',
@@ -336,7 +336,7 @@ export const eduSiteCopy = {
       questionsLabel: 'Practice questions',
       topicsLabel: 'Practice topics',
       freeLabel: 'Java practice',
-      freeValue: 'Free to start',
+      freeValue: 'Available',
     },
     educator: {
       heading: 'Meet your educator',
@@ -352,7 +352,7 @@ export const eduSiteCopy = {
       heading: 'Learn by building a strong foundation.',
       cards: [
         { title: 'A clear learning path', text: 'Follow a clear Java learning path, from foundations to Spring Boot and REST.' },
-        { title: 'Practice as you learn', text: 'Use free Java MCQ starter sets and explanations to revisit core concepts.' },
+        { title: 'Practice as you learn', text: 'Use Java MCQ starter sets and explanations to revisit core concepts.' },
         { title: 'Practical outcomes', text: 'Explore planned project and interview-preparation topics.' },
       ],
     },
@@ -363,7 +363,7 @@ export const eduSiteCopy = {
       button: 'See full program',
     },
     practice: {
-      eyebrow: 'Free starter practice',
+      eyebrow: 'Starter practice',
       heading: 'Put Java concepts into practice.',
       description: 'Try a short subject-based MCQ set, check your answers, and review explanations at your own pace.',
       button: 'Start practice',
@@ -375,10 +375,10 @@ export const eduSiteCopy = {
       button: 'Contact QUBION Trainer',
     },
     waitingList: {
-      heading: 'Get updates on new free lessons',
-      description: 'We are adding more free videos and notes. Message us for updates.',
+      heading: 'Get updates on new lessons',
+      description: 'We are adding more videos and notes. Message us for updates.',
       button: 'Get lesson updates',
-      message: 'Hi, I would like updates when new free QUBION Trainer lessons are added.',
+      message: 'Hi, I would like updates when new QUBION Trainer lessons are added.',
     },
   },
   program: {
@@ -427,7 +427,7 @@ export const eduSiteCopy = {
     showResult: 'See your result',
     nextQuestion: 'Next question',
     checkAnswer: 'Check answer',
-    practiceNote: 'Free starter practice set · Use the explanations to review Java programming concepts.',
+    practiceNote: 'Starter practice set · Use the explanations to review Java programming concepts.',
   },
   aboutPage: {
     productStatement: 'QUBION Trainer is a division of QUBION Technology.',
@@ -446,7 +446,7 @@ export const eduSiteCopy = {
     messageLabel: 'Details (optional)',
     messagePlaceholder: 'Tell us what you would like to know about the program or practice.',
     sendButton: 'Send on WhatsApp',
-    needs: ['Java Developer Program', 'Software Testing Program', 'Free Java practice', 'Something else'],
+    needs: ['Java Developer Program', 'Software Testing Program', 'Java practice', 'Something else'],
     whatsappGreeting: 'Hello QUBION Trainer, my name is {name}.',
     whatsappNeed: 'I am interested in: {need}.',
   },

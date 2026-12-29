@@ -94,13 +94,14 @@ export default function Trainer() {
             <span className="tag">QUBION Trainer</span>
             <h1>Explore learning programs, step by step</h1>
             <p className="lead">Explore programs and practice topics across different subjects.</p>
+            <p><small>Free to start.</small></p>
             <div className="cta trainer-hero-actions">
               {firstVideoTopic ? (
-                <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a free lecture</button>
+                <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a lecture</button>
               ) : (
-                <Link className="btn solid" to="/program">Explore free topics</Link>
+                <Link className="btn solid" to="/program">Explore topics</Link>
               )}
-              <Link className="btn ghost" to="/practice">Practise free questions</Link>
+              <Link className="btn ghost" to="/practice">Practise questions</Link>
             </div>
           </div>
           <QubiGuide />
@@ -139,9 +140,6 @@ export default function Trainer() {
                 <article className={`card trainer-program-card trainer-program-card--${program.id}`} key={program.id}>
                   <div className="trainer-program-card-heading">
                     <h3>{program.name}</h3>
-                    <span className="pill build program-status">
-                      Free
-                    </span>
                   </div>
                   <p>{program.tagline}</p>
                   <div className="trainer-program-trainer-row" aria-hidden={!program.trainer?.name}>
@@ -178,22 +176,22 @@ export default function Trainer() {
       <section className="section trainer-free-lecture-section" id="free-lecture" aria-labelledby="trainer-lecture-heading">
         <div className="wrap">
           <div className="sec-head">
-            <h2 id="trainer-lecture-heading">{firstVideoTopic ? 'Start learning for free' : 'Explore free topics'}</h2>
+            <h2 id="trainer-lecture-heading">Explore topics</h2>
           </div>
           <article className="card trainer-free-lecture-card">
             <div>
-              <span className="pill build">Free topics</span>
+              <span className="pill build">Program topics</span>
               {firstVideoTopic ? (
-                <p>{firstVideoTopic.topic.summary || 'Open the free topic to view its lecture details.'}</p>
+                <p>{firstVideoTopic.topic.summary || 'Open the topic to view its lecture details.'}</p>
               ) : (
                 <p>Lecture videos are being added.</p>
               )}
             </div>
             {firstVideoTopic ? (
-              <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a free lecture</button>
-            ) : <Link className="btn solid" to="/program">Explore free topics</Link>}
+              <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a lecture</button>
+            ) : <Link className="btn solid" to="/program">Explore topics</Link>}
           </article>
-          <Link className="trainer-text-link" to="/practice">Practise free questions</Link>
+          <Link className="trainer-text-link" to="/practice">Practise questions</Link>
         </div>
       </section>
 

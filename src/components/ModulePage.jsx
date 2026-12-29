@@ -104,43 +104,43 @@ export default function ModulePage() {
         <div className="wrap">
           <header className="edu-course-heading module-topics-heading">
             <h2>{copy.topicsHeading}</h2>
-            <p>{program.status === 'coming-soon' ? 'Topics in this module are coming soon.' : copy.accessNote}</p>
+            <p>{copy.accessNote}</p>
           </header>
           <ol className="module-topic-list">
-            {module.topics.map((topic, index) => (
-              <li className="module-topic-row" key={topic.id}>
-                <span className="module-topic-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <div className="module-topic-main">
-                  <div className="module-topic-title-line">
-                    <h3>{topic.title}</h3>
-                    {topic.duration && <span className="module-topic-duration">{topic.duration}</span>}
+            {module.topics.map((topic, index) => {
+              const isTopicLocked = topic.locked === true
+
+              return (
+                <li className="module-topic-row" key={topic.id}>
+                  <span className="module-topic-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <div className="module-topic-main">
+                    <div className="module-topic-title-line">
+                      <h3>{topic.title}</h3>
+                      {topic.duration && <span className="module-topic-duration">{topic.duration}</span>}
+                    </div>
+                    {isTopicLocked && <span className="module-topic-badge is-locked">Not available yet</span>}
                   </div>
-                  {!topic.free && !topic.comingSoon && <span className="module-topic-badge is-locked">Not available yet</span>}
-                </div>
-                {topic.comingSoon ? (
-                  <div className="module-topic-actions is-locked-actions">
-                    <button className="module-topic-action is-disabled" type="button" disabled>Coming soon</button>
-                  </div>
-                ) : topic.free && (
-                  <div className="module-topic-actions">
-                    <TopicAction
-                      topic={topic}
-                      type="watch"
-                      copy={copy}
-                      onWatch={(event) => setActiveVideo({
-                        topic,
-                        moduleNumber: moduleIndex + 1,
-                        nextTopic: topic.nextTopicId
-                          ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
-                          : null,
-                        opener: event.currentTarget,
-                      })}
-                    />
-                    <TopicAction topic={topic} type="notes" copy={copy} onNotesDownloaded={() => features.progress && markNotesDownloaded(topic.id)} />
-                  </div>
-                )}
-              </li>
-            ))}
+                  {!isTopicLocked && (
+                    <div className="module-topic-actions">
+                      <TopicAction
+                        topic={topic}
+                        type="watch"
+                        copy={copy}
+                        onWatch={(event) => setActiveVideo({
+                          topic,
+                          moduleNumber: moduleIndex + 1,
+                          nextTopic: topic.nextTopicId
+                            ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+                            : null,
+                          opener: event.currentTarget,
+                        })}
+                      />
+                      <TopicAction topic={topic} type="notes" copy={copy} onNotesDownloaded={() => features.progress && markNotesDownloaded(topic.id)} />
+                    </div>
+                  )}
+                </li>
+              )
+            })}
           </ol>
         </div>
       </section>

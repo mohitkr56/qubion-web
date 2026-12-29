@@ -1363,9 +1363,12 @@ img.trainer-identity-avatar { object-fit: cover; }
 .trainer-fact { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--color-surface); box-shadow: 0 8px 22px var(--color-shadow); }
 .trainer-fact > svg { width: 21px; height: 21px; flex: 0 0 auto; color: var(--color-primary); }
 .trainer-program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
-.trainer-program-card { display: grid; align-content: start; gap: 16px; }
+.trainer-program-card { display: grid; align-content: start; gap: 16px; border-top: 4px solid var(--program-accent); }
+.trainer-program-card--java-developer { --program-accent: #d97706; }
+.trainer-program-card--software-testing { --program-accent: #0f766e; }
+.trainer-program-card--ctet-preparation { --program-accent: #7c3aed; }
 .trainer-program-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.trainer-program-card-heading h3 { margin: 0; font-size: clamp(19px, 2.1vw, 23px); }
+.trainer-program-card-heading h3 { margin: 0; color: var(--program-accent); font-size: clamp(19px, 2.1vw, 23px); }
 .trainer-program-card-heading .pill { flex: 0 0 auto; }
 .trainer-program-card > p { margin: 0; color: var(--color-muted); line-height: 1.6; }
 .trainer-program-audiences { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }

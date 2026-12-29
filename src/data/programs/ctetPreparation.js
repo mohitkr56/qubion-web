@@ -61,7 +61,6 @@ const modules = moduleDefinitions.map((definition) => ({
   topics: definition.topics.map((title, index) => ({
     id: `${definition.slug}-${index + 1}`,
     title,
-    comingSoon: true,
   })),
 }))
 
@@ -74,7 +73,6 @@ const ctetPreparationProgram = {
   tagline: 'Prepare for the Central Teacher Eligibility Test, topic by topic.',
   description: 'Prepare for the Central Teacher Eligibility Test, topic by topic.',
   category: 'Teaching career',
-  status: 'coming-soon',
   trainer: { name: '', role: 'Trainer', bio: '', photo: '' },
   modules,
 }

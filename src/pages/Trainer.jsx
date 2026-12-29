@@ -11,7 +11,7 @@ import TrainerIdentity from '../components/TrainerIdentity.jsx'
 import { getPracticeTracks } from '../data/practice/index.js'
 import { modulePageCopy } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
-import { features, livePrograms, visiblePrograms } from '../config/rollout.js'
+import { features, livePrograms } from '../config/rollout.js'
 import NotFound from './NotFound.jsx'
 
 const metadata = {
@@ -20,7 +20,6 @@ const metadata = {
 }
 const copy = eduSiteCopy.home
 const availablePrograms = livePrograms()
-const comingSoonPrograms = visiblePrograms().filter((program) => program.status === 'coming-soon')
 const questions = availablePrograms.flatMap((program) => getPracticeTracks(program.id)
   .flatMap((track) => Array.isArray(track?.questions) ? track.questions : []))
 const validQuestions = questions.filter((question) => (
@@ -135,7 +134,7 @@ export default function Trainer() {
           <div className="grid trainer-program-grid">
             {availablePrograms.map((program) => {
               return (
-                <article className="card trainer-program-card" key={program.id}>
+                <article className={`card trainer-program-card trainer-program-card--${program.id}`} key={program.id}>
                   <div className="trainer-program-card-heading">
                     <h3>{program.name}</h3>
                     <span className="pill build program-status">
@@ -144,19 +143,16 @@ export default function Trainer() {
                   </div>
                   <p>{program.tagline}</p>
                   <TrainerIdentity trainer={program.trainer} compact />
-                  <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
-                    {program.audience.map((audience) => <li key={audience}>{audience}</li>)}
-                  </ul>
+                  {Array.isArray(program.audience) && program.audience.length > 0 && (
+                    <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
+                      {program.audience.map((audience) => <li key={audience}>{audience}</li>)}
+                    </ul>
+                  )}
                   <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
                 </article>
               )
             })}
           </div>
-          {comingSoonPrograms.map((program) => (
-            <p className="trainer-coming-soon" key={program.id}>
-              <small>Coming soon: <Link to={`/program?p=${encodeURIComponent(program.id)}`}>{program.shortName}</Link> ({program.category.toLowerCase()})</small>
-            </p>
-          ))}
         </div>
       </section>
 

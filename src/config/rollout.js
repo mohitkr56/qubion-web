@@ -10,7 +10,7 @@ export const divisions = {
 export const programs = {
   'java-developer': 'live',
   'software-testing': 'live',
-  'ctet-preparation': 'coming-soon',
+  'ctet-preparation': 'live',
 }
 
 export const features = {

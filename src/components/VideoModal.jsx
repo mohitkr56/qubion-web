@@ -99,7 +99,7 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
             <h2>{topic.title}</h2>
             <p className="video-modal-meta">
               {copy.moduleLabel} {String(moduleNumber).padStart(2, '0')}
-              {topic.duration && ` · ${topic.duration}`} · {copy.freeLabel}
+              {topic.duration && ` · ${topic.duration}`}
               {program?.trainer?.name && ` · Trainer: ${program.trainer.name}`}
             </p>
           </div>

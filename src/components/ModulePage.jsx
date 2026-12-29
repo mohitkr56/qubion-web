@@ -92,7 +92,6 @@ export default function ModulePage() {
           <TrainerIdentity trainer={program.trainer} compact />
           <div className="module-page-facts">
             <span>{formatCopy(copy.factsTopics, { count: module.topics.length })}</span>
-            <span>{formatCopy(copy.factsFreeTopics, { count: freeTopicCount })}</span>
           </div>
         </div>
       </section>
@@ -112,11 +111,7 @@ export default function ModulePage() {
                     <h3>{topic.title}</h3>
                     {topic.duration && <span className="module-topic-duration">{topic.duration}</span>}
                   </div>
-                  {topic.free ? (
-                    <span className="module-topic-badge is-free">{copy.freeBadge}</span>
-                  ) : (
-                    <span className="module-topic-badge is-locked">Not available yet</span>
-                  )}
+                  {!topic.free && <span className="module-topic-badge is-locked">Not available yet</span>}
                 </div>
                 {topic.free && (
                   <div className="module-topic-actions">

@@ -169,7 +169,7 @@ export default function ProgramPage() {
           <div className="program-free-box">
             <div>
               <h2 id="program-free-heading">All learning is free</h2>
-              <p>All topics and practice are free. No subscription or sign-up is needed. Some videos and notes are still being added.</p>
+              <p>No subscription or sign-up is needed. Some videos and notes are still being added.</p>
             </div>
           </div>
         </div>
@@ -208,7 +208,7 @@ export default function ProgramPage() {
                     </span>
                     <span className={`pill build program-status${hasPreview ? ' is-preview' : ''}`}>
                       <StatusIcon aria-hidden="true" />
-                      <span>{hasPreview ? 'Free topics available' : 'Free topics · content coming soon'}</span>
+                      <span>{hasPreview ? 'Preview available' : 'Coming soon'}</span>
                     </span>
                   </div>
                   <h3>{module.title}</h3>

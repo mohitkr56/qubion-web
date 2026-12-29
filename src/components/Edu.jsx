@@ -10,7 +10,7 @@ export function EduHero() {
         <div>
           <span className="tag">QUBION Trainer &middot; Java Developer Program</span>
           <h1>Build your Java skills. <em>One step at a time.</em></h1>
-          <p className="lead">QUBION Trainer offers free Java practice and a planned Java Developer Program.</p>
+          <p className="lead">QUBION Trainer offers Java practice and a planned Java Developer Program.</p>
           <div className="cta">
             <a className="btn solid" href="/edu/courses">Explore the program</a>
             <a className="btn ghost" href="/edu/daily-mcqs">Start free practice</a>
@@ -47,7 +47,7 @@ export default function Edu() {
             <div className="sec-head">
               <span className="tag">Made for Java learners</span>
               <h2>Build practical Java development skills.</h2>
-              <p>Explore the planned Java Developer Program and practise Java concepts with free starter question sets.</p>
+              <p>Explore the planned Java Developer Program and practise Java concepts with starter question sets.</p>
             </div>
             <div className="grid">
               {eduFeatures.map((feature, index) => (

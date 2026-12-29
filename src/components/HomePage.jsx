@@ -77,9 +77,6 @@ export default function HomePage() {
               <Link className="btn solid" to={homeHero.primaryAction.href}>{homeHero.primaryAction.label}</Link>
               <Link className="btn ghost" to={homeHero.secondaryAction.href}>{homeHero.secondaryAction.label}</Link>
             </div>
-          </div>
-          <div className="home-hero-side">
-            <QubiGuide />
             <section className="card home-hero-divisions" aria-labelledby="home-hero-divisions-heading">
               <h2 id="home-hero-divisions-heading">Our divisions</h2>
               <ul className="home-hero-division-list">
@@ -97,6 +94,9 @@ export default function HomePage() {
                 })}
               </ul>
             </section>
+          </div>
+          <div className="home-hero-side">
+            <QubiGuide />
           </div>
         </div>
       </section>

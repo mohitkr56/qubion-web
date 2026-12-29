@@ -446,7 +446,7 @@ export const eduSiteCopy = {
     messageLabel: 'Details (optional)',
     messagePlaceholder: 'Tell us what you would like to know about the program or practice.',
     sendButton: 'Send on WhatsApp',
-    needs: ['Java Developer Program', 'Software Testing Program', 'Java practice', 'Something else'],
+    needs: ['Java Developer Program', 'Software Testing Program', 'Java practice', 'CTET Preparation', 'Something else'],
     whatsappGreeting: 'Hello QUBION Trainer, my name is {name}.',
     whatsappNeed: 'I am interested in: {need}.',
   },

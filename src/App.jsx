@@ -23,6 +23,7 @@ import { features, getStatus } from './config/rollout.js'
 import { divisions as divisionContent } from './data/divisions.js'
 import TeaserPage from './pages/TeaserPage.jsx'
 import { site } from './data/site.js'
+import { getMaintenanceSchedule } from './lib/maintenanceSchedule.js'
 
 const AuthProvider = features.login && authConfigured
   ? lazy(() => import('./lib/auth.js').then((module) => ({ default: module.AuthProvider })))
@@ -122,9 +123,40 @@ function AuthDevNotice() {
 }
 
 function MaintenanceNotice() {
+  const [isScheduled, setIsScheduled] = useState(() => getMaintenanceSchedule().isActive)
   const [dismissed, setDismissed] = useState(false)
 
-  if (dismissed) return null
+  useEffect(() => {
+    let timer
+    let activeWindowKey = null
+
+    const updateSchedule = () => {
+      const schedule = getMaintenanceSchedule()
+      setIsScheduled(schedule.isActive)
+      if (schedule.isActive && schedule.windowKey !== activeWindowKey) {
+        activeWindowKey = schedule.windowKey
+        setDismissed(false)
+      }
+      timer = window.setTimeout(updateSchedule, schedule.msUntilNextBoundary)
+    }
+
+    const syncSchedule = () => {
+      window.clearTimeout(timer)
+      updateSchedule()
+    }
+
+    updateSchedule()
+    document.addEventListener('visibilitychange', syncSchedule)
+    window.addEventListener('focus', syncSchedule)
+
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', syncSchedule)
+      window.removeEventListener('focus', syncSchedule)
+    }
+  }, [])
+
+  if (!isScheduled || dismissed) return null
 
   return (
     <aside className="maintenance-notice" role="status" aria-labelledby="maintenance-notice-title">
@@ -135,7 +167,7 @@ function MaintenanceNotice() {
           <X aria-hidden="true" />
         </button>
       </div>
-      <p>Our website is under maintenance daily from <strong>12:00 AM to 1:00 AM</strong>.</p>
+      <p>Our website is under maintenance daily from <strong>10:10 PM to 12:00 AM IST</strong>.</p>
       <p>If some content or data is not visible during this time, please wait patiently. The website will be back to normal shortly.</p>
       <p>Thank you for your understanding!</p>
       <p className="maintenance-notice-signoff">— Team QUBION</p>

@@ -1,5 +1,5 @@
 const IST_OFFSET_MS = 330 * 60 * 1000
-const MAINTENANCE_START_MINUTE = 22 * 60 + 10
+const MAINTENANCE_START_MINUTE = 22 * 60 + 50
 
 export function getMaintenanceSchedule(now = Date.now()) {
   const istNow = new Date(now + IST_OFFSET_MS)
@@ -7,7 +7,7 @@ export function getMaintenanceSchedule(now = Date.now()) {
   const isActive = minutesSinceMidnight >= MAINTENANCE_START_MINUTE
   const istBoundary = isActive
     ? Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + 1)
-    : Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate(), 22, 10)
+    : Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate(), 22, 50)
 
   return {
     isActive,

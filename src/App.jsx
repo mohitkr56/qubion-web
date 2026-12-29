@@ -167,7 +167,7 @@ function MaintenanceNotice() {
           <X aria-hidden="true" />
         </button>
       </div>
-      <p>Our website is under maintenance daily from <strong>10:10 PM to 12:00 AM IST</strong>.</p>
+      <p>Our website is under maintenance daily from <strong>10:50 PM to 12:00 AM IST</strong>.</p>
       <p>If some content or data is not visible during this time, please wait patiently. The website will be back to normal shortly.</p>
       <p>Thank you for your understanding!</p>
       <p className="maintenance-notice-signoff">— Team QUBION</p>

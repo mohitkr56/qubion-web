@@ -23,22 +23,6 @@ function writeStorage(storageName, key, value) {
   }
 }
 
-function removeStorage(storageName, key) {
-  try {
-    window[storageName].removeItem(key)
-  } catch {
-    // Audio playback should still work when browser storage is unavailable.
-  }
-}
-
-function isSaveDataEnabled() {
-  try {
-    return window.navigator.connection?.saveData === true
-  } catch {
-    return false
-  }
-}
-
 function getValidCues(value) {
   if (!Array.isArray(value)) return []
   if (!value.every((cue) => (
@@ -74,6 +58,8 @@ export default function QubiGuide() {
   const captionsAbortRef = useRef(null)
   const fakeMouthRef = useRef(false)
   const playbackAttemptRef = useRef(0)
+  const autoplayAttemptedRef = useRef(false)
+  const activationListenersRef = useRef(null)
   const startPlaybackRef = useRef(null)
   const stopPlaybackRef = useRef(null)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -189,12 +175,36 @@ export default function QubiGuide() {
     return audioGraphSetupRef.current
   }, [])
 
+  const removeActivationListeners = useCallback(() => {
+    activationListenersRef.current?.()
+    activationListenersRef.current = null
+  }, [])
+
+  const installActivationListeners = useCallback(() => {
+    if (activationListenersRef.current || readStorage('localStorage', 'qubi-intro-off') !== null) return
+
+    const eventTypes = ['pointerdown', 'keydown', 'touchstart']
+    const handleActivation = (event) => {
+      if (event.type === 'keydown' && event.key === 'Escape') return
+      if (event.target?.closest?.('[data-qubi-audio-control], [data-qubi-audio-off]')) return
+      removeActivationListeners()
+      if (readStorage('localStorage', 'qubi-intro-off') !== null) return
+      void startPlaybackRef.current?.()
+    }
+
+    eventTypes.forEach((type) => document.addEventListener(type, handleActivation))
+    activationListenersRef.current = () => {
+      eventTypes.forEach((type) => document.removeEventListener(type, handleActivation))
+    }
+  }, [removeActivationListeners])
+
   const startPlayback = useCallback(async ({ manual = false } = {}) => {
     const audio = audioRef.current
     if (!audio || audioUnavailable) return
+    if (!manual && readStorage('localStorage', 'qubi-intro-off') !== null) return
+    removeActivationListeners()
 
     if (manual) {
-      removeStorage('localStorage', 'qubi-intro-off')
       setAutoplayBlocked(false)
       setCaptionText('')
       try {
@@ -208,8 +218,7 @@ export default function QubiGuide() {
     void loadCaptions()
     try {
       await audio.play()
-      writeStorage('sessionStorage', 'qubi-intro-played', '1')
-      if (attempt !== playbackAttemptRef.current || document.visibilityState === 'hidden') {
+      if (attempt !== playbackAttemptRef.current || document.visibilityState === 'hidden' || audio.paused || audio.ended) {
         audio.pause()
         try {
           audio.currentTime = 0
@@ -218,19 +227,27 @@ export default function QubiGuide() {
         }
         return
       }
+      writeStorage('sessionStorage', 'qubi-intro-played', '1')
       setAutoplayBlocked(false)
       await initializeAudioGraph(audio)
-    } catch {
+    } catch (error) {
       if (attempt === playbackAttemptRef.current) {
-        setAutoplayBlocked(true)
-        setCaptionText('Press play to hear Qubi')
+        if (error?.name === 'NotAllowedError') {
+          setAutoplayBlocked(true)
+          setCaptionText('Tap anywhere to hear Qubi')
+          installActivationListeners()
+        } else if (error?.name !== 'AbortError') {
+          setAudioUnavailable(true)
+          setCaptionText('Audio is not available right now.')
+        }
       }
     }
-  }, [audioUnavailable, initializeAudioGraph, loadCaptions])
+  }, [audioUnavailable, initializeAudioGraph, installActivationListeners, loadCaptions, removeActivationListeners])
   startPlaybackRef.current = startPlayback
 
-  const stopPlayback = useCallback(({ remember = false } = {}) => {
+  const stopPlayback = useCallback(() => {
     playbackAttemptRef.current += 1
+    removeActivationListeners()
     const audio = audioRef.current
     if (audio) {
       audio.pause()
@@ -240,20 +257,24 @@ export default function QubiGuide() {
         // The audio may not have loaded metadata yet.
       }
     }
-    if (remember) writeStorage('localStorage', 'qubi-intro-off', '1')
     setAutoplayBlocked(false)
     setCaptionText(stoppedCaption)
-  }, [])
+  }, [removeActivationListeners])
   stopPlaybackRef.current = stopPlayback
 
   const handleControlClick = () => {
     const audio = audioRef.current
     if (!audio || audioUnavailable) return
     if (!audio.paused && !audio.ended) {
-      stopPlayback({ remember: true })
+      stopPlayback()
       return
     }
     void startPlayback({ manual: true })
+  }
+
+  const handleDoNotPlayAgain = () => {
+    writeStorage('localStorage', 'qubi-intro-off', '1')
+    stopPlayback()
   }
 
   useEffect(() => {
@@ -298,7 +319,7 @@ export default function QubiGuide() {
     audio.addEventListener('error', handleError)
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') stopPlaybackRef.current?.({ remember: true })
+      if (event.key === 'Escape') stopPlaybackRef.current?.()
     }
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') stopPlaybackRef.current?.()
@@ -306,16 +327,21 @@ export default function QubiGuide() {
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
-    const autoplayTimer = window.setTimeout(() => {
-      if (readStorage('sessionStorage', 'qubi-intro-played') !== null) return
-      if (readStorage('localStorage', 'qubi-intro-off') !== null) return
-      if (document.visibilityState !== 'visible' || isSaveDataEnabled()) return
+    if (
+      !autoplayAttemptedRef.current
+      && readStorage('sessionStorage', 'qubi-intro-played') === null
+      && readStorage('localStorage', 'qubi-intro-off') === null
+    ) {
+      autoplayAttemptedRef.current = true
       void startPlaybackRef.current?.()
-    }, 600)
+    }
 
     return () => {
-      window.clearTimeout(autoplayTimer)
       playbackAttemptRef.current += 1
+      removeActivationListeners()
+      if (readStorage('sessionStorage', 'qubi-intro-played') === null) {
+        autoplayAttemptedRef.current = false
+      }
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       audio.removeEventListener('play', handlePlay)
@@ -324,6 +350,7 @@ export default function QubiGuide() {
       audio.removeEventListener('ended', handleEnded)
       audio.removeEventListener('error', handleError)
       captionsAbortRef.current?.abort()
+      captionsLoadedRef.current = false
       audio.pause()
       try {
         audio.currentTime = 0
@@ -331,7 +358,7 @@ export default function QubiGuide() {
         // The audio may not have loaded metadata yet.
       }
     }
-  }, [])
+  }, [removeActivationListeners])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -405,6 +432,7 @@ export default function QubiGuide() {
           <button
             className={`home-qubi-control${autoplayBlocked ? ' is-pulsing' : ''}`}
             type="button"
+            data-qubi-audio-control
             aria-label={isPlaying ? "Stop Qubi's welcome" : "Play Qubi's welcome"}
             onClick={handleControlClick}
             disabled={audioUnavailable}
@@ -418,6 +446,9 @@ export default function QubiGuide() {
             {audioUnavailable ? 'Audio is not available right now.' : captionText || (!isPlaying ? welcomeCaption : '')}
           </p>
         </div>
+        <button className="home-qubi-opt-out" data-qubi-audio-off type="button" onClick={handleDoNotPlayAgain}>
+          Don’t play again
+        </button>
         <div className="home-qubi-transcript">
           {introTranscript.filter((paragraph) => features.progress || !paragraph.includes('My progress')).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>

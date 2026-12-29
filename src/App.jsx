@@ -17,12 +17,11 @@ import TrainerTeams from './pages/TrainerTeams.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Privacy from './pages/Privacy.jsx'
 import TrainerNavigation from './components/TrainerNavigation.jsx'
-import WhatsAppButton from './components/WhatsAppButton.jsx'
+import QubiChat from './components/QubiChat.jsx'
 import Careers from './pages/Careers.jsx'
 import { features, getStatus } from './config/rollout.js'
 import { divisions as divisionContent } from './data/divisions.js'
 import TeaserPage from './pages/TeaserPage.jsx'
-import { site } from './data/site.js'
 import { getMaintenanceSchedule } from './lib/maintenanceSchedule.js'
 
 const AuthProvider = features.login && authConfigured
@@ -87,34 +86,6 @@ function ScrollToTop() {
   }, [pathname, hash])
 
   return null
-}
-
-function WhatsAppDevNotice() {
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return window.sessionStorage.getItem('qubion-whatsapp-dev-note-dismissed') === 'true'
-    } catch {
-      return false
-    }
-  })
-
-  if (!import.meta.env.DEV || String(site.whatsapp || '').trim() || dismissed) return null
-
-  const dismiss = () => {
-    try {
-      window.sessionStorage.setItem('qubion-whatsapp-dev-note-dismissed', 'true')
-    } catch {}
-    setDismissed(true)
-  }
-
-  return (
-    <aside className="whatsapp-dev-note" role="status">
-      <span>WhatsApp number missing in src/data/site.js</span>
-      <button type="button" aria-label="Dismiss WhatsApp setup notice" onClick={dismiss}>
-        <X aria-hidden="true" />
-      </button>
-    </aside>
-  )
 }
 
 function AuthDevNotice() {
@@ -187,7 +158,6 @@ function Layout() {
   return (
     <>
       <AuthDevNotice />
-      <WhatsAppDevNotice />
       <ScrollToTop />
       <MaintenanceNotice />
       <Header />
@@ -196,7 +166,7 @@ function Layout() {
         <Outlet />
       </main>
       <Footer />
-      {pathname !== '/program' && <WhatsAppButton />}
+      {pathname !== '/program' && <QubiChat />}
     </>
   )
 }

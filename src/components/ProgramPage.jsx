@@ -156,7 +156,7 @@ export default function ProgramPage() {
         <div className="wrap">
           <h2 id="program-how-heading">How the program works</h2>
           <ul className="program-how-list">
-            {howItWorks.filter(({ label }) => !isCtetProgram || label !== 'Practise MCQs').map(({ label, Icon }) => (
+            {howItWorks.map(({ label, Icon }) => (
               <li key={label}>
                 <Icon aria-hidden="true" />
                 <span>{label}</span>

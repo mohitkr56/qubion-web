@@ -1,10 +1,12 @@
 import javaDeveloper from './javaDeveloper.js'
 import softwareTesting from './softwareTestingMcqs.js'
+import ctetPreparation from './ctetPreparation.js'
 import { programs } from '../programs/index.js'
 
 export const practiceByProgram = {
   'java-developer': javaDeveloper,
   'software-testing': softwareTesting,
+  'ctet-preparation': ctetPreparation,
 }
 
 export function getPracticeTracks(programId) {

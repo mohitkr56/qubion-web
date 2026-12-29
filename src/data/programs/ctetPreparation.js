@@ -73,7 +73,7 @@ const ctetPreparationProgram = {
   tagline: 'Prepare for the Central Teacher Eligibility Test, topic by topic.',
   description: 'Prepare for the Central Teacher Eligibility Test, topic by topic.',
   category: 'Teaching career',
-  trainer: { name: '', role: 'Trainer', bio: '', photo: '' },
+  trainer: { name: 'Ms. Priti', role: 'Trainer', bio: '', photo: '' },
   modules,
 }
 

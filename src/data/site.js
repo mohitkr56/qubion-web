@@ -64,8 +64,8 @@ export const eduFaq = {
       answer: 'All topics are free. Video lessons and notes are being added.',
     },
     {
-      question: 'What does the Java program cover?',
-      answer: 'QUBION Trainer has two planned pathways: the Java Developer Program covers Java foundations, databases, developer tools, Spring Boot and REST, and project practice; the Software Testing Program covers manual testing, test design, MySQL, TypeScript basics, browser automation with Selenium, and project practice. All topics in both programs are free to explore.',
+      question: 'What programs does QUBION Trainer offer?',
+      answer: 'Explore the Program page for current learning pathways and their topic outlines.',
     },
     {
       question: 'Will there be live doubt sessions?',

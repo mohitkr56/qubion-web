@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { visiblePrograms } from '../config/rollout.js'
+import { livePrograms } from '../config/rollout.js'
 import { getPracticeTracks } from '../data/practice/index.js'
 import { eduSiteCopy } from '../data/site.js'
 import EduDailyMcqs from './EduDailyMcqs.jsx'
@@ -9,7 +9,7 @@ import { getSelectedProgram } from '../lib/programSelection.js'
 
 export default function PracticePage() {
   const [searchParams] = useSearchParams()
-  const programs = visiblePrograms()
+  const programs = livePrograms()
   const program = getSelectedProgram(searchParams.get('p'), programs)
   const tracks = program
     ? getPracticeTracks(program.id).filter((track) => Array.isArray(track.questions) && track.questions.length > 0)

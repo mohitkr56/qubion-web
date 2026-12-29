@@ -14,7 +14,7 @@ import {
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { authConfigured } from '../config/auth.js'
-import { visiblePrograms } from '../config/rollout.js'
+import { livePrograms } from '../config/rollout.js'
 import { useAuth } from '../lib/authContext.js'
 import { getPracticeTracks } from '../data/practice/index.js'
 import { modulePageCopy } from '../data/programs/index.js'
@@ -179,7 +179,7 @@ function TopicStatus({ topic, progress, copy }) {
 export default function AccountDashboard() {
   const copy = eduSiteCopy.dashboard
   const [searchParams] = useSearchParams()
-  const availablePrograms = visiblePrograms()
+  const availablePrograms = livePrograms()
   const selectedProgram = getSelectedProgram(searchParams.get('p'), availablePrograms)
   const moduleContent = selectedProgram?.modules ?? []
   const { user, profile } = useAuth()

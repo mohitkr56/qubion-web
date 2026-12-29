@@ -11,15 +11,16 @@ import TrainerIdentity from '../components/TrainerIdentity.jsx'
 import { getPracticeTracks } from '../data/practice/index.js'
 import { modulePageCopy } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
-import { features, visiblePrograms } from '../config/rollout.js'
+import { features, livePrograms, visiblePrograms } from '../config/rollout.js'
 import NotFound from './NotFound.jsx'
 
 const metadata = {
-  title: 'Learn Java and Software Testing | QUBION Trainer',
-  description: 'Free Java and Software Testing topics and practice. No subscription is needed.',
+  title: 'QUBION Trainer programs and practice',
+  description: 'Explore learning programs and practice topics on QUBION Trainer.',
 }
 const copy = eduSiteCopy.home
-const availablePrograms = visiblePrograms()
+const availablePrograms = livePrograms()
+const comingSoonPrograms = visiblePrograms().filter((program) => program.status === 'coming-soon')
 const questions = availablePrograms.flatMap((program) => getPracticeTracks(program.id)
   .flatMap((track) => Array.isArray(track?.questions) ? track.questions : []))
 const validQuestions = questions.filter((question) => (
@@ -92,8 +93,8 @@ export default function Trainer() {
         <div className="wrap edu-hero-grid">
           <div>
             <span className="tag">QUBION Trainer</span>
-            <h1>Learn Java and Software Testing, step by step</h1>
-            <p className="lead">Explore free Java and Software Testing topics. No subscription is needed.</p>
+            <h1>Explore learning programs, step by step</h1>
+            <p className="lead">Explore programs and practice topics across different subjects.</p>
             <div className="cta trainer-hero-actions">
               {firstVideoTopic ? (
                 <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a free lecture</button>
@@ -151,6 +152,11 @@ export default function Trainer() {
               )
             })}
           </div>
+          {comingSoonPrograms.map((program) => (
+            <p className="trainer-coming-soon" key={program.id}>
+              <small>Coming soon: <Link to={`/program?p=${encodeURIComponent(program.id)}`}>{program.shortName}</Link> ({program.category.toLowerCase()})</small>
+            </p>
+          ))}
         </div>
       </section>
 

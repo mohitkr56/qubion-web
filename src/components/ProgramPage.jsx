@@ -5,6 +5,7 @@ import { features, isProgramVisible, visiblePrograms } from '../config/rollout.j
 import { modulePageCopy } from '../data/programs/index.js'
 import { getProgress } from '../lib/progress.js'
 import { getSelectedProgram } from '../lib/programSelection.js'
+import { buildWhatsAppHref } from '../utils/whatsapp.js'
 import ProgramSwitcher from './ProgramSwitcher.jsx'
 import PageMetadata from './PageMetadata.jsx'
 import TrainerIdentity from './TrainerIdentity.jsx'
@@ -60,6 +61,10 @@ export default function ProgramPage() {
   const [searchParams] = useSearchParams()
   const availablePrograms = visiblePrograms()
   const program = getSelectedProgram(searchParams.get('p'), availablePrograms)
+  const isComingSoonProgram = program?.status === 'coming-soon'
+  const notifyWhatsAppHref = isComingSoonProgram
+    ? buildWhatsAppHref('Please tell me when the CTET Preparation Program starts.')
+    : ''
   const moduleContent = program?.modules ?? []
   const copy = modulePageCopy.programIndex
   const moduleListingDescription = program
@@ -107,9 +112,11 @@ export default function ProgramPage() {
               <li aria-current="page">Program</li>
             </ol>
           </nav>
-          <span className="tag">QUBION Trainer · {program.shortName} Program</span>
+          <span className="tag">{program.category ? `${program.category} · ` : 'QUBION Trainer · '}{program.shortName} Program</span>
           <h1>{program.name}</h1>
           <p className="lead">{program.description}</p>
+          {isComingSoonProgram && <p><small>CTET is conducted by CBSE. QUBION Trainer is not affiliated with CBSE or the Government of India.</small></p>}
+          {notifyWhatsAppHref && <a className="btn solid" href={notifyWhatsAppHref} target="_blank" rel="noopener noreferrer">Notify me on WhatsApp</a>}
           <TrainerIdentity trainer={program.trainer} label="Taught by" showBio />
         </div>
       </section>
@@ -150,7 +157,7 @@ export default function ProgramPage() {
         </section>
       )}
 
-      <section className="section program-how-section" aria-labelledby="program-how-heading">
+      {!isComingSoonProgram && <section className="section program-how-section" aria-labelledby="program-how-heading">
         <div className="wrap">
           <h2 id="program-how-heading">How the program works</h2>
           <ul className="program-how-list">
@@ -162,9 +169,9 @@ export default function ProgramPage() {
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
 
-      <section className="section program-free-section" aria-labelledby="program-free-heading">
+      {!isComingSoonProgram && <section className="section program-free-section" aria-labelledby="program-free-heading">
         <div className="wrap">
           <div className="program-free-box">
             <div>
@@ -173,7 +180,7 @@ export default function ProgramPage() {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="section edu-course-catalog">
         <div className="wrap">
@@ -212,7 +219,7 @@ export default function ProgramPage() {
                     </span>
                   </div>
                   <h3>{module.title}</h3>
-                  <p>{module.summary}</p>
+                  {module.summary && <p>{module.summary}</p>}
                   <ul className="program-module-meta" aria-label={`${module.title} details`}>
                     {topics.length > 0 && <li>{topics.length} topics</li>}
                     {freeTopics.length > 0 && <li>{freeTopics.length} free</li>}

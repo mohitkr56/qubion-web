@@ -10,6 +10,7 @@ export const divisions = {
 export const programs = {
   'java-developer': 'live',
   'software-testing': 'live',
+  'ctet-preparation': 'coming-soon',
 }
 
 export const features = {
@@ -41,9 +42,13 @@ export function visibleDivisions(allDivisions) {
 }
 
 export function isProgramVisible(id) {
-  return programs[id] === 'live'
+  return programs[id] === 'live' || programs[id] === 'coming-soon'
 }
 
 export function visiblePrograms() {
   return programContent.filter((program) => isProgramVisible(program.id))
+}
+
+export function livePrograms() {
+  return programContent.filter((program) => programs[program.id] === 'live')
 }

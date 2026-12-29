@@ -1,7 +1,8 @@
 import javaDeveloperProgram from './javaDeveloper.js'
 import softwareTestingProgram from './softwareTesting.js'
+import ctetPreparationProgram from './ctetPreparation.js'
 
-export const programs = [javaDeveloperProgram, softwareTestingProgram]
+export const programs = [javaDeveloperProgram, softwareTestingProgram, ctetPreparationProgram]
 
 export function getProgram(id) {
   return programs.find((program) => program.id === id)

@@ -69,13 +69,17 @@ export default function ModulePage() {
   const { program, module } = result
   const moduleIndex = program.modules.findIndex((item) => item.slug === slug)
   const copy = modulePageCopy.detail
+  const metadata = module.metadata ?? {
+    title: `${module.title} | ${program.name} | QUBION Trainer`,
+    description: program.description,
+  }
   const freeTopicCount = module.topics.filter((topic) => topic.free).length
   const previousModule = program.modules[moduleIndex - 1]
   const nextModule = program.modules[moduleIndex + 1]
 
   return (
     <>
-      <PageMetadata metadata={module.metadata} />
+      <PageMetadata metadata={metadata} />
       <section className="edu-feature-hero module-feature-hero">
         <div className="wrap">
           <nav className="module-breadcrumb" aria-label={copy.breadcrumbLabel}>
@@ -88,7 +92,7 @@ export default function ModulePage() {
           </nav>
           <span className="tag">QUBION Trainer · {program.shortName}</span>
           <h1>{module.title}</h1>
-          <p className="lead">{module.summary}</p>
+          {module.summary && <p className="lead">{module.summary}</p>}
           <TrainerIdentity trainer={program.trainer} compact />
           <div className="module-page-facts">
             <span>{formatCopy(copy.factsTopics, { count: module.topics.length })}</span>
@@ -100,7 +104,7 @@ export default function ModulePage() {
         <div className="wrap">
           <header className="edu-course-heading module-topics-heading">
             <h2>{copy.topicsHeading}</h2>
-            <p>{copy.accessNote}</p>
+            <p>{program.status === 'coming-soon' ? 'Topics in this module are coming soon.' : copy.accessNote}</p>
           </header>
           <ol className="module-topic-list">
             {module.topics.map((topic, index) => (
@@ -111,9 +115,13 @@ export default function ModulePage() {
                     <h3>{topic.title}</h3>
                     {topic.duration && <span className="module-topic-duration">{topic.duration}</span>}
                   </div>
-                  {!topic.free && <span className="module-topic-badge is-locked">Not available yet</span>}
+                  {!topic.free && !topic.comingSoon && <span className="module-topic-badge is-locked">Not available yet</span>}
                 </div>
-                {topic.free && (
+                {topic.comingSoon ? (
+                  <div className="module-topic-actions is-locked-actions">
+                    <button className="module-topic-action is-disabled" type="button" disabled>Coming soon</button>
+                  </div>
+                ) : topic.free && (
                   <div className="module-topic-actions">
                     <TopicAction
                       topic={topic}

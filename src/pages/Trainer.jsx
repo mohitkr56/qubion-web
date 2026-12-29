@@ -133,21 +133,23 @@ export default function Trainer() {
           </div>
           <div className="grid trainer-program-grid">
             {availablePrograms.map((program) => {
+              const audiences = Array.isArray(program.audience) ? program.audience.slice(0, 2) : []
+
               return (
                 <article className={`card trainer-program-card trainer-program-card--${program.id}`} key={program.id}>
                   <div className="trainer-program-card-heading">
                     <h3>{program.name}</h3>
                     <span className="pill build program-status">
-                      Free · no subscription
+                      Free
                     </span>
                   </div>
                   <p>{program.tagline}</p>
-                  <TrainerIdentity trainer={program.trainer} compact />
-                  {Array.isArray(program.audience) && program.audience.length > 0 && (
-                    <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
-                      {program.audience.map((audience) => <li key={audience}>{audience}</li>)}
-                    </ul>
-                  )}
+                  <div className="trainer-program-trainer-row" aria-hidden={!program.trainer?.name}>
+                    <TrainerIdentity trainer={program.trainer} compact />
+                  </div>
+                  <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
+                    {audiences.map((audience) => <li key={audience}>{audience}</li>)}
+                  </ul>
                   <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
                 </article>
               )

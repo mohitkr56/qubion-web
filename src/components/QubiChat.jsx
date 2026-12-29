@@ -47,7 +47,7 @@ export default function QubiChat() {
     } catch {
       setMessages((current) => [...current, {
         role: 'assistant',
-        content: 'I could not reach QUBI AI just now. Please try again in a moment.',
+        content: 'QUBI AI is temporarily unavailable. Please try again in a little while.',
       }])
     } finally {
       setIsSending(false)
@@ -74,7 +74,7 @@ export default function QubiChat() {
               <div className="qubi-chat-empty">
                 <span className="qubi-chat-empty-mark" aria-hidden="true"><Bot /></span>
                 <h3>How can I help?</h3>
-                <p>Ask QUBI about QUBION, our services, or learning programs.</p>
+                <p>Ask about Java, programming, web development, SQL, IT learning, or QUBION.</p>
               </div>
             ) : messages.map((message, index) => (
               <div className={`qubi-chat-message is-${message.role}`} key={`${message.role}-${index}`}>
@@ -92,7 +92,7 @@ export default function QubiChat() {
               aria-label="Message QUBI AI"
               autoComplete="off"
               maxLength={1000}
-              placeholder="Type your message…"
+              placeholder="Ask QUBI a question…"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
             />

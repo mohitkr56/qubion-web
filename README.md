@@ -21,6 +21,20 @@ npm run dev        # opens http://localhost:5173
 
 Keep `.env.local` private. Without both Vite variables, account routes stay hidden and the rest of the site remains available.
 
+## Configure QUBI AI Chat
+
+QUBI Chat uses a Supabase Edge Function to call OpenAI. The OpenAI API key must never be added to a `VITE_` variable or browser code.
+
+1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` for local development and in the website host's build environment for production. These are the existing browser-safe Supabase project URL and anon key.
+2. In the Supabase Dashboard for that project, open **Edge Functions > Secrets** and add:
+   - `OPENAI_API_KEY`: an API key from your OpenAI account.
+   - `QUBI_CHAT_ALLOWED_ORIGINS`: comma-separated website origins, including `http://localhost:5173` for local development and your production origin (for example, `https://www.example.com`). Use origins with `https://` and no trailing slash.
+   - `OPENAI_MODEL` is optional; it defaults to `gpt-4o-mini`.
+3. Install and authenticate the Supabase CLI, then deploy this repository's function to the same project: `supabase functions deploy qubi-chat --project-ref <PROJECT_REF>`.
+4. Rebuild and deploy the website after setting its two `VITE_SUPABASE_*` values.
+
+The function validates request size and message roles and keeps the model key server-side. If the function, provider key, or provider is unavailable, the chat reports that it cannot answer instead of displaying a fabricated reply. Provider usage limits and billing are controlled in your OpenAI account.
+
 ## Change the content
 
 Open `src/data/courseCatalog.js` to edit the IT career pathways and `src/data/site.js` to edit QUBION Edu copy and contact details.
@@ -55,4 +69,4 @@ src/
   index.css           all styling
 ```
 
-Later, a Java Spring Boot backend can be called from a new `src/api/` folder.
+The public website is a static Vite app; QUBI Chat's server-side integration lives in `supabase/functions/qubi-chat/`.

@@ -1,22 +1,13 @@
-const chatApiUrl = import.meta.env.VITE_QUBI_CHAT_API_URL?.trim()
-
 export async function sendQubiChatMessage(messages) {
-  if (!chatApiUrl) {
-    return 'QUBI AI is not connected just yet. Please check back soon.'
-  }
+  const { default: supabase } = await import('./supabase.js')
+  if (!supabase) throw new Error('QUBI AI is not configured.')
 
-  const response = await fetch(chatApiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages }),
+  const { data, error } = await supabase.functions.invoke('qubi-chat', {
+    body: { messages: messages.slice(-20) },
   })
 
-  if (!response.ok) throw new Error('QUBI AI request failed.')
+  if (error) throw new Error('QUBI AI request failed.')
+  if (typeof data?.reply !== 'string' || !data.reply.trim()) throw new Error('QUBI AI returned an empty reply.')
 
-  const result = await response.json()
-  if (typeof result.reply !== 'string' || !result.reply.trim()) {
-    throw new Error('QUBI AI returned an empty reply.')
-  }
-
-  return result.reply.trim()
+  return data.reply.trim()
 }

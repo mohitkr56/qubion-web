@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { features } from '../config/rollout.js'
 import dailyMcqTracks from '../data/dailyMcqs.js'
 import { eduSiteCopy } from '../data/site.js'
 import { recordAnswer } from '../lib/progress.js'
@@ -99,7 +100,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
   const [answerChecked, setAnswerChecked] = useState(false)
   const [score, setScore] = useState(0)
   const [completed, setCompleted] = useState(false)
-  const [completionRecords, setCompletionRecords] = useState(() => readCompletionRecords(programId))
+  const [completionRecords, setCompletionRecords] = useState(() => features.progress ? readCompletionRecords(programId) : [])
   const selectedQuestions = track.questions.filter((item) => item.topic === selectedTopic)
   const question = selectedQuestions[questionIndex]
   const dailyStreak = getDailyStreak(completionRecords)
@@ -120,19 +121,21 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
 
   function checkAnswer() {
     if (selectedOption === null || answerChecked) return
-    recordAnswer(question, programId ?? 'java-developer', selectedOption === question.answer)
+    if (features.progress) recordAnswer(question, programId ?? 'java-developer', selectedOption === question.answer)
     if (selectedOption === question.answer) setScore((currentScore) => currentScore + 1)
     setAnswerChecked(true)
   }
 
   function moveToNextQuestion() {
     if (questionIndex === selectedQuestions.length - 1) {
-      const nextRecords = [
-        { date: getLocalDateKey(), score, total: selectedQuestions.length },
-        ...completionRecords,
-      ]
-      setCompletionRecords(nextRecords)
-      saveCompletionRecords(nextRecords, programId)
+      if (features.progress) {
+        const nextRecords = [
+          { date: getLocalDateKey(), score, total: selectedQuestions.length },
+          ...completionRecords,
+        ]
+        setCompletionRecords(nextRecords)
+        saveCompletionRecords(nextRecords, programId)
+      }
       setCompleted(true)
       return
     }
@@ -179,7 +182,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
           </div>
         </div>
 
-        <section className="card daily-history-summary" aria-labelledby="daily-history-heading">
+        {features.progress && <section className="card daily-history-summary" aria-labelledby="daily-history-heading">
           <div className="daily-history-streak">
             <span className="daily-history-label">{copy.dailyStreak}</span>
             <strong>{dailyStreak} {dailyStreak === 1 ? copy.day : copy.days}</strong>
@@ -199,7 +202,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
               <p>{copy.noCompletedSets}</p>
             )}
           </div>
-        </section>
+        </section>}
 
         <article className="card daily-quiz-panel" aria-labelledby="daily-quiz-title">
           <div className="daily-quiz-intro">
@@ -226,7 +229,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
             </div>
           ) : (
             <>
-              <div className="daily-quiz-progress">
+              {features.progress && <div className="daily-quiz-progress">
                 <div className="daily-progress-labels">
                   <span>{fillCopy(copy.questionProgress, { current: questionIndex + 1, total: selectedQuestions.length })}</span>
                   <span>{fillCopy(copy.correctCount, { score })}</span>
@@ -241,7 +244,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
                 >
                   <span style={{ width: `${((questionIndex + (answerChecked ? 1 : 0)) / selectedQuestions.length) * 100}%` }} />
                 </div>
-              </div>
+              </div>}
 
               <div className="daily-question-meta">
                 <span className="pill">{question.topic}</span>

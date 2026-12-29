@@ -1,5 +1,6 @@
 import { Play, Square } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { features } from '../config/rollout.js'
 import { introTranscript } from '../data/trainer.js'
 import QubiAvatar from './QubiAvatar.jsx'
 
@@ -376,7 +377,7 @@ export default function QubiGuide() {
         </p>
       </div>
       <div className="trainer-qubi-transcript">
-        {introTranscript.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {introTranscript.filter((paragraph) => features.progress || !paragraph.includes('My progress')).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       </div>
       <audio
         ref={audioRef}

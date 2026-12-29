@@ -17,6 +17,7 @@ export const features = {
   app: false,
   teams: false,
   comments: false,
+  progress: false,
   showRoadmap: true,
 }
 

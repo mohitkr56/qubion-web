@@ -1,5 +1,6 @@
 import { Check, Headphones, Video, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { features } from '../config/rollout.js'
 import { eduSiteCopy } from '../data/site.js'
 import { getProgress, markCompleted, markOpened, markNotesDownloaded, unmarkCompleted } from '../lib/progress.js'
 
@@ -7,10 +8,11 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
   const dialogRef = useRef(null)
   const closeButtonRef = useRef(null)
   const previousTopicIdRef = useRef(topic.id)
-  const [isCompleted, setIsCompleted] = useState(() => Boolean(getProgress().completed[topic.id]))
+  const [isCompleted, setIsCompleted] = useState(() => features.progress && Boolean(getProgress().completed[topic.id]))
   const completionCopy = eduSiteCopy.dashboard
 
   useEffect(() => {
+    if (!features.progress) return undefined
     const syncCompletion = () => setIsCompleted(Boolean(getProgress().completed[topic.id]))
     const handleStorage = (event) => {
       if (!event || event.key === null || event.key === 'qubion-progress') syncCompletion()
@@ -155,7 +157,7 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
           )}
         </div>
         <footer className="video-modal-footer">
-          {topic.free && (
+          {features.progress && topic.free && (
             <button
               className={`module-topic-action video-modal-completion${isCompleted ? ' is-completed' : ''}`}
               type="button"
@@ -175,7 +177,7 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
               className="module-topic-action"
               href={`${import.meta.env.BASE_URL}notes/${topic.notesFile}`}
               download
-              onClick={() => markNotesDownloaded(topic.id)}
+              onClick={() => features.progress && markNotesDownloaded(topic.id)}
               aria-label={copy.downloadNotesAria.replace('{title}', topic.title)}
             >
               <span>{copy.downloadNotes}</span>

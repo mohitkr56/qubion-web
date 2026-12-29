@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, FileCode2, HelpCircle, Video } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { isProgramVisible, visiblePrograms } from '../config/rollout.js'
+import { features, isProgramVisible, visiblePrograms } from '../config/rollout.js'
 import { modulePageCopy } from '../data/programs/index.js'
 import { getProgress } from '../lib/progress.js'
 import { getSelectedProgram } from '../lib/programSelection.js'
@@ -70,7 +70,7 @@ export default function ProgramPage() {
     .map((topic) => ({ topic, module })))
   const [progress, setProgress] = useState(getProgress)
   const topicIds = new Set(moduleContent.flatMap((module) => module.topics.map((topic) => topic.id)))
-  const isReturningStudent = Object.keys(progress.opened || {}).some((topicId) => topicIds.has(topicId))
+  const isReturningStudent = features.progress && Object.keys(progress.opened || {}).some((topicId) => topicIds.has(topicId))
   const completedFreeTopics = allFreeTopics.filter(({ topic }) => Boolean(progress.completed?.[topic.id])).length
   const nextFreeTopic = allFreeTopics.find(({ topic }) => !progress.completed?.[topic.id])
   const metadata = useMemo(() => program ? ({

@@ -7,7 +7,7 @@ export default function TrainerNavigation() {
     { label: 'Overview', to: '/trainer', match: (path) => path === '/trainer' },
     { label: 'Program', to: '/program', match: (path) => path === '/program' || path.startsWith('/program/') },
     { label: 'Practice', to: '/practice', match: (path) => path === '/practice' },
-    { label: 'My progress', to: '/account', match: (path) => path === '/account' },
+    ...(features.progress ? [{ label: 'My progress', to: '/account', match: (path) => path === '/account' }] : []),
     ...(features.teams ? [{ label: 'For teams', to: '/trainer/teams', match: (path) => path === '/trainer/teams' }] : []),
   ]
 

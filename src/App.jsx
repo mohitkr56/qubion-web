@@ -128,7 +128,7 @@ function Layout() {
     || pathname === '/program'
     || pathname.startsWith('/program/')
     || pathname === '/practice'
-    || pathname === '/account')
+    || (features.progress && pathname.startsWith('/account')))
 
   return (
     <>
@@ -164,7 +164,8 @@ export default function App() {
           <Route path="business" element={<DivisionRoute id="business" Page={Business} />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="privacy" element={<Privacy />} />
-          <Route path="account" element={<TrainerRoute><AccountDashboard /></TrainerRoute>} />
+          <Route path="account/*" element={features.progress ? <TrainerRoute><AccountDashboard /></TrainerRoute> : <Navigate to="/trainer" replace />} />
+          <Route path="progress/*" element={<Navigate to="/trainer" replace />} />
           <Route path="login" element={<AuthRoute><LoginPage /></AuthRoute>} />
           {import.meta.env.DEV && PreviewRoutes && (
             <Route path="preview/*" element={(

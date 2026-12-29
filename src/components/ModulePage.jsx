@@ -133,7 +133,7 @@ export default function ModulePage() {
                         opener: event.currentTarget,
                       })}
                     />
-                    <TopicAction topic={topic} type="notes" copy={copy} onNotesDownloaded={() => markNotesDownloaded(topic.id)} />
+                    <TopicAction topic={topic} type="notes" copy={copy} onNotesDownloaded={() => features.progress && markNotesDownloaded(topic.id)} />
                   </div>
                 )}
               </li>

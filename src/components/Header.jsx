@@ -202,7 +202,7 @@ export default function Header() {
               </button>
               {accountMenuOpen && (
                 <div className="profile-menu" role="menu" aria-label="Account menu" onKeyDown={handleAccountMenuKeyDown}>
-                  <Link role="menuitem" to="/account" onClick={() => setAccountMenuOpen(false)}>My progress</Link>
+                  {features.progress && <Link role="menuitem" to="/account" onClick={() => setAccountMenuOpen(false)}>My progress</Link>}
                   <Link role="menuitem" to="/profile" onClick={() => setAccountMenuOpen(false)}>Profile</Link>
                   <button role="menuitem" type="button" onClick={handleSignOut}>Log out</button>
                 </div>

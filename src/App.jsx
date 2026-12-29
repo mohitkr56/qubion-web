@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { X } from 'lucide-react'
+import { Clock3, X } from 'lucide-react'
 import { authConfigured } from './config/auth.js'
 import RequireAuth from './auth/RequireAuth.jsx'
 import AboutPage from './components/AboutPage.jsx'
@@ -121,6 +121,28 @@ function AuthDevNotice() {
   return <aside className="auth-dev-note" role="status">Login is enabled, but Supabase environment values are missing.</aside>
 }
 
+function MaintenanceNotice() {
+  const [dismissed, setDismissed] = useState(false)
+
+  if (dismissed) return null
+
+  return (
+    <aside className="maintenance-notice" role="status" aria-labelledby="maintenance-notice-title">
+      <div className="maintenance-notice-heading">
+        <span className="maintenance-notice-icon" aria-hidden="true"><Clock3 /></span>
+        <h2 id="maintenance-notice-title">Website Maintenance Notice</h2>
+        <button type="button" aria-label="Close maintenance notice" onClick={() => setDismissed(true)}>
+          <X aria-hidden="true" />
+        </button>
+      </div>
+      <p>Our website is under maintenance daily from <strong>12:00 AM to 1:00 AM</strong>.</p>
+      <p>If some content or data is not visible during this time, please wait patiently. The website will be back to normal shortly.</p>
+      <p>Thank you for your understanding!</p>
+      <p className="maintenance-notice-signoff">— Team QUBION</p>
+    </aside>
+  )
+}
+
 function Layout() {
   const { pathname } = useLocation()
   const isTrainerPage = getStatus('trainer') === 'live' && (pathname === '/trainer'
@@ -135,6 +157,7 @@ function Layout() {
       <AuthDevNotice />
       <WhatsAppDevNotice />
       <ScrollToTop />
+      <MaintenanceNotice />
       <Header />
       {isTrainerPage && <TrainerNavigation />}
       <main id="top" className="edu-page">

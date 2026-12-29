@@ -1675,3 +1675,25 @@ img.trainer-identity-avatar { object-fit: cover; }
   .dashboard-practice-stats { grid-template-columns: 1fr; }
   .dashboard-no-practice { align-items: stretch; flex-direction: column; }
 }
+
+.maintenance-notice { position: fixed; z-index: 25; top: calc(env(safe-area-inset-top) + 82px); right: clamp(12px, 3vw, 32px); display: grid; width: min(390px, calc(100vw - 24px)); gap: 9px; padding: 17px 19px; border: 1px solid var(--color-warning-border); border-left: 4px solid var(--color-warning); border-radius: 16px; background: var(--color-warning-background); color: var(--color-text); box-shadow: 0 16px 42px var(--color-shadow-strong); animation: maintenance-notice-in 320ms ease-out both; }
+.maintenance-notice-heading { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.maintenance-notice-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: var(--color-warning); color: var(--color-background); }
+.maintenance-notice-icon svg { width: 18px; height: 18px; }
+.maintenance-notice-heading h2 { flex: 1; margin: 0; color: var(--color-text); font-size: 15px; line-height: 1.35; }
+.maintenance-notice-heading button { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--color-muted); cursor: pointer; }
+.maintenance-notice-heading button:hover { border-color: var(--color-warning-border); background: var(--color-surface); color: var(--color-text); }
+.maintenance-notice-heading button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.maintenance-notice-heading button svg { width: 17px; height: 17px; }
+.maintenance-notice p { margin: 0; color: var(--color-text-soft); font-size: 13px; line-height: 1.5; }
+.maintenance-notice p strong { color: var(--color-text); }
+.maintenance-notice .maintenance-notice-signoff { margin-top: 1px; color: var(--color-text); font-size: 12px; font-weight: 700; }
+@keyframes maintenance-notice-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 560px) {
+  .maintenance-notice { top: calc(env(safe-area-inset-top) + 76px); right: 12px; gap: 8px; padding: 15px 16px; }
+  .maintenance-notice-heading h2 { font-size: 14px; }
+  .maintenance-notice p { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .maintenance-notice { animation: none; }
+}

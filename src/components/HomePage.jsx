@@ -7,6 +7,7 @@ import { features, visibleDivisions } from '../config/rollout.js'
 import PageMetadata from './PageMetadata.jsx'
 import Roadmap from './company/Roadmap.jsx'
 import UpcomingLiveClasses from './home/UpcomingLiveClasses.jsx'
+import QubiGuide from './QubiGuide.jsx'
 import { getWhatsAppLink } from '../lib/contact.js'
 
 const divisionIcons = { Briefcase, Presentation, BookOpen, GraduationCap }
@@ -78,9 +79,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="home-hero-side">
-            <div className="card home-logo-card">
-              <img src="/brand/logo-mark-512.png" alt="QUBION logo" />
-            </div>
+            <QubiGuide />
             <section className="card home-hero-divisions" aria-labelledby="home-hero-divisions-heading">
               <h2 id="home-hero-divisions-heading">Our divisions</h2>
               <ul className="home-hero-division-list">

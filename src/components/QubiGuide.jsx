@@ -58,6 +58,8 @@ function captionForTime(cues, time) {
 }
 
 export default function QubiGuide() {
+  const cardRef = useRef(null)
+  const robotRef = useRef(null)
   const audioRef = useRef(null)
   const audioContextRef = useRef(null)
   const analyserRef = useRef(null)
@@ -80,6 +82,36 @@ export default function QubiGuide() {
   const [captionText, setCaptionText] = useState(welcomeCaption)
   const [mouthLevel, setMouthLevel] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(false)
+
+  const resetTilt = useCallback(() => {
+    cardRef.current?.style.setProperty('--qubi-card-tilt-x', '0deg')
+    cardRef.current?.style.setProperty('--qubi-card-tilt-y', '0deg')
+    robotRef.current?.style.setProperty('--qubi-robot-tilt-x', '0deg')
+    robotRef.current?.style.setProperty('--qubi-robot-tilt-y', '0deg')
+  }, [])
+
+  const handlePointerMove = useCallback((event) => {
+    if (reducedMotion || event.pointerType === 'touch') {
+      resetTilt()
+      return
+    }
+
+    const card = cardRef.current
+    if (!card) return
+    const bounds = card.getBoundingClientRect()
+    if (!bounds.width || !bounds.height) return
+
+    const horizontal = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2))
+    const vertical = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2))
+    card.style.setProperty('--qubi-card-tilt-x', `${-vertical * 8}deg`)
+    card.style.setProperty('--qubi-card-tilt-y', `${horizontal * 8}deg`)
+    robotRef.current?.style.setProperty('--qubi-robot-tilt-x', `${-vertical * 4}deg`)
+    robotRef.current?.style.setProperty('--qubi-robot-tilt-y', `${horizontal * 4}deg`)
+  }, [reducedMotion, resetTilt])
+
+  useEffect(() => {
+    if (reducedMotion) resetTilt()
+  }, [reducedMotion, resetTilt])
 
   const loadCaptions = useCallback(async () => {
     if (captionsLoadedRef.current) return
@@ -191,7 +223,7 @@ export default function QubiGuide() {
     } catch {
       if (attempt === playbackAttemptRef.current) {
         setAutoplayBlocked(true)
-        setCaptionText(welcomeCaption)
+        setCaptionText('Press play to hear Qubi')
       }
     }
   }, [audioUnavailable, initializeAudioGraph, loadCaptions])
@@ -354,39 +386,50 @@ export default function QubiGuide() {
   }, [isPlaying, reducedMotion])
 
   return (
-    <div className="trainer-qubi-guide">
-      <div className="trainer-qubi-avatar-wrap">
-        <QubiAvatar mouthLevel={mouthLevel} speaking={isPlaying} />
-        <button
-          className={`trainer-qubi-control${autoplayBlocked ? ' is-pulsing' : ''}`}
-          type="button"
-          aria-label={isPlaying ? "Stop Qubi's welcome" : "Play Qubi's welcome"}
-          onClick={handleControlClick}
-          disabled={audioUnavailable}
-        >
-          {isPlaying ? <Square aria-hidden="true" size={14} /> : <Play aria-hidden="true" size={15} />}
-        </button>
+    <div className="home-qubi-guide-frame">
+      <div
+        className={`home-qubi-guide-card${isPlaying ? ' is-speaking' : ''}`}
+        ref={cardRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetTilt}
+        onPointerCancel={resetTilt}
+      >
+        <div className="home-qubi-avatar-wrap">
+          <span className="home-qubi-glow-ring" aria-hidden="true" />
+          <div className="home-qubi-shadow" aria-hidden="true" />
+          <div className="home-qubi-float">
+            <div className="home-qubi-robot-tilt" ref={robotRef}>
+              <QubiAvatar mouthLevel={mouthLevel} speaking={isPlaying} />
+            </div>
+          </div>
+          <button
+            className={`home-qubi-control${autoplayBlocked ? ' is-pulsing' : ''}`}
+            type="button"
+            aria-label={isPlaying ? "Stop Qubi's welcome" : "Play Qubi's welcome"}
+            onClick={handleControlClick}
+            disabled={audioUnavailable}
+          >
+            {isPlaying ? <Square aria-hidden="true" size={14} /> : <Play aria-hidden="true" size={15} />}
+          </button>
+        </div>
+        <h2 className="home-qubi-chip">Qubi · AI guide</h2>
+        <div className="home-qubi-bubble">
+          <p className="home-qubi-caption">
+            {audioUnavailable ? 'Audio is not available right now.' : captionText || (!isPlaying ? welcomeCaption : '')}
+          </p>
+        </div>
+        <div className="home-qubi-transcript">
+          {introTranscript.filter((paragraph) => features.progress || !paragraph.includes('My progress')).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
+        <audio
+          ref={audioRef}
+          hidden
+          aria-hidden="true"
+          tabIndex={-1}
+          preload="none"
+          src={`${import.meta.env.BASE_URL}audio/qubion-intro.mp3`}
+        />
       </div>
-      <div className="trainer-qubi-heading">
-        <h2>Qubi</h2>
-        <span className="trainer-qubi-chip">AI guide</span>
-      </div>
-      <div className="trainer-qubi-bubble">
-        <p className="trainer-qubi-caption">
-          {audioUnavailable ? 'Audio is not available right now.' : captionText || (!isPlaying ? welcomeCaption : '')}
-        </p>
-      </div>
-      <div className="trainer-qubi-transcript">
-        {introTranscript.filter((paragraph) => features.progress || !paragraph.includes('My progress')).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      </div>
-      <audio
-        ref={audioRef}
-        hidden
-        aria-hidden="true"
-        tabIndex={-1}
-        preload="none"
-        src={`${import.meta.env.BASE_URL}audio/qubion-intro.mp3`}
-      />
     </div>
   )
 }

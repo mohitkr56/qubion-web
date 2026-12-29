@@ -4,7 +4,6 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import EduFaq from '../components/EduFaq.jsx'
 import EduHowItWorks from '../components/EduHowItWorks.jsx'
 import PageMetadata from '../components/PageMetadata.jsx'
-import QubiGuide from '../components/QubiGuide.jsx'
 import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
 import TrainerIdentity from '../components/TrainerIdentity.jsx'
@@ -89,22 +88,17 @@ export default function Trainer() {
     <div className="trainer-page">
       <PageMetadata metadata={metadata} />
       <section className="edu-hero trainer-overview-hero">
-        <div className="wrap edu-hero-grid">
+        <div className="wrap edu-hero-grid trainer-overview-hero-grid">
           <div>
             <span className="tag">QUBION Trainer</span>
             <h1>Explore learning programs, step by step</h1>
             <p className="lead">Explore programs and practice topics across different subjects.</p>
             <p><small>Free to start.</small></p>
             <div className="cta trainer-hero-actions">
-              {firstVideoTopic ? (
-                <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a lecture</button>
-              ) : (
-                <Link className="btn solid" to="/program">Explore topics</Link>
-              )}
+              <Link className="btn solid" to="/program">Explore topics</Link>
               <Link className="btn ghost" to="/practice">Practise questions</Link>
             </div>
           </div>
-          <QubiGuide />
         </div>
       </section>
 

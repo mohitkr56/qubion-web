@@ -1289,8 +1289,30 @@ img.trainer-identity-avatar { object-fit: cover; }
 
 .company-home-hero { padding-bottom: 82px; }
 .home-hero-side { display: grid; width: min(100%, 440px); gap: 14px; justify-self: end; }
-.home-logo-card { display: grid; min-height: 245px; place-items: center; padding: 26px; background: radial-gradient(ellipse at center, var(--color-hero-glow), transparent 68%), var(--color-editor-background); }
-.home-logo-card img { display: block; width: clamp(150px, 22vw, 220px); height: auto; }
+.home-qubi-guide-frame { width: 100%; perspective: 1000px; }
+.home-qubi-guide-card { --qubi-card-tilt-x: 0deg; --qubi-card-tilt-y: 0deg; position: relative; isolation: isolate; display: grid; justify-items: center; width: 100%; padding: 20px 24px 22px; overflow: hidden; border: 1px solid var(--color-border); border-bottom: 3px solid var(--color-primary); border-radius: 24px; background: radial-gradient(ellipse at 50% 20%, var(--color-hero-glow), transparent 58%), linear-gradient(145deg, var(--color-surface), var(--color-editor-background)); color: var(--color-text); text-align: center; box-shadow: 0 20px 46px var(--color-shadow-strong), 0 4px 12px var(--color-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.7); transform: rotateX(var(--qubi-card-tilt-x)) rotateY(var(--qubi-card-tilt-y)); transform-style: preserve-3d; transition: transform 200ms ease, box-shadow 200ms ease; }
+.home-qubi-avatar-wrap { position: relative; width: 220px; height: 220px; }
+.home-qubi-glow-ring { position: absolute; inset: 12px; border: 2px solid var(--color-primary); border-radius: 50%; opacity: 0; pointer-events: none; }
+.home-qubi-guide-card.is-speaking .home-qubi-glow-ring { animation: home-qubi-glow 1.8s ease-out infinite; }
+@keyframes home-qubi-glow { 0% { transform: scale(0.82); opacity: 0.52; } 100% { transform: scale(1.12); opacity: 0; } }
+.home-qubi-shadow { position: absolute; z-index: 0; right: 28%; bottom: 10px; left: 28%; height: 14px; border-radius: 50%; background: var(--color-shadow-strong); filter: blur(7px); animation: home-qubi-shadow 4s ease-in-out infinite; }
+@keyframes home-qubi-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.55; } 50% { transform: scaleX(0.72); opacity: 0.3; } }
+.home-qubi-float { position: relative; z-index: 1; animation: home-qubi-float 4s ease-in-out infinite; }
+@keyframes home-qubi-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.home-qubi-robot-tilt { --qubi-robot-tilt-x: 0deg; --qubi-robot-tilt-y: 0deg; transform: rotateX(var(--qubi-robot-tilt-x)) rotateY(var(--qubi-robot-tilt-y)); transform-style: preserve-3d; transition: transform 200ms ease; }
+.home-qubi-guide-card .qubi-avatar { display: block; width: 100%; height: 100%; }
+.home-qubi-chip { position: relative; z-index: 2; margin: -2px 0 14px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-soft); font: 600 12px/1.4 var(--body); }
+.home-qubi-bubble { position: relative; display: flex; width: min(100%, 410px); min-height: calc(4.65em + 28px); align-items: center; justify-content: center; padding: 14px 18px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); color: var(--color-text-soft); box-shadow: 0 8px 22px var(--color-shadow); }
+.home-qubi-bubble::before { position: absolute; top: -7px; left: calc(50% - 7px); width: 14px; height: 14px; transform: rotate(45deg); border-top: 1px solid var(--color-border); border-left: 1px solid var(--color-border); background: var(--color-surface); content: ''; }
+.home-qubi-caption { margin: 0; font: 400 15px/1.55 var(--body); text-align: center; }
+.home-qubi-control { position: absolute; z-index: 3; right: 4px; bottom: 14px; display: grid; width: 38px; height: 38px; place-items: center; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); box-shadow: 0 2px 8px var(--color-shadow); cursor: pointer; }
+.home-qubi-control:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
+.home-qubi-control:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 3px; }
+.home-qubi-control:disabled { cursor: not-allowed; opacity: 0.65; }
+.home-qubi-control.is-pulsing { animation: qubi-control-pulse 1.8s ease-in-out infinite; }
+@keyframes qubi-control-pulse { 0%, 100% { box-shadow: 0 2px 8px var(--color-shadow), 0 0 0 0 var(--color-hero-glow); } 50% { box-shadow: 0 2px 8px var(--color-shadow), 0 0 0 7px var(--color-hero-glow); } }
+.home-qubi-transcript { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
+.home-qubi-transcript p { margin: 0; }
 .home-hero-divisions { padding: 18px 20px; }
 .home-hero-divisions h2 { margin: 0 0 12px; font-size: 17px; }
 .home-hero-division-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
@@ -1320,10 +1342,8 @@ img.trainer-identity-avatar { object-fit: cover; }
 .home-approach-card h3 { margin: 2px 0 0; font-size: 20px; }
 .home-approach-icon { width: 26px; height: 26px; color: var(--color-primary); }
 .trainer-overview-hero { padding-top: 68px; padding-bottom: 74px; }
-.trainer-qubi-guide { position: relative; isolation: isolate; display: grid; justify-items: center; width: 100%; text-align: center; }
-.trainer-qubi-guide::before { position: absolute; z-index: -1; top: -20px; width: 270px; height: 270px; border-radius: 50%; background: radial-gradient(ellipse at center, var(--color-hero-glow), transparent 70%); filter: blur(14px); content: ''; pointer-events: none; }
-.trainer-qubi-avatar-wrap { position: relative; width: 220px; height: 220px; }
-.trainer-qubi-guide .qubi-avatar { display: block; width: 100%; height: 100%; }
+.trainer-overview-hero-grid { grid-template-columns: minmax(0, 1fr); }
+.trainer-overview-hero-grid > div:first-child { max-width: 760px; }
 .qubi-body { transition: filter 180ms ease; }
 .qubi-avatar.is-speaking .qubi-body { filter: brightness(1.12); }
 .qubi-avatar-eye { transform-box: fill-box; transform-origin: center; animation: qubi-blink 4s infinite; }
@@ -1333,29 +1353,14 @@ img.trainer-identity-avatar { object-fit: cover; }
   0%, 95%, 100% { transform: scaleY(1); }
   96%, 98% { transform: scaleY(0.08); }
 }
-.trainer-qubi-control { position: absolute; right: 12px; bottom: 12px; display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); box-shadow: 0 2px 8px var(--color-shadow); cursor: pointer; }
-.trainer-qubi-control:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
-.trainer-qubi-control:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 3px; }
-.trainer-qubi-control:disabled { cursor: not-allowed; opacity: 0.65; }
-.trainer-qubi-control.is-pulsing { animation: qubi-control-pulse 1.8s ease-in-out infinite; }
-@keyframes qubi-control-pulse {
-  0%, 100% { box-shadow: 0 2px 8px var(--color-shadow), 0 0 0 0 var(--color-hero-glow); }
-  50% { box-shadow: 0 2px 8px var(--color-shadow), 0 0 0 7px var(--color-hero-glow); }
-}
-.trainer-qubi-heading { display: grid; justify-items: center; gap: 6px; margin-top: 12px; }
-.trainer-qubi-heading h2 { margin: 0; font-size: 22px; }
-.trainer-qubi-chip { padding: 4px 9px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-editor-background); color: var(--color-text-soft); font-size: 11px; font-weight: 600; line-height: 1.4; }
-.trainer-qubi-bubble { position: relative; display: flex; width: min(100%, 410px); min-height: calc(4.65em + 28px); align-items: center; justify-content: center; margin-top: 20px; padding: 14px 18px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); color: var(--color-text-soft); box-shadow: 0 8px 22px var(--color-shadow); }
-.trainer-qubi-bubble::before { position: absolute; top: -7px; left: calc(50% - 7px); width: 14px; height: 14px; transform: rotate(45deg); border-top: 1px solid var(--color-border); border-left: 1px solid var(--color-border); background: var(--color-surface); content: ''; }
-.trainer-qubi-caption { margin: 0; font: 400 16px/1.55 var(--body); text-align: center; }
-.trainer-qubi-transcript { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
-.trainer-qubi-transcript p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
+  .home-qubi-guide-card { transform: none !important; }
+  .home-qubi-robot-tilt { transform: none !important; }
+  .home-qubi-float, .home-qubi-shadow, .home-qubi-glow-ring, .home-qubi-control.is-pulsing { animation: none !important; }
   .qubi-avatar-eye { animation: none; }
   .qubi-body { transition: none; }
   .qubi-avatar-mouth { transform: scaleY(1); }
   .qubi-led { transform: scale(1); }
-  .trainer-qubi-control.is-pulsing { animation: none; }
 }
 .trainer-facts-section { padding-top: 30px; }
 .trainer-facts-wrap { margin-top: 0; }
@@ -1413,9 +1418,9 @@ img.trainer-identity-avatar { object-fit: cover; }
   .trainer-program-card { scroll-snap-align: start; }
 }
 @media (max-width: 700px) {
-  .trainer-qubi-avatar-wrap { width: 160px; height: 160px; }
-  .trainer-qubi-guide::before { top: -10px; width: 210px; height: 210px; }
-  .trainer-qubi-bubble { margin-top: 18px; }
+  .home-qubi-guide-card { padding: 18px 18px 20px; }
+  .home-qubi-avatar-wrap { width: 190px; height: 190px; }
+  .home-qubi-bubble { min-height: 0; }
   .home-hero-side { justify-self: stretch; margin: 0 auto; }
   .trainer-free-lecture-card { align-items: flex-start; flex-direction: column; }
   .trainer-free-lecture-card .btn { width: 100%; }
@@ -1426,8 +1431,8 @@ img.trainer-identity-avatar { object-fit: cover; }
   .trainer-program-card:hover, .trainer-program-card:focus-within { transform: none; }
 }
 @media (max-width: 480px) {
-  .home-logo-card { min-height: 190px; padding: 20px; }
-  .home-logo-card img { width: 155px; }
+  .home-qubi-guide-card { padding-inline: 14px; }
+  .home-qubi-avatar-wrap { width: 170px; height: 170px; }
   .home-hero-divisions { padding: 16px; }
   .home-division-status { align-self: flex-start; }
   .home-division-card { min-height: 0; }

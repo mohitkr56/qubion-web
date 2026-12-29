@@ -1,12 +1,12 @@
 export const avatarColorPairs = [
-  ['#01172D', '#FFFFFF'],
-  ['#E40404', '#FFFFFF'],
-  ['#E8F0FF', '#123B67'],
-  ['#FCE8E6', '#7B1F25'],
-  ['#E3F7F1', '#145D4A'],
-  ['#FFF3D6', '#704C00'],
-  ['#F1E8FF', '#4B2D7A'],
-  ['#E5F4FA', '#13546B'],
+  ['var(--brand)', 'var(--color-on-accent)'],
+  ['var(--brand-strong)', 'var(--color-on-accent)'],
+  ['var(--brand-soft)', 'var(--brand-strong)'],
+  ['var(--ink)', 'var(--surface)'],
+  ['var(--bg)', 'var(--color-link)'],
+  ['var(--brand-soft)', 'var(--color-link)'],
+  ['var(--surface)', 'var(--color-primary)'],
+  ['var(--brand)', 'var(--color-on-accent)'],
 ]
 
 export const avatarShapes = ['cube', 'braces', 'angles', 'dots', 'diamond', 'hash']

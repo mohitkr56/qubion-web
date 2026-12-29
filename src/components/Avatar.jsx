@@ -47,8 +47,8 @@ export default function Avatar({ id, name = 'User', size = 40 }) {
         </>
       ) : (
         <>
-          <circle cx="32" cy="32" r="31" fill="#01172D" />
-          <text x="32" y="38" fill="#FFFFFF" fontFamily="system-ui, sans-serif" fontSize="18" fontWeight="700" textAnchor="middle">{initials}</text>
+          <circle cx="32" cy="32" r="31" fill="var(--ink)" />
+          <text x="32" y="38" fill="var(--surface)" fontFamily="system-ui, sans-serif" fontSize="18" fontWeight="700" textAnchor="middle">{initials}</text>
         </>
       )}
     </svg>

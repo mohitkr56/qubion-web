@@ -1,3 +1,5 @@
+import { englishTranslations, hindiTranslations, languageTwoHindiTranslations } from './ctetTranslations.js'
+
 const subjectDefinitions = [
   {
     title: 'Child Development and Pedagogy',
@@ -157,29 +159,84 @@ const subjectDefinitions = [
   },
 ]
 
-const promptFrames = [
-  (prompt) => prompt,
-  (prompt) => `Choose the most appropriate answer: ${prompt}`,
-  (prompt) => `Select the option that best answers this CTET item: ${prompt}`,
-  (prompt, isHindi) => `${isHindi ? 'सही विकल्प चुनिए: ' : 'For teacher-eligibility practice, '}${isHindi ? prompt : `${prompt[0].toLowerCase()}${prompt.slice(1)}`}`,
-  (prompt) => `Which response is most accurate? ${prompt}`,
-]
+const promptFrames = {
+  en: [
+    (prompt) => prompt,
+    (prompt) => `Choose the most appropriate answer: ${prompt}`,
+    (prompt) => `Select the option that best answers this CTET item: ${prompt}`,
+    (prompt) => `For teacher-eligibility practice, ${prompt[0].toLowerCase()}${prompt.slice(1)}`,
+    (prompt) => `Which response is most accurate? ${prompt}`,
+  ],
+  hi: [
+    (prompt) => prompt,
+    (prompt) => `सबसे उपयुक्त उत्तर चुनें: ${prompt}`,
+    (prompt) => `इस CTET प्रश्न का सबसे उपयुक्त उत्तर चुनें: ${prompt}`,
+    (prompt) => `शिक्षक पात्रता अभ्यास के लिए, ${prompt}`,
+    (prompt) => `कौन-सा उत्तर सबसे सटीक है? ${prompt}`,
+  ],
+}
+
+const rotateOptions = (options, answer) => options.map((_, optionIndex) => (
+  options[(optionIndex - answer + options.length) % options.length]
+))
+
+function localizeItem(subject, item, itemIndex, language) {
+  const [topic, prompt, options, explanation] = item
+  const isHindiSource = subject.slug === 'language-i-hindi'
+  const translatedItem = isHindiSource
+    ? englishTranslations[subject.slug]?.[itemIndex]
+    : subject.slug === 'language-ii-english'
+      ? languageTwoHindiTranslations[itemIndex]
+      : hindiTranslations[subject.slug]?.[itemIndex]
+  const source = { topic, prompt, options, explanation }
+  const translated = translatedItem
+    ? translatedItem.length === 4
+      ? { topic: translatedItem[0], prompt: translatedItem[1], options: translatedItem[2], explanation: translatedItem[3] }
+      : { topic: '', prompt: translatedItem[0], options: translatedItem[1], explanation: translatedItem[2] }
+    : source
+  const itemInLanguage = language === 'en'
+    ? (isHindiSource ? translated : source)
+    : (isHindiSource ? source : translated)
+
+  return {
+    prompt: promptFrames[language][0](itemInLanguage.prompt),
+    options: itemInLanguage.options,
+    explanation: itemInLanguage.topic
+      ? `${itemInLanguage.topic}: ${itemInLanguage.explanation}`
+      : itemInLanguage.explanation,
+  }
+}
+
+function formatLocalizedPrompt(prompt, language, variantIndex) {
+  return promptFrames[language][variantIndex](prompt)
+}
 
 const questions = subjectDefinitions.flatMap((subject) => subject.items.flatMap((item, itemIndex) => (
-  promptFrames.map((frame, variantIndex) => {
-    const [topic, prompt, options, explanation] = item
-    const answer = (itemIndex + variantIndex) % options.length
-    const rotatedOptions = options.map((_, optionIndex) => options[(optionIndex - answer + options.length) % options.length])
-    const isHindi = subject.slug === 'language-i-hindi'
+  promptFrames.en.map((_, variantIndex) => {
+    const answer = (itemIndex + variantIndex) % item[2].length
+    const english = localizeItem(subject, item, itemIndex, 'en')
+    const hindi = localizeItem(subject, item, itemIndex, 'hi')
 
     return {
       topicId: `ctet-${subject.slug}-${itemIndex + 1}`,
       topic: subject.title,
       level: 'CTET practice',
-      prompt: frame(prompt, isHindi),
-      options: rotatedOptions,
+      prompt: formatLocalizedPrompt(english.prompt, 'en', variantIndex),
+      options: rotateOptions(english.options, answer),
       answer,
-      explanation: `${topic}: ${explanation}`,
+      explanation: english.explanation,
+      translations: {
+        en: {
+          prompt: formatLocalizedPrompt(english.prompt, 'en', variantIndex),
+          options: rotateOptions(english.options, answer),
+          explanation: english.explanation,
+        },
+        hi: {
+          prompt: formatLocalizedPrompt(hindi.prompt, 'hi', variantIndex),
+          options: rotateOptions(hindi.options, answer),
+          explanation: hindi.explanation,
+        },
+      },
     }
   })
 )))

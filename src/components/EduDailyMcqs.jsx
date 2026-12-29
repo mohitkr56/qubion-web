@@ -6,7 +6,42 @@ import { eduSiteCopy } from '../data/site.js'
 import { recordAnswer } from '../lib/progress.js'
 
 const DAILY_MCQ_STORAGE_KEY = 'qubion-edu-daily-mcqs-progress'
+const CTET_LANGUAGE_STORAGE_KEY = 'qubion-ctet-practice-language'
 const copy = eduSiteCopy.practiceUI
+const practiceLanguages = ['en', 'hi', 'both']
+
+function readPracticeLanguage() {
+  try {
+    const savedLanguage = window.sessionStorage.getItem(CTET_LANGUAGE_STORAGE_KEY)
+    return practiceLanguages.includes(savedLanguage) ? savedLanguage : 'both'
+  } catch {
+    return 'both'
+  }
+}
+
+function PracticeText({ english, hindi, language, showLabels = false }) {
+  if (language === 'both') {
+    return (
+      <span className="daily-language-pair">
+        <span className="daily-language-main" lang="en">
+          {showLabels && <span className="daily-language-label">English</span>}
+          {english}
+        </span>
+        <span className="daily-language-secondary" lang="hi">
+          {showLabels && <span className="daily-language-label">हिन्दी</span>}
+          {hindi}
+        </span>
+      </span>
+    )
+  }
+
+  const isHindi = language === 'hi'
+  return (
+    <span className={`daily-language-content${isHindi ? ' is-hindi' : ''}`} lang={isHindi ? 'hi' : 'en'}>
+      {isHindi ? hindi : english}
+    </span>
+  )
+}
 
 function fillCopy(template, values) {
   return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '')
@@ -89,6 +124,7 @@ function formatCompletionDate(date) {
 
 export default function EduDailyMcqs({ heading = copy.heading, description = copy.description, tracks = dailyMcqTracks, programId }) {
   const track = tracks[0]
+  const isCtetPractice = programId === 'ctet-preparation'
   const topics = [...new Set(track.questions.map((item) => item.topic))]
   const [searchParams] = useSearchParams()
   const requestedTopic = searchParams.get('topic')
@@ -101,10 +137,21 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
   const [score, setScore] = useState(0)
   const [completed, setCompleted] = useState(false)
   const [completionRecords, setCompletionRecords] = useState(() => features.progress ? readCompletionRecords(programId) : [])
+  const [practiceLanguage, setPracticeLanguage] = useState(() => isCtetPractice ? readPracticeLanguage() : 'both')
   const selectedQuestions = track.questions.filter((item) => item.topic === selectedTopic)
   const question = selectedQuestions[questionIndex]
+  const englishQuestion = question.translations?.en ?? question
+  const hindiQuestion = question.translations?.hi ?? question
+  const displayLanguage = isCtetPractice ? practiceLanguage : 'en'
+  const answerIsCorrect = selectedOption === question.answer
   const dailyStreak = getDailyStreak(completionRecords)
   const recentScores = completionRecords.slice(0, 5)
+  const reviewStatus = answerIsCorrect
+    ? { english: 'Correct', hindi: 'सही' }
+    : { english: 'Incorrect', hindi: 'गलत' }
+  const reviewMessage = answerIsCorrect
+    ? { english: 'Your answer is correct.', hindi: 'आपका उत्तर सही है।' }
+    : { english: 'Review the correct answer and explanation.', hindi: 'सही उत्तर और व्याख्या देखें।' }
 
   function resetPractice() {
     setQuestionIndex(0)
@@ -117,6 +164,15 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
   function selectTopic(topic) {
     setSelectedTopic(topic)
     resetPractice()
+  }
+
+  function selectPracticeLanguage(language) {
+    setPracticeLanguage(language)
+    try {
+      window.sessionStorage.setItem(CTET_LANGUAGE_STORAGE_KEY, language)
+    } catch {
+      // Keep the language control usable when browser storage is unavailable.
+    }
   }
 
   function checkAnswer() {
@@ -144,8 +200,6 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
     setAnswerChecked(false)
   }
 
-  const answerIsCorrect = selectedOption === question.answer
-
   return (
     <section id="daily-practice" className="section edu-course-catalog daily-mcqs-section" aria-labelledby="daily-practice-heading">
       <div className="wrap">
@@ -154,6 +208,19 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
           <h2 id="daily-practice-heading">{heading}</h2>
           <p>{description}</p>
         </header>
+
+        {isCtetPractice && (
+          <fieldset className="daily-language-selector">
+            <legend>Question language</legend>
+            <div className="daily-language-choices">
+              <button type="button" aria-pressed={practiceLanguage === 'en'} onClick={() => selectPracticeLanguage('en')}>English</button>
+              <button type="button" lang="hi" aria-pressed={practiceLanguage === 'hi'} onClick={() => selectPracticeLanguage('hi')}>हिन्दी</button>
+              <button type="button" aria-pressed={practiceLanguage === 'both'} onClick={() => selectPracticeLanguage('both')}>
+                <span>Both</span><small>(English + Hindi)</small>
+              </button>
+            </div>
+          </fieldset>
+        )}
 
         <div className="daily-subject-picker" aria-labelledby="daily-subject-heading">
           <div className="daily-subject-heading">
@@ -204,7 +271,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
           </div>
         </section>}
 
-        <article className="card daily-quiz-panel" aria-labelledby="daily-quiz-title">
+        <article className={`card daily-quiz-panel${isCtetPractice ? ' is-ctet' : ''}`} aria-labelledby="daily-quiz-title">
           <div className="daily-quiz-intro">
             <div>
               <span className="tag">{track.title} {copy.practiceLabel}</span>
@@ -250,9 +317,11 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
                 <span className="pill">{question.topic}</span>
                 <span className="daily-question-level">{question.level}</span>
               </div>
-              <h4 className="daily-question" id="daily-question">{question.prompt}</h4>
+              <h4 className="daily-question" id="daily-question">
+                <PracticeText english={englishQuestion.prompt} hindi={hindiQuestion.prompt} language={displayLanguage} showLabels />
+              </h4>
               <div className="daily-options" role="group" aria-labelledby="daily-question">
-                {question.options.map((option, index) => {
+                {question.options.map((_, index) => {
                   const isCorrectOption = answerChecked && index === question.answer
                   const isIncorrectSelection = answerChecked && selectedOption === index && !answerIsCorrect
                   const optionClass = [
@@ -264,7 +333,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
                   ].filter(Boolean).join(' ')
 
                   return (
-                    <label className={optionClass} key={option}>
+                    <label className={optionClass} key={`${question.topicId}-${index}`}>
                       <input
                         type="radio"
                         name={`${track.id}-question-${questionIndex}`}
@@ -274,7 +343,11 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
                         onChange={() => setSelectedOption(index)}
                       />
                       <span className="daily-option-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
-                      <span>{option}</span>
+                      <PracticeText
+                        english={englishQuestion.options[index]}
+                        hindi={hindiQuestion.options[index]}
+                        language={displayLanguage}
+                      />
                     </label>
                   )
                 })}
@@ -283,10 +356,20 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
               {answerChecked && (
                 <div className={`daily-feedback ${answerIsCorrect ? 'is-correct' : 'is-incorrect'}`} role="status">
                   <div className="daily-feedback-heading">
-                    <span className="feedback-status">{answerIsCorrect ? copy.passLabel : copy.failLabel}</span>
-                    <strong>{answerIsCorrect ? copy.correctFeedback : copy.incorrectFeedback}</strong>
+                    <span className="feedback-status">
+                      {isCtetPractice
+                        ? <PracticeText english={reviewStatus.english} hindi={reviewStatus.hindi} language={displayLanguage} showLabels />
+                        : answerIsCorrect ? copy.passLabel : copy.failLabel}
+                    </span>
+                    <strong>
+                      {isCtetPractice
+                        ? <PracticeText english={reviewMessage.english} hindi={reviewMessage.hindi} language={displayLanguage} />
+                        : answerIsCorrect ? copy.correctFeedback : copy.incorrectFeedback}
+                    </strong>
                   </div>
-                  <p>{question.explanation}</p>
+                  <p>
+                    <PracticeText english={englishQuestion.explanation} hindi={hindiQuestion.explanation} language={displayLanguage} showLabels />
+                  </p>
                 </div>
               )}
 

@@ -8,7 +8,7 @@ import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
 import TrainerIdentity from '../components/TrainerIdentity.jsx'
 import { getPracticeTracks } from '../data/practice/index.js'
-import { modulePageCopy, programCategories } from '../data/programs/index.js'
+import { getProgramCategory, modulePageCopy, programCategories } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
 import { features, livePrograms } from '../config/rollout.js'
 import NotFound from './NotFound.jsx'
@@ -40,34 +40,16 @@ function getQuestionKey(question) {
   ])
 }
 
-const categoryCounts = Object.fromEntries(programCategories.map(({ id }) => [id, {
-  programs: availablePrograms.filter((program) => program.category === id).length,
-  modules: availablePrograms
-    .filter((program) => program.category === id)
-    .reduce((total, program) => total + program.modules.length, 0),
-  questions: new Set(availablePrograms
-    .filter((program) => program.category === id)
-    .flatMap((program) => getPracticeTracks(program.id)
-      .flatMap((track) => (Array.isArray(track?.questions) ? track.questions : []))
-      .filter(isValidQuestion)
-      .map(getQuestionKey))),
-}]))
-
+const practiceQuestionCount = new Set(availablePrograms
+  .flatMap((program) => getPracticeTracks(program.id)
+    .flatMap((track) => (Array.isArray(track?.questions) ? track.questions : [])))
+  .filter(isValidQuestion)
+  .map(getQuestionKey)).size
 const facts = [
-  { key: 'programs', label: 'Programs', icon: Layers },
-  { key: 'modules', label: 'Modules', icon: BookOpen },
-  { key: 'questions', label: 'Practice questions', icon: HelpCircle },
-].map((fact) => {
-  const counts = Object.fromEntries(programCategories.map(({ id }) => [
-    id,
-    fact.key === 'questions' ? categoryCounts[id][fact.key].size : categoryCounts[id][fact.key],
-  ]))
-  return {
-    ...fact,
-    value: Object.values(counts).reduce((total, value) => total + value, 0),
-    categoryCaption: programCategories.map(({ id, groupLabel }) => `${counts[id]} ${groupLabel}`).join(', '),
-  }
-}).filter((fact) => Number.isFinite(fact.value) && fact.value > 0)
+  { value: availablePrograms.length, label: 'Programs', icon: Layers },
+  { value: availablePrograms.reduce((total, program) => total + program.modules.length, 0), label: 'Modules', icon: BookOpen },
+  { value: practiceQuestionCount, label: 'Practice questions', icon: HelpCircle },
+].filter((fact) => Number.isFinite(fact.value) && fact.value > 0)
 const freeTopics = availablePrograms.flatMap((program) => program.modules.flatMap((module, index) => module.topics
   .filter((topic) => topic.free)
   .map((topic) => ({ topic, module, moduleNumber: index + 1, program }))))
@@ -76,7 +58,19 @@ const firstVideoTopic = freeTopics.find(({ topic }) => typeof topic.videoId === 
 export default function Trainer() {
   const { hash } = useLocation()
   const [activeVideo, setActiveVideo] = useState(null)
+  const [selectedCategory, setSelectedCategory] = useState('all')
   const closeVideo = useCallback(() => setActiveVideo(null), [])
+  const filteredPrograms = selectedCategory === 'all'
+    ? availablePrograms
+    : availablePrograms.filter((program) => program.category === selectedCategory)
+  const programFilters = [
+    { id: 'all', label: 'All', count: availablePrograms.length },
+    ...programCategories.map((category) => ({
+      id: category.id,
+      label: category.label,
+      count: availablePrograms.filter((program) => program.category === category.id).length,
+    })),
+  ]
 
   const openFirstLecture = (event) => {
     if (!firstVideoTopic) return
@@ -129,13 +123,12 @@ export default function Trainer() {
           <div className="wrap trainer-facts-wrap">
             <p className="division-source">From QUBION Trainer</p>
             <ul className="trainer-facts" aria-label={facts.map((fact) => fact.label).join(', ')}>
-              {facts.map(({ value, label, icon: Icon, categoryCaption }) => (
+              {facts.map(({ value, label, icon: Icon }) => (
                 <li className="trainer-fact" key={label}>
                   <Icon aria-hidden="true" />
                   <span className="home-fact-copy">
                     <strong>{value}</strong>
                     <span>{label}</span>
-                    <small className="trainer-fact-caption">{categoryCaption}</small>
                   </span>
                 </li>
               ))}
@@ -149,37 +142,46 @@ export default function Trainer() {
           <div className="sec-head">
             <h2 id="trainer-programs-heading">Our programs</h2>
           </div>
-          <div className="trainer-program-groups">
-            {programCategories.map((category) => {
-              const categoryPrograms = availablePrograms.filter((program) => program.category === category.id)
-              if (!categoryPrograms.length) return null
+          <div className="trainer-program-filters" role="group" aria-label="Filter programs by category">
+            {programFilters.map((filter) => (
+              <button
+                type="button"
+                className="trainer-program-filter"
+                key={filter.id}
+                aria-pressed={selectedCategory === filter.id}
+                onClick={() => setSelectedCategory(filter.id)}
+              >
+                {filter.label} <span>{filter.count}</span>
+              </button>
+            ))}
+          </div>
+          <div className="grid trainer-program-grid">
+            {filteredPrograms.map((program) => {
+              const audiences = Array.isArray(program.audience) ? program.audience.slice(0, 2) : []
+              const category = getProgramCategory(program.category)
 
               return (
-                <section className="trainer-program-group" key={category.id} aria-labelledby={`trainer-program-${category.id}-heading`}>
-                  <h3 id={`trainer-program-${category.id}-heading`}>{category.label}</h3>
-                  <div className="grid trainer-program-grid">
-                    {categoryPrograms.map((program) => {
-                      const audiences = Array.isArray(program.audience) ? program.audience.slice(0, 2) : []
-
-                      return (
-                        <article className={`card trainer-program-card trainer-program-card--${program.id}`} key={program.id}>
-                          <span className="trainer-program-category" style={{ '--category-accent': category.accent }}>{category.chipLabel}</span>
-                          <div className="trainer-program-card-heading">
-                            <h4>{program.name}</h4>
-                          </div>
-                          <p>{program.tagline}</p>
-                          <div className="trainer-program-trainer-row" aria-hidden={!program.trainer?.name}>
-                            <TrainerIdentity trainer={program.trainer} compact />
-                          </div>
-                          <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
-                            {audiences.map((audience) => <li key={audience}>{audience}</li>)}
-                          </ul>
-                          <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
-                        </article>
-                      )
-                    })}
+                <article
+                  className={`card trainer-program-card trainer-program-card--${program.id}`}
+                  key={program.id}
+                  style={{ '--program-accent': program.accent ?? category?.accent ?? 'var(--brand)' }}
+                >
+                  <span className="trainer-program-category">
+                    <span className="trainer-program-category-dot" aria-hidden="true" />
+                    {category?.cardLabel ?? program.category.toUpperCase()}
+                  </span>
+                  <div className="trainer-program-card-heading">
+                    <h3>{program.name}</h3>
                   </div>
-                </section>
+                  <p>{program.tagline}</p>
+                  <div className="trainer-program-trainer-row" aria-hidden={!program.trainer?.name}>
+                    <TrainerIdentity trainer={program.trainer} compact />
+                  </div>
+                  <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
+                    {audiences.map((audience) => <li key={audience}>{audience}</li>)}
+                  </ul>
+                  <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
+                </article>
               )
             })}
           </div>

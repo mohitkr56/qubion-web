@@ -109,7 +109,10 @@ export default function ProgramPage() {
               <li aria-current="page">Program</li>
             </ol>
           </nav>
-          <span className="tag">{category ? `${category.label} · ` : 'QUBION Trainer · '}{program.shortName} Program</span>
+          <span className="tag program-eyebrow">
+            <span>PROGRAM</span>
+            {category && <span className="page-eyebrow-category">· {category.label}</span>}
+          </span>
           <h1>{program.name}</h1>
           <p className="lead">{program.description}</p>
           {isCtetProgram && <p><small>CTET is conducted by CBSE. QUBION Trainer is not affiliated with CBSE or the Government of India.</small></p>}

@@ -5,8 +5,8 @@ import ctetPreparationProgram from './ctetPreparation.js'
 export const programs = [javaDeveloperProgram, softwareTestingProgram, ctetPreparationProgram]
 
 export const programCategories = [
-  { id: 'it', label: 'IT programs', groupLabel: 'IT', chipLabel: 'IT', accent: 'var(--brand)', practiceEyebrow: 'IT PRACTICE' },
-  { id: 'education', label: 'Teaching and exams', groupLabel: 'Teaching', chipLabel: 'Teaching', accent: '#7C3AED', practiceEyebrow: 'TEACHING PRACTICE' },
+  { id: 'it', label: 'IT', cardLabel: 'IT', accent: 'var(--brand)' },
+  { id: 'education', label: 'Teaching', cardLabel: 'TEACHING', accent: '#7C3AED' },
 ]
 
 export function getProgramCategory(categoryId) {

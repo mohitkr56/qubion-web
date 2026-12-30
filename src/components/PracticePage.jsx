@@ -13,7 +13,6 @@ export default function PracticePage() {
   const programs = livePrograms()
   const program = getSelectedProgram(searchParams.get('p'), programs)
   const category = getProgramCategory(program?.category)
-  const isEducationProgram = category?.id === 'education'
   const tracks = program
     ? getPracticeTracks(program.id).filter((track) => Array.isArray(track.questions) && track.questions.length > 0)
     : []
@@ -31,16 +30,11 @@ export default function PracticePage() {
           key={program.id}
           tracks={tracks}
           programId={program.id}
-          eyebrow={category?.practiceEyebrow}
-          heading={isEducationProgram
-            ? `${program.shortName} practice for teaching aspirants`
-            : 'IT practice for developers and career switchers'}
-          description={isEducationProgram
-            ? `Prepare for ${program.shortName.replace(/ Preparation$/, '')} with topic-based practice questions and clear explanations for teaching aspirants.`
-            : `Learn ${program.shortName} through topic-based practice questions and clear explanations.`}
-          practiceNote={isEducationProgram
-            ? `${program.shortName} · Review each explanation as you prepare for the exam.`
-            : `Starter ${program.shortName} practice · Use the explanations to build skills for developers and career switchers.`}
+          eyebrow="PRACTICE"
+          categoryLabel={category?.label}
+          heading={`${program.shortName} practice`}
+          description={`Practice ${program.shortName} with focused questions and clear explanations for each topic.`}
+          practiceNote="Review each explanation as you practice."
         />
       ) : program ? (
         <section className="section">

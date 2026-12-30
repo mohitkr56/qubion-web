@@ -68,6 +68,7 @@ const ctetPreparationProgram = {
   id: 'ctet-preparation',
   slug: 'ctet-preparation',
   category: 'education',
+  accent: '#7c3aed',
   title: 'CTET Preparation Program',
   name: 'CTET Preparation Program',
   shortName: 'CTET Preparation',

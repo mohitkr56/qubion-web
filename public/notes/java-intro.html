@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is Java and the JVM: Notes | QUBION Trainer</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:720px;margin:auto;padding:16px;line-height:1.65;color:#222;background:#fff}
+  h1{color:#c8102e;text-align:center;border-bottom:3px solid #c8102e}
+  h2{color:#0b1530;margin-top:28px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:top}
+  .tip{background:#fff6d6;padding:10px 14px;border-radius:8px}
+  .foot{margin-top:36px;padding-top:12px;border-top:1px solid #ddd;font-size:13px;color:#5b647a}
+</style>
+</head>
+<body>
+<h1>Java Fundamentals</h1>
+
+<h2>1. What is Java?</h2>
+<p>Java is a high-level, object-oriented <b>programming language</b>. It is also a <b>platform</b>, because it provides its own environment to run programs.</p>
+
+<h2>2. Platform</h2>
+<p>A platform is the hardware or software setup on which a program runs, such as Windows or Linux on a particular processor.</p>
+
+<h2>3. How a Java program runs</h2>
+<p><code>Hello.java</code> &rarr; <b>javac</b> (compiler) &rarr; <code>Hello.class</code> (bytecode) &rarr; <b>JVM</b> &rarr; machine code</p>
+<p>A C compiler usually produces machine code for one specific platform. The Java compiler produces bytecode, which any suitable JVM can run.</p>
+
+<h2>4. JVM</h2>
+<p>JVM means Java Virtual Machine. It runs bytecode using an <b>interpreter</b> and a <b>JIT (Just-In-Time) compiler</b>, which turns frequently used code into fast machine code.</p>
+
+<h2>5. Compiler vs Interpreter</h2>
+<table>
+  <tr><th>Compiler</th><th>Interpreter</th></tr>
+  <tr><td>Translates the whole source before running</td><td>Translates and executes one instruction at a time</td></tr>
+  <tr><td>Usually creates an output file</td><td>Usually creates no output file</td></tr>
+</table>
+
+<h2>6. Platform independence</h2>
+<p>The same <code>.class</code> file can run on Windows, Linux or macOS. This idea is called <b>Write Once, Run Anywhere</b>.</p>
+<p class="tip"><b>Remember:</b> Java bytecode is platform independent, but the JVM is platform dependent. Each operating system needs its own JVM.</p>
+
+<p class="foot">QUBION Trainer. Java is a trademark of Oracle and/or its affiliates. QUBION Trainer is not affiliated with Oracle.</p>
+</body>
+</html>

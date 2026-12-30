@@ -65,7 +65,8 @@ function TopicAction({ topic, type, copy, onWatch, onNotesDownloaded }) {
     <a
       className="module-topic-action"
       href={`${import.meta.env.BASE_URL}notes/${topic.notesFile}`}
-      download
+      target="_blank"
+      rel="noopener"
       onClick={onNotesDownloaded}
       aria-label={topicLabel}
     >

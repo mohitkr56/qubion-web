@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, FileCode2, HelpCircle, Video } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { features, isProgramVisible, visiblePrograms } from '../config/rollout.js'
-import { getProgramCategory, modulePageCopy } from '../data/programs/index.js'
+import { Link, useOutletContext } from 'react-router-dom'
+import { features } from '../config/rollout.js'
+import { modulePageCopy } from '../data/programs/index.js'
 import { getProgress } from '../lib/progress.js'
-import { getSelectedProgram } from '../lib/programSelection.js'
-import ProgramSwitcher from './ProgramSwitcher.jsx'
 import PageMetadata from './PageMetadata.jsx'
 import TrainerIdentity from './TrainerIdentity.jsx'
 
@@ -57,10 +55,7 @@ function ProgressBar({ completed, total, label, compact = false }) {
 }
 
 export default function ProgramPage() {
-  const [searchParams] = useSearchParams()
-  const availablePrograms = visiblePrograms()
-  const program = getSelectedProgram(searchParams.get('p'), availablePrograms)
-  const category = getProgramCategory(program?.category)
+  const { program, category } = useOutletContext()
   const isCtetProgram = program?.id === 'ctet-preparation'
   const moduleContent = program?.modules ?? []
   const copy = modulePageCopy.programIndex
@@ -95,23 +90,16 @@ export default function ProgramPage() {
     }
   }, [])
 
-  if (!program || !isProgramVisible(program.id)) return <section className="section"><div className="wrap">No programs are available right now.</div></section>
+  if (!program) return null
 
   return (
     <>
       <PageMetadata metadata={metadata} />
-      <ProgramSwitcher programs={availablePrograms} selectedProgramId={program.id} basePath="/program" />
       <section className="edu-feature-hero">
         <div className="wrap">
-          <nav className="program-breadcrumb" aria-label="Breadcrumb">
-            <ol>
-              <li><Link to="/trainer">Trainer</Link></li>
-              <li aria-current="page">Program</li>
-            </ol>
-          </nav>
           <span className="tag program-eyebrow">
             <span>PROGRAM</span>
-            {category && <span className="page-eyebrow-category">· {category.label}</span>}
+            {category && <span className="page-eyebrow-category">· {category.title}</span>}
           </span>
           <h1>{program.name}</h1>
           <p className="lead">{program.description}</p>

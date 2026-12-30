@@ -8,9 +8,12 @@ const trainerRoutes = isLive('trainer')
   ? [
       '/trainer',
       ...(features.teams ? ['/trainer/teams'] : []),
-      '/program',
-      ...visiblePrograms().flatMap((program) => program.modules.map((module) => `/program/${module.slug}`)),
-      '/practice',
+      ...visiblePrograms().flatMap((program) => [
+        `/trainer/${program.slug}`,
+        `/trainer/${program.slug}/syllabus`,
+        `/trainer/${program.slug}/practice`,
+        ...program.modules.map((module) => `/program/${module.slug}`),
+      ]),
       '/account',
       '/careers',
     ]

@@ -1,0 +1,68 @@
+import { ArrowRight } from 'lucide-react'
+import { Link, useOutletContext } from 'react-router-dom'
+import PageMetadata from '../components/PageMetadata.jsx'
+import TrainerIdentity from '../components/TrainerIdentity.jsx'
+
+export default function TrainerProgramHome() {
+  const { program, category } = useOutletContext()
+  const modules = program.modules.slice(0, 3)
+  const firstModule = program.modules[0]
+  const firstTopic = firstModule?.topics?.[0]
+
+  return (
+    <>
+      <PageMetadata metadata={{
+        title: `${program.name} | QUBION Trainer`,
+        exactTitle: true,
+        description: program.description,
+      }} />
+      <section className="edu-feature-hero trainer-program-home-hero">
+        <div className="wrap">
+          <span className="tag">{category?.title} · PROGRAM OVERVIEW</span>
+          <h1>{program.name}</h1>
+          <p className="lead">{program.tagline}</p>
+          {program.id === 'ctet-preparation' && (
+            <p><small>CTET is conducted by CBSE. QUBION Trainer is not affiliated with CBSE or the Government of India.</small></p>
+          )}
+          {program.trainer?.name && <TrainerIdentity trainer={program.trainer} label="Trainer:" compact />}
+          {Array.isArray(program.audience) && program.audience.length > 0 && (
+            <section className="trainer-program-audience" aria-labelledby="trainer-program-audience-heading">
+              <h2 id="trainer-program-audience-heading">Who it is for</h2>
+              <ul>
+                {program.audience.map((audience) => <li key={audience}>{audience}</li>)}
+              </ul>
+            </section>
+          )}
+        </div>
+      </section>
+
+      <section className="section trainer-program-preview" aria-labelledby="trainer-program-preview-heading">
+        <div className="wrap">
+          <header className="edu-course-heading">
+            <span className="edu-course-eyebrow">A look inside</span>
+            <h2 id="trainer-program-preview-heading">Start with the first modules</h2>
+          </header>
+          <ol className="trainer-module-preview-list">
+            {modules.map((module, index) => (
+              <li key={module.slug}>
+                <Link to={`/program/${module.slug}`}>
+                  <span>Module {String(index + 1).padStart(2, '0')}</span>
+                  <strong>{module.title}</strong>
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <div className="cta trainer-program-home-actions">
+            {firstModule && (
+              <Link className="btn solid" to={`/program/${firstModule.slug}${firstTopic ? `#${firstTopic.id}` : ''}`}>
+                Start first topic
+              </Link>
+            )}
+            <Link className="btn ghost" to={`/trainer/${program.slug}/practice`}>Practise questions</Link>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}

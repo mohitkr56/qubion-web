@@ -5,7 +5,9 @@
   <url><loc>https://example.pages.dev/contact</loc></url>
   <url><loc>https://example.pages.dev/privacy</loc></url>
   <url><loc>https://example.pages.dev/trainer</loc></url>
-  <url><loc>https://example.pages.dev/program</loc></url>
+  <url><loc>https://example.pages.dev/trainer/java-developer</loc></url>
+  <url><loc>https://example.pages.dev/trainer/java-developer/syllabus</loc></url>
+  <url><loc>https://example.pages.dev/trainer/java-developer/practice</loc></url>
   <url><loc>https://example.pages.dev/program/java-foundations</loc></url>
   <url><loc>https://example.pages.dev/program/object-oriented-programming</loc></url>
   <url><loc>https://example.pages.dev/program/core-java</loc></url>
@@ -14,6 +16,9 @@
   <url><loc>https://example.pages.dev/program/spring-boot-and-rest</loc></url>
   <url><loc>https://example.pages.dev/program/frontend-for-java-developers</loc></url>
   <url><loc>https://example.pages.dev/program/capstone-project-and-interview-preparation</loc></url>
+  <url><loc>https://example.pages.dev/trainer/software-testing</loc></url>
+  <url><loc>https://example.pages.dev/trainer/software-testing/syllabus</loc></url>
+  <url><loc>https://example.pages.dev/trainer/software-testing/practice</loc></url>
   <url><loc>https://example.pages.dev/program/testing-fundamentals</loc></url>
   <url><loc>https://example.pages.dev/program/manual-testing-in-practice</loc></url>
   <url><loc>https://example.pages.dev/program/mysql-for-testers</loc></url>
@@ -21,13 +26,15 @@
   <url><loc>https://example.pages.dev/program/selenium-webdriver</loc></url>
   <url><loc>https://example.pages.dev/program/automation-framework</loc></url>
   <url><loc>https://example.pages.dev/program/testing-project-and-interview</loc></url>
+  <url><loc>https://example.pages.dev/trainer/ctet-preparation</loc></url>
+  <url><loc>https://example.pages.dev/trainer/ctet-preparation/syllabus</loc></url>
+  <url><loc>https://example.pages.dev/trainer/ctet-preparation/practice</loc></url>
   <url><loc>https://example.pages.dev/program/ctet-child-development</loc></url>
   <url><loc>https://example.pages.dev/program/ctet-language-i-hindi</loc></url>
   <url><loc>https://example.pages.dev/program/ctet-language-ii-english</loc></url>
   <url><loc>https://example.pages.dev/program/ctet-mathematics</loc></url>
   <url><loc>https://example.pages.dev/program/ctet-environmental-studies</loc></url>
   <url><loc>https://example.pages.dev/program/ctet-science-social-studies-pedagogy</loc></url>
-  <url><loc>https://example.pages.dev/practice</loc></url>
   <url><loc>https://example.pages.dev/account</loc></url>
   <url><loc>https://example.pages.dev/careers</loc></url>
 </urlset>

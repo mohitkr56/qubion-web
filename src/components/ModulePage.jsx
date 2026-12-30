@@ -85,7 +85,7 @@ export default function ModulePage() {
           <nav className="module-breadcrumb" aria-label={copy.breadcrumbLabel}>
             <ol>
               <li><Link to="/trainer">Trainer</Link></li>
-              <li><Link to={`/program?p=${encodeURIComponent(program.id)}`}>{copy.programBreadcrumb}</Link></li>
+              <li><Link to={`/trainer/${program.slug}/syllabus`}>{copy.programBreadcrumb}</Link></li>
               <li>{program.shortName}</li>
               <li aria-current="page">{module.title}</li>
             </ol>
@@ -111,7 +111,7 @@ export default function ModulePage() {
               const isTopicLocked = topic.locked === true
 
               return (
-                <li className="module-topic-row" key={topic.id}>
+                <li className="module-topic-row" id={topic.id} key={topic.id}>
                   <span className="module-topic-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   <div className="module-topic-main">
                     <div className="module-topic-title-line">

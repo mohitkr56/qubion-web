@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BookOpen, HelpCircle, Layers } from 'lucide-react'
+import { ArrowRight, BookOpen, HelpCircle, Layers } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
+import { categories } from '../data/categories.js'
 import EduFaq from '../components/EduFaq.jsx'
 import EduHowItWorks from '../components/EduHowItWorks.jsx'
 import PageMetadata from '../components/PageMetadata.jsx'
 import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
-import TrainerIdentity from '../components/TrainerIdentity.jsx'
 import { getPracticeTracks } from '../data/practice/index.js'
-import { getProgramCategory, modulePageCopy, programCategories } from '../data/programs/index.js'
+import { modulePageCopy } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
 import { features, livePrograms } from '../config/rollout.js'
 import NotFound from './NotFound.jsx'
@@ -58,19 +58,8 @@ const firstVideoTopic = freeTopics.find(({ topic }) => typeof topic.videoId === 
 export default function Trainer() {
   const { hash } = useLocation()
   const [activeVideo, setActiveVideo] = useState(null)
-  const [selectedCategory, setSelectedCategory] = useState('all')
   const closeVideo = useCallback(() => setActiveVideo(null), [])
-  const filteredPrograms = selectedCategory === 'all'
-    ? availablePrograms
-    : availablePrograms.filter((program) => program.category === selectedCategory)
-  const programFilters = [
-    { id: 'all', label: 'All', count: availablePrograms.length },
-    ...programCategories.map((category) => ({
-      id: category.id,
-      label: category.label,
-      count: availablePrograms.filter((program) => program.category === category.id).length,
-    })),
-  ]
+  const firstProgram = availablePrograms[0]
 
   const openFirstLecture = (event) => {
     if (!firstVideoTopic) return
@@ -111,9 +100,56 @@ export default function Trainer() {
             <p className="lead">Explore programs and practice topics across different subjects.</p>
             <p><small>Free to start.</small></p>
             <div className="cta trainer-hero-actions">
-              <Link className="btn solid" to="/program">Explore topics</Link>
-              <Link className="btn ghost" to="/practice">Practise questions</Link>
+              <Link className="btn solid" to="/trainer#choose-your-path">Explore topics</Link>
+              <Link className="btn ghost" to={firstProgram ? `/trainer/${firstProgram.slug}/practice` : '/trainer'}>Practise questions</Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section trainer-paths-section" id="choose-your-path" aria-labelledby="trainer-paths-heading">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="trainer-paths-heading">Choose your path</h2>
+          </div>
+          <div className="trainer-category-grid">
+            {categories.map((category) => {
+              const categoryPrograms = availablePrograms.filter((program) => program.category === category.id)
+              if (!categoryPrograms.length) return null
+              const firstCategoryProgram = categoryPrograms[0]
+
+              return (
+                <article className="card trainer-category-card" id={`category-${category.id}`} key={category.id} style={{ '--category-accent': category.accent }}>
+                  <header>
+                    <span className="trainer-category-label">Learning category</span>
+                    <h3>{category.title}</h3>
+                    <p>{category.tagline}</p>
+                  </header>
+                  <ul className="trainer-category-programs">
+                    {categoryPrograms.map((program) => (
+                      <li key={program.id}>
+                        <Link to={`/trainer/${program.slug}`} className="trainer-category-program" style={{ '--program-accent': program.accent ?? category.accent }}>
+                          <span className="trainer-category-program-dot" aria-hidden="true" />
+                          <span className="trainer-category-program-copy">
+                            <strong>{program.shortName}</strong>
+                            {program.trainer?.name && <span className="trainer-category-program-trainer">Trainer: {program.trainer.name}</span>}
+                            <span className="trainer-category-program-modules">{program.modules.length} modules</span>
+                          </span>
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    className="trainer-category-view-all"
+                    to={`/trainer/${firstCategoryProgram.slug}`}
+                    aria-label={`${category.cta}: view all ${category.title} programs`}
+                  >
+                    View all <ArrowRight aria-hidden="true" />
+                  </Link>
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -136,57 +172,6 @@ export default function Trainer() {
           </div>
         </section>
       )}
-
-      <section className="section trainer-programs-section" aria-labelledby="trainer-programs-heading">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 id="trainer-programs-heading">Our programs</h2>
-          </div>
-          <div className="trainer-program-filters" role="group" aria-label="Filter programs by category">
-            {programFilters.map((filter) => (
-              <button
-                type="button"
-                className="trainer-program-filter"
-                key={filter.id}
-                aria-pressed={selectedCategory === filter.id}
-                onClick={() => setSelectedCategory(filter.id)}
-              >
-                {filter.label} <span>{filter.count}</span>
-              </button>
-            ))}
-          </div>
-          <div className="grid trainer-program-grid">
-            {filteredPrograms.map((program) => {
-              const audiences = Array.isArray(program.audience) ? program.audience.slice(0, 2) : []
-              const category = getProgramCategory(program.category)
-
-              return (
-                <article
-                  className={`card trainer-program-card trainer-program-card--${program.id}`}
-                  key={program.id}
-                  style={{ '--program-accent': program.accent ?? category?.accent ?? 'var(--brand)' }}
-                >
-                  <span className="trainer-program-category">
-                    <span className="trainer-program-category-dot" aria-hidden="true" />
-                    {category?.cardLabel ?? program.category.toUpperCase()}
-                  </span>
-                  <div className="trainer-program-card-heading">
-                    <h3>{program.name}</h3>
-                  </div>
-                  <p>{program.tagline}</p>
-                  <div className="trainer-program-trainer-row" aria-hidden={!program.trainer?.name}>
-                    <TrainerIdentity trainer={program.trainer} compact />
-                  </div>
-                  <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
-                    {audiences.map((audience) => <li key={audience}>{audience}</li>)}
-                  </ul>
-                  <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
 
       <section className="section trainer-outcomes-section" aria-labelledby="trainer-outcomes-heading">
         <div className="wrap">
@@ -221,9 +206,9 @@ export default function Trainer() {
             </div>
             {firstVideoTopic ? (
               <button className="btn solid" type="button" onClick={openFirstLecture}>Watch a lecture</button>
-            ) : <Link className="btn solid" to="/program">Explore topics</Link>}
+            ) : <Link className="btn solid" to="/trainer#choose-your-path">Explore topics</Link>}
           </article>
-          <Link className="trainer-text-link" to="/practice">Practise questions</Link>
+          <Link className="trainer-text-link" to={firstProgram ? `/trainer/${firstProgram.slug}/practice` : '/trainer'}>Practise questions</Link>
         </div>
       </section>
 

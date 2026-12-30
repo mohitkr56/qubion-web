@@ -119,6 +119,7 @@ const modules = moduleDefinitions.map((definition, moduleIndex) => ({
 
 const softwareTestingProgram = {
   id: 'software-testing',
+  slug: 'software-testing',
   category: 'it',
   accent: '#0f766e',
   name: 'Software Testing Program',

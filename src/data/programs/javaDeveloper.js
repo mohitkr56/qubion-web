@@ -156,6 +156,7 @@ const modules = moduleDefinitions.map((definition, moduleIndex) => {
 
 const javaDeveloperProgram = {
   id: 'java-developer',
+  slug: 'java-developer',
   category: 'it',
   accent: '#d97706',
   name: 'Java Developer Program',

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { Clock3, X } from 'lucide-react'
 import { authConfigured } from './config/auth.js'
 import RequireAuth from './auth/RequireAuth.jsx'
@@ -13,14 +13,17 @@ import ModulePage from './components/ModulePage.jsx'
 import PracticePage from './components/PracticePage.jsx'
 import ProgramPage from './components/ProgramPage.jsx'
 import Trainer from './pages/Trainer.jsx'
+import TrainerProgramHome from './pages/TrainerProgramHome.jsx'
 import TrainerTeams from './pages/TrainerTeams.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Privacy from './pages/Privacy.jsx'
 import TrainerNavigation from './components/TrainerNavigation.jsx'
+import TrainerProgramLayout from './components/TrainerProgramLayout.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
 import Careers from './pages/Careers.jsx'
 import { features, getStatus } from './config/rollout.js'
 import { divisions as divisionContent } from './data/divisions.js'
+import { getProgram, getProgramBySlug } from './data/programs/index.js'
 import TeaserPage from './pages/TeaserPage.jsx'
 import { site } from './data/site.js'
 import { getMaintenanceSchedule } from './lib/maintenanceSchedule.js'
@@ -68,6 +71,17 @@ function TrainerRoute({ children }) {
   if (!trainer || status === 'hidden') return <NotFound />
   if (status === 'teaser') return <TeaserPage division={trainer} />
   return children
+}
+
+function LegacyTrainerRedirect({ section }) {
+  const [searchParams] = useSearchParams()
+  const requestedProgram = searchParams.get('p')
+
+  if (!requestedProgram) return <Navigate to="/trainer" replace />
+
+  const program = getProgram(requestedProgram) ?? getProgramBySlug(requestedProgram)
+  const programSlug = program?.slug ?? requestedProgram
+  return <Navigate to={`/trainer/${encodeURIComponent(programSlug)}/${section}`} replace />
 }
 
 function ScrollToTop() {
@@ -177,6 +191,7 @@ function MaintenanceNotice() {
 
 function Layout() {
   const { pathname } = useLocation()
+  const isProgramPage = /^\/trainer\/[^/]+(?:\/(?:syllabus|practice))?\/?$/.test(pathname) && pathname !== '/trainer/teams'
   const isTrainerPage = getStatus('trainer') === 'live' && (pathname === '/trainer'
     || pathname.startsWith('/trainer/')
     || pathname === '/program'
@@ -191,7 +206,7 @@ function Layout() {
       <ScrollToTop />
       <MaintenanceNotice />
       <Header />
-      {isTrainerPage && <TrainerNavigation />}
+      {isTrainerPage && !isProgramPage && <TrainerNavigation />}
       <main id="top" className="edu-page">
         <Outlet />
       </main>
@@ -209,11 +224,17 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="trainer" element={<TrainerRoute><Trainer /></TrainerRoute>} />
           <Route path="trainer/teams" element={features.teams ? <TrainerRoute><TrainerTeams /></TrainerRoute> : <NotFound />} />
+          <Route path="trainer/:programSlug" element={<TrainerRoute><TrainerProgramLayout /></TrainerRoute>}>
+            <Route index element={<TrainerProgramHome />} />
+            <Route path="syllabus" element={<ProgramPage />} />
+            <Route path="practice" element={<PracticePage />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
           <Route path="teaching" element={<DivisionRoute id="teaching" Page={Teaching} />} />
           <Route path="books" element={<DivisionRoute id="books" Page={Books} />} />
-          <Route path="program" element={<TrainerRoute><ProgramPage /></TrainerRoute>} />
+          <Route path="program" element={<TrainerRoute><LegacyTrainerRedirect section="syllabus" /></TrainerRoute>} />
           <Route path="program/:slug" element={<TrainerRoute><ModulePage /></TrainerRoute>} />
-          <Route path="practice" element={<TrainerRoute><PracticePage /></TrainerRoute>} />
+          <Route path="practice" element={<TrainerRoute><LegacyTrainerRedirect section="practice" /></TrainerRoute>} />
           <Route path="about" element={<AboutPage />} />
           <Route path="careers" element={<TrainerRoute><Careers /></TrainerRoute>} />
           <Route path="business" element={<DivisionRoute id="business" Page={Business} />} />

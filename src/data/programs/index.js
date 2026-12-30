@@ -1,20 +1,20 @@
 import javaDeveloperProgram from './javaDeveloper.js'
 import softwareTestingProgram from './softwareTesting.js'
 import ctetPreparationProgram from './ctetPreparation.js'
+import { categories } from '../categories.js'
 
 export const programs = [javaDeveloperProgram, softwareTestingProgram, ctetPreparationProgram]
 
-export const programCategories = [
-  { id: 'it', label: 'IT', cardLabel: 'IT', accent: 'var(--brand)' },
-  { id: 'education', label: 'Teaching', cardLabel: 'TEACHING', accent: '#7C3AED' },
-]
-
 export function getProgramCategory(categoryId) {
-  return programCategories.find((category) => category.id === categoryId)
+  return categories.find((category) => category.id === categoryId)
 }
 
 export function getProgram(id) {
   return programs.find((program) => program.id === id)
+}
+
+export function getProgramBySlug(slug) {
+  return programs.find((program) => program.slug === slug)
 }
 
 export function getModuleBySlug(slug) {

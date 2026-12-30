@@ -17,7 +17,6 @@ import TrainerProgramHome from './pages/TrainerProgramHome.jsx'
 import TrainerTeams from './pages/TrainerTeams.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Privacy from './pages/Privacy.jsx'
-import TrainerNavigation from './components/TrainerNavigation.jsx'
 import TrainerProgramLayout from './components/TrainerProgramLayout.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
 import Careers from './pages/Careers.jsx'
@@ -191,13 +190,6 @@ function MaintenanceNotice() {
 
 function Layout() {
   const { pathname } = useLocation()
-  const isProgramPage = /^\/trainer\/[^/]+(?:\/(?:syllabus|practice))?\/?$/.test(pathname) && pathname !== '/trainer/teams'
-  const isTrainerPage = getStatus('trainer') === 'live' && (pathname === '/trainer'
-    || pathname.startsWith('/trainer/')
-    || pathname === '/program'
-    || pathname.startsWith('/program/')
-    || pathname === '/practice'
-    || (features.progress && pathname.startsWith('/account')))
 
   return (
     <>
@@ -206,7 +198,6 @@ function Layout() {
       <ScrollToTop />
       <MaintenanceNotice />
       <Header />
-      {isTrainerPage && !isProgramPage && <TrainerNavigation />}
       <main id="top" className="edu-page">
         <Outlet />
       </main>

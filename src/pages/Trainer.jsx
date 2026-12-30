@@ -96,22 +96,15 @@ export default function Trainer() {
         <div className="wrap edu-hero-grid trainer-overview-hero-grid">
           <div>
             <span className="tag">QUBION Trainer</span>
-            <h1>Explore learning programs, step by step</h1>
-            <p className="lead">Explore programs and practice topics across different subjects.</p>
+            <h1>Choose your path</h1>
+            <p className="lead">Pick a field, then a program, and start with the first topic.</p>
             <p><small>Free to start.</small></p>
-            <div className="cta trainer-hero-actions">
-              <Link className="btn solid" to="/trainer#choose-your-path">Explore topics</Link>
-              <Link className="btn ghost" to={firstProgram ? `/trainer/${firstProgram.slug}/practice` : '/trainer'}>Practise questions</Link>
-            </div>
           </div>
         </div>
       </section>
 
-      <section className="section trainer-paths-section" id="choose-your-path" aria-labelledby="trainer-paths-heading">
+      <section className="section trainer-paths-section" id="choose-your-path" aria-label="Choose a learning category">
         <div className="wrap">
-          <div className="sec-head">
-            <h2 id="trainer-paths-heading">Choose your path</h2>
-          </div>
           <div className="trainer-category-grid">
             {categories.map((category) => {
               const categoryPrograms = availablePrograms.filter((program) => program.category === category.id)

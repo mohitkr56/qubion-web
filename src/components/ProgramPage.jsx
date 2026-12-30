@@ -65,6 +65,9 @@ export default function ProgramPage() {
   const allFreeTopics = moduleContent.flatMap((module) => module.topics
     .filter((topic) => topic.free)
     .map((topic) => ({ topic, module })))
+  const firstVideoTopic = moduleContent.flatMap((module) => module.topics
+    .map((topic) => ({ topic, module })))
+    .find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim())
   const [progress, setProgress] = useState(getProgress)
   const topicIds = new Set(moduleContent.flatMap((module) => module.topics.map((topic) => topic.id)))
   const isReturningStudent = features.progress && Object.keys(progress.opened || {}).some((topicId) => topicIds.has(topicId))
@@ -114,7 +117,7 @@ export default function ProgramPage() {
             <div className="program-start-bar">
               <div className="program-start-copy">
                 <p className="program-section-kicker">Start here</p>
-                <h2 id="program-start-heading">{isReturningStudent ? 'Continue learning' : 'Start with Module 01'}</h2>
+                <h2 id="program-start-heading">{isReturningStudent ? 'Continue learning' : firstVideoTopic ? 'Start with the first video' : 'Start with Module 01'}</h2>
                 {isReturningStudent ? (
                   nextFreeTopic ? (
                     <p><strong>{nextFreeTopic.module.title}</strong><span> · {nextFreeTopic.topic.title}</span></p>
@@ -134,9 +137,9 @@ export default function ProgramPage() {
                     label="Topics completed"
                   />
                 </div>
-              ) : (
-                <Link className="btn solid" to={`/program/${moduleContent[0]?.slug || ''}`}>
-                  Start with Module 01 <ArrowRight aria-hidden="true" />
+              ) : firstVideoTopic && (
+                <Link className="btn solid" to={`/program/${firstVideoTopic.module.slug}#${firstVideoTopic.topic.id}`}>
+                  Start first topic <ArrowRight aria-hidden="true" />
                 </Link>
               )}
             </div>
@@ -180,14 +183,11 @@ export default function ProgramPage() {
               const number = String(index + 1).padStart(2, '0')
               const topics = Array.isArray(module.topics) ? module.topics : []
               const freeTopics = topics.filter((topic) => topic.free)
-              const hasPreview = freeTopics.some((topic) => (
-                (typeof topic.videoId === 'string' && topic.videoId.trim())
-                || (typeof topic.notesFile === 'string' && topic.notesFile.trim())
-              ))
+              const videoTopics = topics.filter((topic) => typeof topic.videoId === 'string' && topic.videoId.trim())
+              const hasVideo = videoTopics.length > 0
               const duration = getModuleDuration(topics)
               const moduleCompleted = freeTopics.filter((topic) => Boolean(progress.completed?.[topic.id])).length
-              const StatusIcon = hasPreview ? CircleCheck : Clock3
-              const showStatus = hasPreview || !isCtetProgram
+              const StatusIcon = hasVideo ? CircleCheck : Clock3
 
               return (
                 <Link
@@ -201,18 +201,16 @@ export default function ProgramPage() {
                       <FileCode2 aria-hidden="true" />
                       <span>Module {number}</span>
                     </span>
-                    {showStatus && (
-                      <span className={`pill build program-status${hasPreview ? ' is-preview' : ''}`}>
-                        <StatusIcon aria-hidden="true" />
-                        <span>{hasPreview ? 'Preview available' : 'Coming soon'}</span>
-                      </span>
-                    )}
+                    <span className={`pill build program-status${hasVideo ? ' is-live' : ''}`}>
+                      <StatusIcon aria-hidden="true" />
+                      <span>{hasVideo ? 'Live' : 'Coming soon'}</span>
+                    </span>
                   </div>
                   <h3>{module.title}</h3>
                   {module.summary && <p>{module.summary}</p>}
                   <ul className="program-module-meta" aria-label={`${module.title} details`}>
                     {topics.length > 0 && <li>{topics.length} topics</li>}
-                    {freeTopics.length > 0 && <li>{freeTopics.length} available</li>}
+                    <li>{videoTopics.length} {videoTopics.length === 1 ? 'video' : 'videos'}</li>
                     {duration && <li>{duration}</li>}
                   </ul>
                   {isReturningStudent && freeTopics.length > 0 && (

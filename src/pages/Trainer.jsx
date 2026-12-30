@@ -66,7 +66,7 @@ export default function Trainer() {
     setActiveVideo({
       ...firstVideoTopic,
       nextTopic: firstVideoTopic.topic.nextTopicId
-        ? firstVideoTopic.module.topics.find((topic) => topic.id === firstVideoTopic.topic.nextTopicId && topic.free)
+        ? firstVideoTopic.module.topics.find((topic) => topic.id === firstVideoTopic.topic.nextTopicId && topic.free && typeof topic.videoId === 'string' && topic.videoId.trim())
         : null,
       opener: event.currentTarget,
     })
@@ -76,7 +76,7 @@ export default function Trainer() {
     ...active,
     topic,
     nextTopic: topic.nextTopicId
-      ? active.module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+      ? active.module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
       : null,
   }))
 

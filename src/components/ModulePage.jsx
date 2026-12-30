@@ -19,6 +19,23 @@ function formatCopy(template, values) {
 
 function TopicAction({ topic, type, copy, onWatch, onNotesDownloaded }) {
   if (type === 'watch') {
+    const hasVideo = typeof topic.videoId === 'string' && topic.videoId.trim().length > 0
+
+    if (!hasVideo) {
+      return (
+        <button
+          className="module-topic-action is-disabled"
+          type="button"
+          disabled
+          aria-disabled="true"
+          aria-label={`${formatCopy(copy.watchAria, { title: topic.title })}${copy.actionStatusSeparator}Video soon`}
+        >
+          <Video aria-hidden="true" />
+          <span>Video soon</span>
+        </button>
+      )
+    }
+
     return (
       <button className="module-topic-action" type="button" onClick={onWatch} aria-label={formatCopy(copy.watchAria, { title: topic.title })}>
         <Video aria-hidden="true" />
@@ -74,6 +91,7 @@ export default function ModulePage() {
     description: program.description,
   }
   const freeTopicCount = module.topics.filter((topic) => topic.free).length
+  const videoCount = module.topics.filter((topic) => typeof topic.videoId === 'string' && topic.videoId.trim()).length
   const previousModule = program.modules[moduleIndex - 1]
   const nextModule = program.modules[moduleIndex + 1]
 
@@ -95,7 +113,7 @@ export default function ModulePage() {
           {module.summary && <p className="lead">{module.summary}</p>}
           <TrainerIdentity trainer={program.trainer} compact />
           <div className="module-page-facts">
-            <span>{formatCopy(copy.factsTopics, { count: module.topics.length })}</span>
+            <span>{module.topics.length} topics, {videoCount} {videoCount === 1 ? 'video' : 'videos'}</span>
           </div>
         </div>
       </section>
@@ -104,7 +122,7 @@ export default function ModulePage() {
         <div className="wrap">
           <header className="edu-course-heading module-topics-heading">
             <h2>{copy.topicsHeading}</h2>
-            <p>{copy.accessNote}</p>
+            {videoCount > 0 && <p>{copy.accessNote}</p>}
           </header>
           <ol className="module-topic-list">
             {module.topics.map((topic, index) => {
@@ -130,7 +148,7 @@ export default function ModulePage() {
                           topic,
                           moduleNumber: moduleIndex + 1,
                           nextTopic: topic.nextTopicId
-                            ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+                            ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
                             : null,
                           opener: event.currentTarget,
                         })}

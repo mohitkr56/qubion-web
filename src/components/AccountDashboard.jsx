@@ -227,7 +227,9 @@ export default function AccountDashboard() {
     }
   })
   const totalFree = freeTopics.length
-  const nextFreeTopic = freeTopics.find(({ topic }) => !scopedProgress.completed[topic.id])
+  const nextIncompleteTopic = freeTopics.find(({ topic }) => !scopedProgress.completed[topic.id])
+  const nextVideoTopic = freeTopics.find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim() && !scopedProgress.completed[topic.id])
+  const nextDashboardTopic = nextVideoTopic ?? nextIncompleteTopic
   const completedCount = freeTopics.filter(({ topic }) => scopedProgress.completed[topic.id]).length
   const percent = totalFree ? Math.round((completedCount / totalFree) * 100) : 0
   const notesCount = freeTopics.filter(({ topic }) => scopedProgress.notes[topic.id]).length
@@ -255,13 +257,14 @@ export default function AccountDashboard() {
   }, [])
 
   useEffect(() => {
-    setOpenModuleSlug(nextFreeTopic?.module.slug ?? null)
-  }, [nextFreeTopic?.topic.id])
+    setOpenModuleSlug(nextDashboardTopic?.module.slug ?? null)
+  }, [nextDashboardTopic?.topic.id])
 
   const openTopic = (event, item) => {
     const { topic, module, moduleNumber } = item
+    if (typeof topic.videoId !== 'string' || !topic.videoId.trim()) return
     const nextTopic = topic.nextTopicId
-      ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+      ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
       : null
     setActiveVideo({
       topic: { ...topic, title: normalizeTopicTitle(topic.title) },
@@ -276,7 +279,7 @@ export default function AccountDashboard() {
       if (!active) return active
       const module = moduleContent[active.moduleNumber - 1]
       const nextTopic = topic.nextTopicId
-        ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free)
+        ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
         : null
       return {
         ...active,
@@ -420,20 +423,22 @@ export default function AccountDashboard() {
           <section className="dashboard-continue-card card" aria-labelledby="dashboard-continue-heading">
             <div>
               <h2 id="dashboard-continue-heading">{copy.continueHeading}</h2>
-              {nextFreeTopic ? (
-                <p><strong>{nextFreeTopic.module.title}</strong><span> · {normalizeTopicTitle(nextFreeTopic.topic.title)}</span></p>
+              {nextDashboardTopic ? (
+                <p><strong>{nextDashboardTopic.module.title}</strong><span> · {normalizeTopicTitle(nextDashboardTopic.topic.title)}</span></p>
               ) : <p>{copy.allTopicsComplete}</p>}
             </div>
-            {nextFreeTopic ? (
+            {nextDashboardTopic ? (
               <div className="dashboard-continue-actions">
-                <button
-                  className="btn solid"
-                  type="button"
-                  onClick={(event) => openTopic(event, nextFreeTopic)}
-                >
-                  <Play aria-hidden="true" />Continue
-                </button>
-                <Link to={`/program/${nextFreeTopic.module.slug}`}>{copy.openModule}</Link>
+                {nextVideoTopic && (
+                  <button
+                    className="btn solid"
+                    type="button"
+                    onClick={(event) => openTopic(event, nextVideoTopic)}
+                  >
+                    <Play aria-hidden="true" />Continue
+                  </button>
+                )}
+                <Link to={`/program/${nextDashboardTopic.module.slug}`}>{copy.openModule}</Link>
               </div>
             ) : <Link className="btn solid" to={`/practice?p=${encodeURIComponent(selectedProgram?.id ?? '')}`}>{copy.practice.startPractice}</Link>}
           </section>
@@ -540,14 +545,26 @@ export default function AccountDashboard() {
                               </div>
                             </div>
                             <div className="dashboard-lecture-actions">
-                              <button
-                                className="module-topic-action"
-                                type="button"
-                                onClick={(event) => openTopic(event, item)}
-                                aria-label={formatCopy(copy.watchAria, { title })}
-                              >
-                                <Play aria-hidden="true" /><span>{copy.watch}</span>
-                              </button>
+                              {typeof topic.videoId === 'string' && topic.videoId.trim() ? (
+                                <button
+                                  className="module-topic-action"
+                                  type="button"
+                                  onClick={(event) => openTopic(event, item)}
+                                  aria-label={formatCopy(copy.watchAria, { title })}
+                                >
+                                  <Play aria-hidden="true" /><span>{copy.watch}</span>
+                                </button>
+                              ) : (
+                                <button
+                                  className="module-topic-action is-disabled"
+                                  type="button"
+                                  disabled
+                                  aria-disabled="true"
+                                  aria-label={`${formatCopy(copy.watchAria, { title })} — Video soon`}
+                                >
+                                  <Play aria-hidden="true" /><span>Video soon</span>
+                                </button>
+                              )}
                               {topic.notesFile ? (
                                 <a
                                   className="module-topic-action"

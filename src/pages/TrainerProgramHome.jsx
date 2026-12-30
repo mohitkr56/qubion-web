@@ -6,8 +6,9 @@ import TrainerIdentity from '../components/TrainerIdentity.jsx'
 export default function TrainerProgramHome() {
   const { program, category } = useOutletContext()
   const modules = program.modules.slice(0, 3)
-  const firstModule = program.modules[0]
-  const firstTopic = firstModule?.topics?.[0]
+  const firstVideoTopic = program.modules.flatMap((module) => module.topics
+    .map((topic) => ({ module, topic })))
+    .find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim())
 
   return (
     <>
@@ -54,8 +55,8 @@ export default function TrainerProgramHome() {
             ))}
           </ol>
           <div className="cta trainer-program-home-actions">
-            {firstModule && (
-              <Link className="btn solid" to={`/program/${firstModule.slug}${firstTopic ? `#${firstTopic.id}` : ''}`}>
+            {firstVideoTopic && (
+              <Link className="btn solid" to={`/program/${firstVideoTopic.module.slug}#${firstVideoTopic.topic.id}`}>
                 Start first topic
               </Link>
             )}

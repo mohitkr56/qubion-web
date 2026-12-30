@@ -1646,7 +1646,7 @@ img.trainer-identity-avatar { object-fit: cover; }
 .program-module-number svg { width: 15px; height: 15px; color: var(--color-primary); }
 .program-status { display: inline-flex; align-items: center; gap: 5px; }
 .program-status svg { width: 13px; height: 13px; }
-.program-status.is-preview { border-color: var(--color-success-border); background: var(--color-success-background); color: var(--color-success); }
+.program-status.is-live { border-color: var(--color-success-border); background: var(--color-success-background); color: var(--color-success); }
 .edu-course-card h3 { margin: 12px 0 8px; font-size: clamp(19px, 2.1vw, 23px); }
 .edu-course-card > p { margin-bottom: 12px; }
 .program-module-meta { display: flex; flex-wrap: wrap; gap: 7px 15px; margin: 0; padding: 0; color: var(--muted); font-size: 12px; list-style: none; }

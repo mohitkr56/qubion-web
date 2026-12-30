@@ -132,10 +132,12 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
               <span>Use headphones for a better experience.</span>
             </p>
           )}
-          <section className="video-modal-section" aria-labelledby="video-modal-about">
-            <h3 id="video-modal-about">{copy.aboutLecture}</h3>
-            <p>{topic.summary || copy.descriptionComingSoon}</p>
-          </section>
+          {topic.summary && (
+            <section className="video-modal-section" aria-labelledby="video-modal-about">
+              <h3 id="video-modal-about">{copy.aboutLecture}</h3>
+              <p>{topic.summary}</p>
+            </section>
+          )}
           {topic.points?.length > 0 && (
             <section className="video-modal-section" aria-labelledby="video-modal-learn">
               <h3 id="video-modal-learn">{copy.whatYouWillLearn}</h3>

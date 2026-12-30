@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, FileCode2, Hel
 import { Link, useOutletContext } from 'react-router-dom'
 import { features } from '../config/rollout.js'
 import { modulePageCopy } from '../data/programs/index.js'
+import { formatDuration } from '../lib/duration.js'
 import { getProgress } from '../lib/progress.js'
 import PageMetadata from './PageMetadata.jsx'
 import TrainerIdentity from './TrainerIdentity.jsx'
@@ -13,25 +14,9 @@ const howItWorks = [
   { label: 'Practise MCQs', Icon: HelpCircle },
 ]
 
-function parseDuration(duration) {
-  const match = String(duration || '').trim().match(/^(?:(\d+)\s*(?:hours?|hrs?|h))?\s*(?:(\d+)\s*(?:minutes?|mins?|m))?$/i)
-  if (!match || (!match[1] && !match[2])) return null
-  return Number(match[1] || 0) * 60 + Number(match[2] || 0)
-}
-
-function formatDuration(minutes) {
-  const hours = Math.floor(minutes / 60)
-  const remainingMinutes = minutes % 60
-  return [hours ? `${hours} h` : '', remainingMinutes ? `${remainingMinutes} min` : '']
-    .filter(Boolean)
-    .join(' ')
-}
-
 function getModuleDuration(topics) {
-  if (!topics.length) return ''
-  const durations = topics.map((topic) => parseDuration(topic.duration))
-  if (durations.some((duration) => duration === null)) return ''
-  return formatDuration(durations.reduce((total, duration) => total + duration, 0))
+  if (!topics.length || topics.some((topic) => !Number.isFinite(topic.durationSeconds) || topic.durationSeconds < 0)) return ''
+  return formatDuration(topics.reduce((total, topic) => total + topic.durationSeconds, 0))
 }
 
 function ProgressBar({ completed, total, label, compact = false }) {
@@ -166,7 +151,7 @@ export default function ProgramPage() {
           <div className="program-free-box">
             <div>
               <h2 id="program-free-heading">Content updates</h2>
-              <p>Some videos and notes are still being added.</p>
+              <p>Some videos are still being added. Notes for later topics are available per note.</p>
             </div>
           </div>
         </div>

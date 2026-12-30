@@ -82,7 +82,7 @@ const freeTopicMedia = {
   'java-foundations-1': {
     videoId: 'KKLyhfsgbRE',
     notesFile: 'java-intro.html',
-    duration: '12 min',
+    durationSeconds: 389,
     summary: 'Learn what Java is and how Java source code is compiled into bytecode. See how the JVM runs bytecode, and understand the difference between the JDK, JRE, and JVM.',
     points: [
       'Write once, run anywhere',
@@ -96,7 +96,7 @@ const freeTopicMedia = {
   'java-foundations-2': {
     videoId: '',
     notesFile: '',
-    duration: '12 min',
+    durationSeconds: 720,
     summary: 'Install the Java Development Kit and set JAVA_HOME so tools can find it. Check your setup with java -version, then create and run your first project in IntelliJ IDEA.',
     points: [
       'Install JDK 21 or later',
@@ -136,7 +136,7 @@ const modules = moduleDefinitions.map((definition, moduleIndex) => {
           : definition.slug === 'java-foundations' && topicIndex === 1
             ? 'Installing JDK and IntelliJ'
             : title,
-        duration: '',
+        durationSeconds: null,
         free: true,
       }
 

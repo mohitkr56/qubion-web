@@ -2,6 +2,7 @@ import { Check, Headphones, Video, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { features } from '../config/rollout.js'
 import { eduSiteCopy } from '../data/site.js'
+import { formatDuration } from '../lib/duration.js'
 import { getProgress, markCompleted, markOpened, markNotesDownloaded, unmarkCompleted } from '../lib/progress.js'
 
 export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic, onClose, returnFocusTo, copy, program }) {
@@ -99,7 +100,7 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
             <h2>{topic.title}</h2>
             <p className="video-modal-meta">
               {copy.moduleLabel} {String(moduleNumber).padStart(2, '0')}
-              {topic.duration && ` · ${topic.duration}`}
+              {topic.durationSeconds != null && ` · ${formatDuration(topic.durationSeconds)}`}
               {program?.trainer?.name && ` · Trainer: ${program.trainer.name}`}
             </p>
           </div>
@@ -178,7 +179,8 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
             <a
               className="module-topic-action"
               href={`${import.meta.env.BASE_URL}notes/${topic.notesFile}`}
-              download
+              target="_blank"
+              rel="noopener"
               onClick={() => features.progress && markNotesDownloaded(topic.id)}
               aria-label={copy.downloadNotesAria.replace('{title}', topic.title)}
             >

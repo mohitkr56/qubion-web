@@ -8,6 +8,8 @@ export const site = {
 
   // Example: '919876543210'
   whatsapp: '918436990394',
+  upiId: 'anandsaha60881@ybl',
+  upiName: 'QUBION Technology',
   authProviders: {
     google: true,
     github: true,
@@ -61,7 +63,7 @@ export const eduFaq = {
     },
     {
       question: 'What learning materials are available?',
-      answer: 'Topic outlines are available. Video lessons and notes are being added.',
+      answer: 'Topic outlines are available. Video lessons are being added. Notes for later topics are available per note.',
     },
     {
       question: 'What programs does QUBION Trainer offer?',
@@ -376,7 +378,7 @@ export const eduSiteCopy = {
     },
     waitingList: {
       heading: 'Get updates on new lessons',
-      description: 'We are adding more videos and notes. Message us for updates.',
+      description: 'We are adding more videos. Notes for later topics are available per note.',
       button: 'Get lesson updates',
       message: 'Hi, I would like updates when new QUBION Trainer lessons are added.',
     },

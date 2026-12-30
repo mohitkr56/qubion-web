@@ -31,6 +31,7 @@ import {
 import PageMetadata from './PageMetadata.jsx'
 import ProgramSwitcher from './ProgramSwitcher.jsx'
 import VideoModal from './VideoModal.jsx'
+import TopicNotesAction from './TopicNotesAction.jsx'
 import { getSelectedProgram } from '../lib/programSelection.js'
 
 const ProfileAvatar = authConfigured ? lazy(() => import('./Avatar.jsx')) : null
@@ -565,19 +566,12 @@ export default function AccountDashboard() {
                                   <Play aria-hidden="true" /><span>Video soon</span>
                                 </button>
                               )}
-                              {topic.notesFile ? (
-                                <a
-                                  className="module-topic-action"
-                                  href={`${import.meta.env.BASE_URL}notes/${topic.notesFile}`}
-                                  download
-                                  onClick={() => markNotesDownloaded(topic.id)}
-                                  aria-label={formatCopy(copy.notesAria, { title })}
-                                >
-                                  <FileText aria-hidden="true" /><span>{copy.notes}</span>
-                                </a>
-                              ) : (
-                                <span className="dashboard-notes-coming-chip">{copy.notesComingSoon}</span>
-                              )}
+                              <TopicNotesAction
+                                topic={topic}
+                                topicIndex={module.topics.indexOf(topic)}
+                                program={selectedProgram}
+                                onNotesOpened={() => markNotesDownloaded(topic.id)}
+                              />
                             </div>
                           </li>
                         )

@@ -19,6 +19,7 @@ export const features = {
   teams: false,
   comments: false,
   progress: false,
+  paidNotes: true,
   showRoadmap: true,
 }
 

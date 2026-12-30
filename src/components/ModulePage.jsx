@@ -1,13 +1,15 @@
-import { FileText, Video } from 'lucide-react'
+import { Video } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { features, isProgramVisible } from '../config/rollout.js'
 import { getModuleBySlug, modulePageCopy } from '../data/programs/index.js'
+import { formatDuration } from '../lib/duration.js'
 import { markNotesDownloaded } from '../lib/progress.js'
 import NotFoundPage from './NotFoundPage.jsx'
 import PageMetadata from './PageMetadata.jsx'
 import VideoModal from './VideoModal.jsx'
 import TrainerIdentity from './TrainerIdentity.jsx'
+import TopicNotesAction from './TopicNotesAction.jsx'
 
 const CommentsSection = import.meta.env.QUBION_COMMENTS_ENABLED
   ? lazy(() => import('./CommentsSection.jsx'))
@@ -17,7 +19,7 @@ function formatCopy(template, values) {
   return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '')
 }
 
-function TopicAction({ topic, type, copy, onWatch, onNotesDownloaded }) {
+function TopicAction({ topic, type, copy, onWatch }) {
   if (type === 'watch') {
     const hasVideo = typeof topic.videoId === 'string' && topic.videoId.trim().length > 0
 
@@ -44,36 +46,6 @@ function TopicAction({ topic, type, copy, onWatch, onNotesDownloaded }) {
     )
   }
 
-  const topicLabel = formatCopy(copy.notesAria, { title: topic.title })
-
-  if (!topic.notesFile) {
-    return (
-      <button
-        className="module-topic-action is-disabled"
-        type="button"
-        disabled
-        aria-disabled="true"
-        aria-label={`${topicLabel}${copy.actionStatusSeparator}${copy.notesComingSoon}`}
-      >
-        <FileText aria-hidden="true" />
-        <span>{copy.notesComingSoon}</span>
-      </button>
-    )
-  }
-
-  return (
-    <a
-      className="module-topic-action"
-      href={`${import.meta.env.BASE_URL}notes/${topic.notesFile}`}
-      target="_blank"
-      rel="noopener"
-      onClick={onNotesDownloaded}
-      aria-label={topicLabel}
-    >
-      <FileText aria-hidden="true" />
-      <span>{copy.notes}</span>
-    </a>
-  )
 }
 
 export default function ModulePage() {
@@ -135,7 +107,7 @@ export default function ModulePage() {
                   <div className="module-topic-main">
                     <div className="module-topic-title-line">
                       <h3>{topic.title}</h3>
-                      {topic.duration && <span className="module-topic-duration">{topic.duration}</span>}
+                      {topic.durationSeconds != null && <span className="module-topic-duration">{formatDuration(topic.durationSeconds)}</span>}
                     </div>
                     {isTopicLocked && <span className="module-topic-badge is-locked">Not available yet</span>}
                   </div>
@@ -154,7 +126,12 @@ export default function ModulePage() {
                           opener: event.currentTarget,
                         })}
                       />
-                      <TopicAction topic={topic} type="notes" copy={copy} onNotesDownloaded={() => features.progress && markNotesDownloaded(topic.id)} />
+                      <TopicNotesAction
+                        topic={topic}
+                        topicIndex={index}
+                        program={program}
+                        onNotesOpened={() => features.progress && markNotesDownloaded(topic.id)}
+                      />
                     </div>
                   )}
                 </li>

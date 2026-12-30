@@ -35,6 +35,13 @@ export default function Privacy() {
               </p>
             </section>
 
+            <section aria-labelledby="privacy-payments-heading">
+              <h2 id="privacy-payments-heading">Payments and notes</h2>
+              <p>
+                Payments are made in your own UPI app. This website does not receive or store your payment details. If you send us a screenshot on WhatsApp, we use it only to confirm the payment and to send you the notes.
+              </p>
+            </section>
+
             <section aria-labelledby="privacy-delete-heading">
               <h2 id="privacy-delete-heading">Deletion requests</h2>
               <p>

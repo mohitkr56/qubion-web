@@ -1651,12 +1651,6 @@ img.trainer-identity-avatar { object-fit: cover; }
 .edu-course-card > p { margin-bottom: 12px; }
 .program-module-meta { display: flex; flex-wrap: wrap; gap: 7px 15px; margin: 0; padding: 0; color: var(--muted); font-size: 12px; list-style: none; }
 .edu-course-card .edu-course-pathway-action { margin-top: auto; }
-.module-syllabus-section { padding-top: 40px; }
-.module-syllabus-section .edu-course-heading { margin-bottom: 20px; }
-.module-syllabus-section .module-index-card { text-decoration: none; }
-.module-syllabus-section .module-index-card.is-active { border: 2px solid var(--program-accent); background: var(--color-editor-surface); box-shadow: 0 16px 38px var(--color-shadow-strong); }
-.module-syllabus-section .module-index-card.is-active:hover { border-color: var(--program-accent); }
-.module-current-label { display: inline-flex; min-height: 29px; align-items: center; padding: 5px 9px; border: 1px solid var(--program-accent); border-radius: 999px; color: var(--program-accent); font: 600 11px/1.3 var(--body); white-space: nowrap; }
 .home-waiting-list-section#waiting-list { scroll-margin-top: 24px; }
 
 @media (max-width: 700px) {

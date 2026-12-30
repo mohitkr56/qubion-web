@@ -122,7 +122,7 @@ function formatCompletionDate(date) {
   return new Date(`${date}T00:00:00`).toLocaleDateString()
 }
 
-export default function EduDailyMcqs({ heading = copy.heading, description = copy.description, tracks = dailyMcqTracks, programId }) {
+export default function EduDailyMcqs({ eyebrow = copy.eyebrow, heading = copy.heading, description = copy.description, practiceNote = copy.practiceNote, tracks = dailyMcqTracks, programId }) {
   const track = tracks[0]
   const isCtetPractice = programId === 'ctet-preparation'
   const topics = [...new Set(track.questions.map((item) => item.topic))]
@@ -204,7 +204,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
     <section id="daily-practice" className="section edu-course-catalog daily-mcqs-section" aria-labelledby="daily-practice-heading">
       <div className="wrap">
         <header className="edu-course-heading">
-          <span className="edu-course-eyebrow">{copy.eyebrow}</span>
+          <span className="edu-course-eyebrow">{eyebrow}</span>
           <h2 id="daily-practice-heading">{heading}</h2>
           <p>{description}</p>
         </header>
@@ -387,7 +387,7 @@ export default function EduDailyMcqs({ heading = copy.heading, description = cop
             </>
           )}
         </article>
-        <p className="daily-practice-note">{copy.practiceNote}</p>
+        <p className="daily-practice-note">{practiceNote}</p>
       </div>
     </section>
   )

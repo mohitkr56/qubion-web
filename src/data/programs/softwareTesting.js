@@ -119,6 +119,7 @@ const modules = moduleDefinitions.map((definition, moduleIndex) => ({
 
 const softwareTestingProgram = {
   id: 'software-testing',
+  category: 'it',
   name: 'Software Testing Program',
   shortName: 'Software Testing',
   tagline: 'Manual testing, Selenium, MySQL and TypeScript.',

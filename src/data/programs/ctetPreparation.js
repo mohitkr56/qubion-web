@@ -67,13 +67,13 @@ const modules = moduleDefinitions.map((definition) => ({
 const ctetPreparationProgram = {
   id: 'ctet-preparation',
   slug: 'ctet-preparation',
+  category: 'education',
   title: 'CTET Preparation Program',
   name: 'CTET Preparation Program',
   shortName: 'CTET Preparation',
   tagline: 'Prepare for the Central Teacher Eligibility Test, topic by topic.',
   description: 'Prepare for the Central Teacher Eligibility Test, topic by topic.',
   audience: ['Aspiring teachers', 'CTET Paper 1 and Paper 2', 'B.Ed and D.El.Ed students'],
-  category: 'Teaching career',
   trainer: { name: 'Ms. Priti', role: 'Trainer', bio: '', photo: '' },
   modules,
 }

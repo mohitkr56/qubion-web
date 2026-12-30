@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, FileCode2, HelpCircle, Video } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { features, isProgramVisible, visiblePrograms } from '../config/rollout.js'
-import { modulePageCopy } from '../data/programs/index.js'
+import { getProgramCategory, modulePageCopy } from '../data/programs/index.js'
 import { getProgress } from '../lib/progress.js'
 import { getSelectedProgram } from '../lib/programSelection.js'
 import ProgramSwitcher from './ProgramSwitcher.jsx'
@@ -60,6 +60,7 @@ export default function ProgramPage() {
   const [searchParams] = useSearchParams()
   const availablePrograms = visiblePrograms()
   const program = getSelectedProgram(searchParams.get('p'), availablePrograms)
+  const category = getProgramCategory(program?.category)
   const isCtetProgram = program?.id === 'ctet-preparation'
   const moduleContent = program?.modules ?? []
   const copy = modulePageCopy.programIndex
@@ -108,7 +109,7 @@ export default function ProgramPage() {
               <li aria-current="page">Program</li>
             </ol>
           </nav>
-          <span className="tag">{program.category ? `${program.category} · ` : 'QUBION Trainer · '}{program.shortName} Program</span>
+          <span className="tag">{category ? `${category.label} · ` : 'QUBION Trainer · '}{program.shortName} Program</span>
           <h1>{program.name}</h1>
           <p className="lead">{program.description}</p>
           {isCtetProgram && <p><small>CTET is conducted by CBSE. QUBION Trainer is not affiliated with CBSE or the Government of India.</small></p>}

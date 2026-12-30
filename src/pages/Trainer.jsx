@@ -8,7 +8,7 @@ import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
 import TrainerIdentity from '../components/TrainerIdentity.jsx'
 import { getPracticeTracks } from '../data/practice/index.js'
-import { modulePageCopy } from '../data/programs/index.js'
+import { modulePageCopy, programCategories } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
 import { features, livePrograms } from '../config/rollout.js'
 import NotFound from './NotFound.jsx'
@@ -19,33 +19,55 @@ const metadata = {
 }
 const copy = eduSiteCopy.home
 const availablePrograms = livePrograms()
-const questions = availablePrograms.flatMap((program) => getPracticeTracks(program.id)
-  .flatMap((track) => Array.isArray(track?.questions) ? track.questions : []))
-const validQuestions = questions.filter((question) => (
-  typeof question?.prompt === 'string'
-  && question.prompt.trim().length > 0
-  && Array.isArray(question.options)
-  && question.options.length === 4
-  && question.options.every((option) => typeof option === 'string' && option.trim().length > 0)
-  && new Set(question.options.map((option) => option.trim().replace(/\s+/g, ' ').toLowerCase())).size === 4
-  && Number.isInteger(question.answer)
-  && question.answer >= 0
-  && question.answer < 4
-))
-const uniqueQuestions = [...new Map(validQuestions.map((question) => {
+function isValidQuestion(question) {
+  return typeof question?.prompt === 'string'
+    && question.prompt.trim().length > 0
+    && Array.isArray(question.options)
+    && question.options.length === 4
+    && question.options.every((option) => typeof option === 'string' && option.trim().length > 0)
+    && new Set(question.options.map((option) => option.trim().replace(/\s+/g, ' ').toLowerCase())).size === 4
+    && Number.isInteger(question.answer)
+    && question.answer >= 0
+    && question.answer < 4
+}
+
+function getQuestionKey(question) {
   const options = question.options.map((option) => option.trim().replace(/\s+/g, ' ').toLowerCase())
-  const key = JSON.stringify([
+  return JSON.stringify([
     question.prompt.trim().replace(/\s+/g, ' ').toLowerCase(),
     [...options].sort(),
     options[question.answer],
   ])
-  return [key, question]
-})).values()]
+}
+
+const categoryCounts = Object.fromEntries(programCategories.map(({ id }) => [id, {
+  programs: availablePrograms.filter((program) => program.category === id).length,
+  modules: availablePrograms
+    .filter((program) => program.category === id)
+    .reduce((total, program) => total + program.modules.length, 0),
+  questions: new Set(availablePrograms
+    .filter((program) => program.category === id)
+    .flatMap((program) => getPracticeTracks(program.id)
+      .flatMap((track) => (Array.isArray(track?.questions) ? track.questions : []))
+      .filter(isValidQuestion)
+      .map(getQuestionKey))),
+}]))
+
 const facts = [
-  { value: availablePrograms.length, label: 'Programs', icon: Layers },
-  { value: availablePrograms.reduce((total, program) => total + program.modules.length, 0), label: 'Program modules', icon: BookOpen },
-  { value: uniqueQuestions.length, label: 'Practice questions', icon: HelpCircle },
-].filter((fact) => Number.isFinite(fact.value) && fact.value > 0)
+  { key: 'programs', label: 'Programs', icon: Layers },
+  { key: 'modules', label: 'Modules', icon: BookOpen },
+  { key: 'questions', label: 'Practice questions', icon: HelpCircle },
+].map((fact) => {
+  const counts = Object.fromEntries(programCategories.map(({ id }) => [
+    id,
+    fact.key === 'questions' ? categoryCounts[id][fact.key].size : categoryCounts[id][fact.key],
+  ]))
+  return {
+    ...fact,
+    value: Object.values(counts).reduce((total, value) => total + value, 0),
+    categoryCaption: programCategories.map(({ id, groupLabel }) => `${counts[id]} ${groupLabel}`).join(', '),
+  }
+}).filter((fact) => Number.isFinite(fact.value) && fact.value > 0)
 const freeTopics = availablePrograms.flatMap((program) => program.modules.flatMap((module, index) => module.topics
   .filter((topic) => topic.free)
   .map((topic) => ({ topic, module, moduleNumber: index + 1, program }))))
@@ -107,12 +129,13 @@ export default function Trainer() {
           <div className="wrap trainer-facts-wrap">
             <p className="division-source">From QUBION Trainer</p>
             <ul className="trainer-facts" aria-label={facts.map((fact) => fact.label).join(', ')}>
-              {facts.map(({ value, label, icon: Icon }) => (
+              {facts.map(({ value, label, icon: Icon, categoryCaption }) => (
                 <li className="trainer-fact" key={label}>
                   <Icon aria-hidden="true" />
                   <span className="home-fact-copy">
                     <strong>{value}</strong>
                     <span>{label}</span>
+                    <small className="trainer-fact-caption">{categoryCaption}</small>
                   </span>
                 </li>
               ))}
@@ -126,24 +149,37 @@ export default function Trainer() {
           <div className="sec-head">
             <h2 id="trainer-programs-heading">Our programs</h2>
           </div>
-          <div className="grid trainer-program-grid">
-            {availablePrograms.map((program) => {
-              const audiences = Array.isArray(program.audience) ? program.audience.slice(0, 2) : []
+          <div className="trainer-program-groups">
+            {programCategories.map((category) => {
+              const categoryPrograms = availablePrograms.filter((program) => program.category === category.id)
+              if (!categoryPrograms.length) return null
 
               return (
-                <article className={`card trainer-program-card trainer-program-card--${program.id}`} key={program.id}>
-                  <div className="trainer-program-card-heading">
-                    <h3>{program.name}</h3>
+                <section className="trainer-program-group" key={category.id} aria-labelledby={`trainer-program-${category.id}-heading`}>
+                  <h3 id={`trainer-program-${category.id}-heading`}>{category.label}</h3>
+                  <div className="grid trainer-program-grid">
+                    {categoryPrograms.map((program) => {
+                      const audiences = Array.isArray(program.audience) ? program.audience.slice(0, 2) : []
+
+                      return (
+                        <article className={`card trainer-program-card trainer-program-card--${program.id}`} key={program.id}>
+                          <span className="trainer-program-category" style={{ '--category-accent': category.accent }}>{category.chipLabel}</span>
+                          <div className="trainer-program-card-heading">
+                            <h4>{program.name}</h4>
+                          </div>
+                          <p>{program.tagline}</p>
+                          <div className="trainer-program-trainer-row" aria-hidden={!program.trainer?.name}>
+                            <TrainerIdentity trainer={program.trainer} compact />
+                          </div>
+                          <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
+                            {audiences.map((audience) => <li key={audience}>{audience}</li>)}
+                          </ul>
+                          <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
+                        </article>
+                      )
+                    })}
                   </div>
-                  <p>{program.tagline}</p>
-                  <div className="trainer-program-trainer-row" aria-hidden={!program.trainer?.name}>
-                    <TrainerIdentity trainer={program.trainer} compact />
-                  </div>
-                  <ul className="trainer-program-audiences" aria-label={`${program.name} audience`}>
-                    {audiences.map((audience) => <li key={audience}>{audience}</li>)}
-                  </ul>
-                  <Link className="btn solid" to={`/program?p=${encodeURIComponent(program.id)}`}>View program</Link>
-                </article>
+                </section>
               )
             })}
           </div>

@@ -4,6 +4,15 @@ import ctetPreparationProgram from './ctetPreparation.js'
 
 export const programs = [javaDeveloperProgram, softwareTestingProgram, ctetPreparationProgram]
 
+export const programCategories = [
+  { id: 'it', label: 'IT programs', groupLabel: 'IT', chipLabel: 'IT', accent: 'var(--brand)', practiceEyebrow: 'IT PRACTICE' },
+  { id: 'education', label: 'Teaching and exams', groupLabel: 'Teaching', chipLabel: 'Teaching', accent: '#7C3AED', practiceEyebrow: 'TEACHING PRACTICE' },
+]
+
+export function getProgramCategory(categoryId) {
+  return programCategories.find((category) => category.id === categoryId)
+}
+
 export function getProgram(id) {
   return programs.find((program) => program.id === id)
 }

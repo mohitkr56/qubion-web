@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { livePrograms } from '../config/rollout.js'
 import { getPracticeTracks } from '../data/practice/index.js'
+import { getProgramCategory } from '../data/programs/index.js'
 import { eduSiteCopy } from '../data/site.js'
 import EduDailyMcqs from './EduDailyMcqs.jsx'
 import PageMetadata from './PageMetadata.jsx'
@@ -11,6 +12,8 @@ export default function PracticePage() {
   const [searchParams] = useSearchParams()
   const programs = livePrograms()
   const program = getSelectedProgram(searchParams.get('p'), programs)
+  const category = getProgramCategory(program?.category)
+  const isEducationProgram = category?.id === 'education'
   const tracks = program
     ? getPracticeTracks(program.id).filter((track) => Array.isArray(track.questions) && track.questions.length > 0)
     : []
@@ -28,8 +31,16 @@ export default function PracticePage() {
           key={program.id}
           tracks={tracks}
           programId={program.id}
-          heading={program.id === 'java-developer' ? undefined : `${program.shortName} practice`}
-          description={program.id === 'java-developer' ? undefined : `Practice questions for the ${program.name}.`}
+          eyebrow={category?.practiceEyebrow}
+          heading={isEducationProgram
+            ? `${program.shortName} practice for teaching aspirants`
+            : 'IT practice for developers and career switchers'}
+          description={isEducationProgram
+            ? `Prepare for ${program.shortName.replace(/ Preparation$/, '')} with topic-based practice questions and clear explanations for teaching aspirants.`
+            : `Learn ${program.shortName} through topic-based practice questions and clear explanations.`}
+          practiceNote={isEducationProgram
+            ? `${program.shortName} · Review each explanation as you prepare for the exam.`
+            : `Starter ${program.shortName} practice · Use the explanations to build skills for developers and career switchers.`}
         />
       ) : program ? (
         <section className="section">

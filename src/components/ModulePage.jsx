@@ -1,4 +1,4 @@
-import { FileText, Video } from 'lucide-react'
+import { ArrowUpRight, FileText, Video } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { features, isProgramVisible } from '../config/rollout.js'
@@ -96,6 +96,49 @@ export default function ModulePage() {
           <TrainerIdentity trainer={program.trainer} compact />
           <div className="module-page-facts">
             <span>{formatCopy(copy.factsTopics, { count: module.topics.length })}</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="section edu-course-catalog module-syllabus-section"
+        style={{ '--program-accent': program.accent ?? 'var(--brand)' }}
+        aria-labelledby="module-syllabus-heading"
+      >
+        <div className="wrap">
+          <header className="edu-course-heading module-topics-heading">
+            <h2 id="module-syllabus-heading">Program syllabus</h2>
+            <p>Select a module to view its topics. The current module is highlighted.</p>
+          </header>
+          <div className="grid edu-course-grid">
+            {program.modules.map((item, index) => {
+              const isCurrentModule = item.slug === module.slug
+              const number = String(index + 1).padStart(2, '0')
+
+              return (
+                <Link
+                  className={`card edu-course-card module-file-card module-index-card${isCurrentModule ? ' is-active' : ''}`}
+                  key={item.slug}
+                  to={`/program/${item.slug}`}
+                  aria-current={isCurrentModule ? 'page' : undefined}
+                  aria-label={`Module ${number}: ${item.title}${isCurrentModule ? ', current module' : ''}`}
+                >
+                  <div className="edu-course-card-top">
+                    <span className="program-module-number">Module {number}</span>
+                    {isCurrentModule && <span className="module-current-label">Current module</span>}
+                  </div>
+                  <h3>{item.title}</h3>
+                  {item.summary && <p>{item.summary}</p>}
+                  <ul className="program-module-meta" aria-label={`${item.title} details`}>
+                    {item.topics.length > 0 && <li>{item.topics.length} topics</li>}
+                  </ul>
+                  <span className="edu-course-pathway-action">
+                    <span>Open module</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </span>
+                </Link>
+              )
+            })}
           </div>
         </div>
       </section>

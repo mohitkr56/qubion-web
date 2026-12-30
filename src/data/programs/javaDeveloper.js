@@ -80,9 +80,9 @@ const moduleDefinitions = [
 
 const freeTopicMedia = {
   'java-foundations-1': {
-    videoId: '',
+    videoId: 'KKLyhfsgbRE',
     notesFile: '',
-    duration: '12 min',
+    duration: '6:29 min',
     summary: 'Learn what Java is and how Java source code is compiled into bytecode. See how the JVM runs bytecode, and understand the difference between the JDK, JRE, and JVM.',
     points: [
       'Write once, run anywhere',

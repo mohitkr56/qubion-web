@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { features, isProgramVisible } from '../config/rollout.js'
 import { getModuleBySlug, modulePageCopy } from '../data/programs/index.js'
 import { formatDuration } from '../lib/duration.js'
+import { getTopicVideoDuration, getTopicVideos } from '../lib/topicVideos.js'
 import { markNotesDownloaded } from '../lib/progress.js'
 import NotFoundPage from './NotFoundPage.jsx'
 import PageMetadata from './PageMetadata.jsx'
@@ -21,7 +22,7 @@ function formatCopy(template, values) {
 
 function TopicAction({ topic, type, copy, onWatch }) {
   if (type === 'watch') {
-    const hasVideo = typeof topic.videoId === 'string' && topic.videoId.trim().length > 0
+    const hasVideo = getTopicVideos(topic).length > 0
 
     if (!hasVideo) {
       return (
@@ -64,7 +65,7 @@ export default function ModulePage() {
     description: program.description,
   }
   const freeTopicCount = module.topics.filter((topic) => topic.free).length
-  const videoCount = module.topics.filter((topic) => typeof topic.videoId === 'string' && topic.videoId.trim()).length
+  const videoCount = module.topics.reduce((count, topic) => count + getTopicVideos(topic).length, 0)
   const previousModule = program.modules[moduleIndex - 1]
   const nextModule = program.modules[moduleIndex + 1]
 
@@ -100,6 +101,8 @@ export default function ModulePage() {
           <ol className="module-topic-list">
             {module.topics.map((topic, index) => {
               const isTopicLocked = topic.locked === true
+              const videos = getTopicVideos(topic)
+              const durationSeconds = videos.length ? getTopicVideoDuration(topic) : topic.durationSeconds
 
               return (
                 <li className="module-topic-row" id={topic.id} key={topic.id}>
@@ -107,7 +110,10 @@ export default function ModulePage() {
                   <div className="module-topic-main">
                     <div className="module-topic-title-line">
                       <h3>{topic.title}</h3>
-                      {topic.durationSeconds != null && <span className="module-topic-duration">{formatDuration(topic.durationSeconds)}</span>}
+                      {durationSeconds != null && <span className="module-topic-duration">
+                        {formatDuration(durationSeconds)}
+                        {videos.length > 1 && <span className="module-topic-parts">{videos.length} parts</span>}
+                      </span>}
                     </div>
                     {isTopicLocked && <span className="module-topic-badge is-locked">Not available yet</span>}
                   </div>
@@ -121,7 +127,7 @@ export default function ModulePage() {
                           topic,
                           moduleNumber: moduleIndex + 1,
                           nextTopic: topic.nextTopicId
-                            ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
+                            ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && getTopicVideos(candidate).length > 0)
                             : null,
                           opener: event.currentTarget,
                         })}

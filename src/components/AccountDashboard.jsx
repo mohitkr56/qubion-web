@@ -33,6 +33,7 @@ import ProgramSwitcher from './ProgramSwitcher.jsx'
 import VideoModal from './VideoModal.jsx'
 import TopicNotesAction from './TopicNotesAction.jsx'
 import { getSelectedProgram } from '../lib/programSelection.js'
+import { getTopicVideos } from '../lib/topicVideos.js'
 
 const ProfileAvatar = authConfigured ? lazy(() => import('./Avatar.jsx')) : null
 const statusIcons = { completed: Check, opened: Eye, notStarted: Circle }
@@ -91,8 +92,8 @@ function formatCopy(template, values) {
 
 function getFreeContentTerm(topic, count = 1) {
   const hasVideos = Array.isArray(topic)
-    ? topic.length > 0 && topic.every((item) => item.videoId?.trim())
-    : topic?.videoId?.trim()
+    ? topic.length > 0 && topic.every((item) => getTopicVideos(item).length > 0)
+    : getTopicVideos(topic).length > 0
   const term = hasVideos ? 'lecture' : 'topic'
   return count === 1 ? term : `${term}s`
 }
@@ -229,7 +230,7 @@ export default function AccountDashboard() {
   })
   const totalFree = freeTopics.length
   const nextIncompleteTopic = freeTopics.find(({ topic }) => !scopedProgress.completed[topic.id])
-  const nextVideoTopic = freeTopics.find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim() && !scopedProgress.completed[topic.id])
+  const nextVideoTopic = freeTopics.find(({ topic }) => getTopicVideos(topic).length > 0 && !scopedProgress.completed[topic.id])
   const nextDashboardTopic = nextVideoTopic ?? nextIncompleteTopic
   const completedCount = freeTopics.filter(({ topic }) => scopedProgress.completed[topic.id]).length
   const percent = totalFree ? Math.round((completedCount / totalFree) * 100) : 0
@@ -263,9 +264,9 @@ export default function AccountDashboard() {
 
   const openTopic = (event, item) => {
     const { topic, module, moduleNumber } = item
-    if (typeof topic.videoId !== 'string' || !topic.videoId.trim()) return
+    if (!getTopicVideos(topic).length) return
     const nextTopic = topic.nextTopicId
-      ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
+      ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && getTopicVideos(candidate).length > 0)
       : null
     setActiveVideo({
       topic: { ...topic, title: normalizeTopicTitle(topic.title) },
@@ -280,7 +281,7 @@ export default function AccountDashboard() {
       if (!active) return active
       const module = moduleContent[active.moduleNumber - 1]
       const nextTopic = topic.nextTopicId
-        ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
+        ? module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && getTopicVideos(candidate).length > 0)
         : null
       return {
         ...active,
@@ -546,7 +547,7 @@ export default function AccountDashboard() {
                               </div>
                             </div>
                             <div className="dashboard-lecture-actions">
-                              {typeof topic.videoId === 'string' && topic.videoId.trim() ? (
+                              {getTopicVideos(topic).length > 0 ? (
                                 <button
                                   className="module-topic-action"
                                   type="button"

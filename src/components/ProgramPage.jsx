@@ -4,6 +4,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { features } from '../config/rollout.js'
 import { modulePageCopy } from '../data/programs/index.js'
 import { formatDuration } from '../lib/duration.js'
+import { getTopicVideos, getVideosDuration } from '../lib/topicVideos.js'
 import { getProgress } from '../lib/progress.js'
 import PageMetadata from './PageMetadata.jsx'
 import TrainerIdentity from './TrainerIdentity.jsx'
@@ -15,8 +16,7 @@ const howItWorks = [
 ]
 
 function getModuleDuration(topics) {
-  if (!topics.length || topics.some((topic) => !Number.isFinite(topic.durationSeconds) || topic.durationSeconds < 0)) return ''
-  return formatDuration(topics.reduce((total, topic) => total + topic.durationSeconds, 0))
+  return formatDuration(getVideosDuration(topics))
 }
 
 function ProgressBar({ completed, total, label, compact = false }) {
@@ -52,12 +52,13 @@ export default function ProgramPage() {
     .map((topic) => ({ topic, module })))
   const firstVideoTopic = moduleContent.flatMap((module) => module.topics
     .map((topic) => ({ topic, module })))
-    .find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim())
+    .find(({ topic }) => getTopicVideos(topic).length > 0)
   const [progress, setProgress] = useState(getProgress)
   const topicIds = new Set(moduleContent.flatMap((module) => module.topics.map((topic) => topic.id)))
   const isReturningStudent = features.progress && Object.keys(progress.opened || {}).some((topicId) => topicIds.has(topicId))
   const completedFreeTopics = allFreeTopics.filter(({ topic }) => Boolean(progress.completed?.[topic.id])).length
   const nextFreeTopic = allFreeTopics.find(({ topic }) => !progress.completed?.[topic.id])
+  const programDuration = formatDuration(getVideosDuration(moduleContent.flatMap((module) => module.topics)))
   const metadata = useMemo(() => program ? ({
     title: `${program.name} | QUBION Trainer`,
     exactTitle: true,
@@ -93,6 +94,7 @@ export default function ProgramPage() {
           <p className="lead">{program.description}</p>
           {isCtetProgram && <p><small>CTET is conducted by CBSE. QUBION Trainer is not affiliated with CBSE or the Government of India.</small></p>}
           <TrainerIdentity trainer={program.trainer} label="Taught by" showBio />
+          {programDuration && <p className="program-video-duration">Total video time: {programDuration}</p>}
         </div>
       </section>
 
@@ -168,8 +170,9 @@ export default function ProgramPage() {
               const number = String(index + 1).padStart(2, '0')
               const topics = Array.isArray(module.topics) ? module.topics : []
               const freeTopics = topics.filter((topic) => topic.free)
-              const videoTopics = topics.filter((topic) => typeof topic.videoId === 'string' && topic.videoId.trim())
-              const hasVideo = videoTopics.length > 0
+              const videoTopics = topics.filter((topic) => getTopicVideos(topic).length > 0)
+              const videoCount = videoTopics.reduce((count, topic) => count + getTopicVideos(topic).length, 0)
+              const hasVideo = videoCount > 0
               const duration = getModuleDuration(topics)
               const moduleCompleted = freeTopics.filter((topic) => Boolean(progress.completed?.[topic.id])).length
               const StatusIcon = hasVideo ? CircleCheck : Clock3
@@ -195,7 +198,7 @@ export default function ProgramPage() {
                   {module.summary && <p>{module.summary}</p>}
                   <ul className="program-module-meta" aria-label={`${module.title} details`}>
                     {topics.length > 0 && <li>{topics.length} topics</li>}
-                    <li>{videoTopics.length} {videoTopics.length === 1 ? 'video' : 'videos'}</li>
+                    <li>{videoCount} {videoCount === 1 ? 'video' : 'videos'}</li>
                     {duration && <li>{duration}</li>}
                   </ul>
                   {isReturningStudent && freeTopics.length > 0 && (

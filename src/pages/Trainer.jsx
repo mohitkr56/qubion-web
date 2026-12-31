@@ -9,6 +9,7 @@ import VideoModal from '../components/VideoModal.jsx'
 import WaitingListBanner from '../components/home/WaitingListBanner.jsx'
 import { getPracticeTracks } from '../data/practice/index.js'
 import { modulePageCopy } from '../data/programs/index.js'
+import { getTopicVideos } from '../lib/topicVideos.js'
 import { eduSiteCopy } from '../data/site.js'
 import { features, livePrograms } from '../config/rollout.js'
 import NotFound from './NotFound.jsx'
@@ -53,7 +54,7 @@ const facts = [
 const freeTopics = availablePrograms.flatMap((program) => program.modules.flatMap((module, index) => module.topics
   .filter((topic) => topic.free)
   .map((topic) => ({ topic, module, moduleNumber: index + 1, program }))))
-const firstVideoTopic = freeTopics.find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim())
+const firstVideoTopic = freeTopics.find(({ topic }) => getTopicVideos(topic).length > 0)
 
 export default function Trainer() {
   const { hash } = useLocation()
@@ -66,7 +67,7 @@ export default function Trainer() {
     setActiveVideo({
       ...firstVideoTopic,
       nextTopic: firstVideoTopic.topic.nextTopicId
-        ? firstVideoTopic.module.topics.find((topic) => topic.id === firstVideoTopic.topic.nextTopicId && topic.free && typeof topic.videoId === 'string' && topic.videoId.trim())
+        ? firstVideoTopic.module.topics.find((topic) => topic.id === firstVideoTopic.topic.nextTopicId && topic.free && getTopicVideos(topic).length > 0)
         : null,
       opener: event.currentTarget,
     })
@@ -76,7 +77,7 @@ export default function Trainer() {
     ...active,
     topic,
     nextTopic: topic.nextTopicId
-      ? active.module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && typeof candidate.videoId === 'string' && candidate.videoId.trim())
+      ? active.module.topics.find((candidate) => candidate.id === topic.nextTopicId && candidate.free && getTopicVideos(candidate).length > 0)
       : null,
   }))
 

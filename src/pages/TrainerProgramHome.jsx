@@ -2,13 +2,14 @@ import { ArrowRight } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import PageMetadata from '../components/PageMetadata.jsx'
 import TrainerIdentity from '../components/TrainerIdentity.jsx'
+import { getTopicVideos } from '../lib/topicVideos.js'
 
 export default function TrainerProgramHome() {
   const { program, category } = useOutletContext()
   const modules = program.modules.slice(0, 3)
   const firstVideoTopic = program.modules.flatMap((module) => module.topics
     .map((topic) => ({ module, topic })))
-    .find(({ topic }) => typeof topic.videoId === 'string' && topic.videoId.trim())
+    .find(({ topic }) => getTopicVideos(topic).length > 0)
 
   return (
     <>

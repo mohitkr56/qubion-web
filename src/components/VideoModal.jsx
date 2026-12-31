@@ -3,14 +3,27 @@ import { useEffect, useRef, useState } from 'react'
 import { features } from '../config/rollout.js'
 import { eduSiteCopy } from '../data/site.js'
 import { formatDuration } from '../lib/duration.js'
+import { getTopicVideoDuration, getTopicVideos } from '../lib/topicVideos.js'
 import { getProgress, markCompleted, markOpened, markNotesDownloaded, unmarkCompleted } from '../lib/progress.js'
 
 export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic, onClose, returnFocusTo, copy, program }) {
   const dialogRef = useRef(null)
   const closeButtonRef = useRef(null)
+  const partButtonRefs = useRef([])
   const previousTopicIdRef = useRef(topic.id)
+  const [videoSelection, setVideoSelection] = useState({ topicId: topic.id, index: 0 })
   const [isCompleted, setIsCompleted] = useState(() => features.progress && Boolean(getProgress().completed[topic.id]))
+  const videos = getTopicVideos(topic)
+  const activeVideoIndex = videoSelection.topicId === topic.id
+    ? Math.min(videoSelection.index, Math.max(0, videos.length - 1))
+    : 0
+  const activeVideo = videos[activeVideoIndex]
+  const durationSeconds = videos.length ? getTopicVideoDuration(topic) : topic.durationSeconds
   const completionCopy = eduSiteCopy.dashboard
+
+  useEffect(() => {
+    setVideoSelection({ topicId: topic.id, index: 0 })
+  }, [topic.id])
 
   useEffect(() => {
     if (!features.progress) return undefined
@@ -80,6 +93,17 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
     closeButtonRef.current?.focus()
   }
 
+  const handlePartKeyDown = (event, index) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const direction = event.key === 'ArrowRight' ? 1 : -1
+    const nextIndex = (index + direction + videos.length) % videos.length
+    setVideoSelection({ topicId: topic.id, index: nextIndex })
+    partButtonRefs.current[nextIndex]?.focus()
+  }
+
+  const selectPart = (index) => setVideoSelection({ topicId: topic.id, index })
+
   return (
     <div
       className="video-modal-backdrop"
@@ -100,7 +124,7 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
             <h2>{topic.title}</h2>
             <p className="video-modal-meta">
               {copy.moduleLabel} {String(moduleNumber).padStart(2, '0')}
-              {topic.durationSeconds != null && ` · ${formatDuration(topic.durationSeconds)}`}
+              {durationSeconds != null && ` · ${formatDuration(durationSeconds)}`}
               {program?.trainer?.name && ` · Trainer: ${program.trainer.name}`}
             </p>
           </div>
@@ -109,16 +133,43 @@ export default function VideoModal({ topic, moduleNumber, nextTopic, onNextTopic
           </button>
         </header>
         <div className="video-modal-content">
-          {topic.videoId ? (
-            <div className="video-modal-media">
-              <iframe
-                className="video-modal-iframe"
-                src={`https://www.youtube-nocookie.com/embed/${topic.videoId}?rel=0&modestbranding=1`}
-                title={topic.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                loading="lazy"
-              />
+          {activeVideo ? (
+            <div className="video-modal-player">
+              {videos.length > 1 && (
+                <div className="video-modal-parts" role="group" aria-label="Video parts">
+                  {videos.map((video, index) => {
+                    const partDuration = formatDuration(video.seconds).replace(/ min$/, '')
+                    return (
+                      <button
+                        className={`video-modal-part-button${index === activeVideoIndex ? ' is-active' : ''}`}
+                        type="button"
+                        key={`${video.id}-${index}`}
+                        aria-pressed={index === activeVideoIndex}
+                        onClick={() => selectPart(index)}
+                        onKeyDown={(event) => handlePartKeyDown(event, index)}
+                        ref={(element) => { partButtonRefs.current[index] = element }}
+                      >
+                        {video.title}{partDuration ? ` · ${partDuration}` : ''}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              <div className="video-modal-media">
+                <iframe
+                  key={`${topic.id}-${activeVideo.id}`}
+                  className="video-modal-iframe"
+                  src={`https://www.youtube-nocookie.com/embed/${activeVideo.id}?rel=0&modestbranding=1`}
+                  title={`${topic.title}${activeVideo.title ? ` · ${activeVideo.title}` : ''}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+              <div className="video-modal-video-caption">
+                <strong>{topic.title}</strong>
+                {activeVideo.title && <span>{activeVideo.title}</span>}
+              </div>
             </div>
           ) : (
             <div className="video-modal-placeholder">

@@ -17,29 +17,28 @@
 <body>
 <h1>Java Fundamentals</h1>
 
-<h2>1. What is Java?</h2>
-<p>Java is a high-level, object-oriented <b>programming language</b>. It is also a <b>platform</b>, because it provides its own environment to run programs.</p>
+<h2>1. Write Once, Run Anywhere (WORA)</h2>
+<p>Java source is compiled into platform-independent bytecode. The same compiled <code>.class</code> files can run on different operating systems when a compatible JVM is available. The JVM itself is platform-specific, so each operating system provides its own implementation.</p>
 
-<h2>2. Platform</h2>
-<p>A platform is the hardware or software setup on which a program runs, such as Windows or Linux on a particular processor.</p>
+<h2>2. From source code to bytecode</h2>
+<p>Write Java source in a <code>.java</code> file, then use <b>javac</b>, the Java compiler, to compile it:</p>
+<p><code>Hello.java</code> &rarr; <b>javac</b> &rarr; <code>Hello.class</code> (bytecode)</p>
+<p>Bytecode is an intermediate instruction format for the JVM; it is not machine code for one specific processor.</p>
 
-<h2>3. How a Java program runs</h2>
-<p><code>Hello.java</code> &rarr; <b>javac</b> (compiler) &rarr; <code>Hello.class</code> (bytecode) &rarr; <b>JVM</b> &rarr; machine code</p>
-<p>A C compiler usually produces machine code for one specific platform. The Java compiler produces bytecode, which any suitable JVM can run.</p>
+<h2>3. How the JVM runs bytecode</h2>
+<p>The JVM loads and verifies class files, then executes their bytecode. It can interpret instructions and use a <b>JIT (Just-In-Time) compiler</b> to turn frequently used code into native machine code while the program runs. The operating system and hardware execute that machine code.</p>
 
-<h2>4. JVM</h2>
-<p>JVM means Java Virtual Machine. It runs bytecode using an <b>interpreter</b> and a <b>JIT (Just-In-Time) compiler</b>, which turns frequently used code into fast machine code.</p>
-
-<h2>5. Compiler vs Interpreter</h2>
+<h2>4. JDK vs JRE vs JVM</h2>
 <table>
-  <tr><th>Compiler</th><th>Interpreter</th></tr>
-  <tr><td>Translates the whole source before running</td><td>Translates and executes one instruction at a time</td></tr>
-  <tr><td>Usually creates an output file</td><td>Usually creates no output file</td></tr>
+  <tr><th>Term</th><th>What it provides</th></tr>
+  <tr><td><b>JVM</b></td><td>Loads and runs Java bytecode.</td></tr>
+  <tr><td><b>JRE</b></td><td>The JVM plus the libraries and files needed to run Java applications.</td></tr>
+  <tr><td><b>JDK</b></td><td>The JRE plus development tools, including <code>javac</code>, for building Java applications.</td></tr>
 </table>
+<p class="tip"><b>Remember:</b> Use the JDK to develop and compile Java programs; a Java runtime environment is needed to run them.</p>
 
-<h2>6. Platform independence</h2>
-<p>The same <code>.class</code> file can run on Windows, Linux or macOS. This idea is called <b>Write Once, Run Anywhere</b>.</p>
-<p class="tip"><b>Remember:</b> Java bytecode is platform independent, but the JVM is platform dependent. Each operating system needs its own JVM.</p>
+<h2>5. Why Java is used for backend and enterprise development</h2>
+<p>Java is widely used to build server-side applications and enterprise systems. Its portability supports deployment across compatible environments, while its mature frameworks, libraries, developer tools, and long-standing ecosystem help teams build and maintain large applications.</p>
 
 <p class="foot">QUBION Trainer. Java is a trademark of Oracle and/or its affiliates. QUBION Trainer is not affiliated with Oracle.</p>
 </body>

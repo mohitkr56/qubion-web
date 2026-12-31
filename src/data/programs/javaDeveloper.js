@@ -84,7 +84,7 @@ const freeTopicMedia = {
       { id: 'KKLyhfsgbRE', title: 'Part 1', seconds: 389 },
       { id: 'f_pUjFvhSKk', title: 'Part 2', seconds: 1537 },
     ],
-    notesFile: 'java-intro.html',
+    notesFile: 'QUBION-Java-Fundamentals.pptx',
     summary: 'Learn what Java is and how Java source code is compiled into bytecode. See how the JVM runs bytecode, and understand the difference between the JDK, JRE, and JVM.',
     points: [
       'Write once, run anywhere',

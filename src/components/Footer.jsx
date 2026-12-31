@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { QRCodeSVG } from 'qrcode.react'
 import { visibleDivisions } from '../config/rollout.js'
 import { divisions } from '../data/divisions.js'
 import { eduSiteCopy } from '../data/site.js'
@@ -18,6 +19,28 @@ export default function Footer() {
           loading="lazy"
         />
       </picture>
+      <div className="footer-connect">
+        <div className="footer-qr-frame">
+          <QRCodeSVG
+            value="https://qubion.pages.dev/"
+            size={152}
+            level="H"
+            includeMargin
+            title="Scan to visit QUBION Technology"
+            imageSettings={{
+              src: '/brand/logo-mark-256.png',
+              width: 36,
+              height: 36,
+              excavate: true,
+            }}
+          />
+        </div>
+        <div className="footer-connect-copy">
+          <p className="footer-connect-eyebrow">SCAN TO CONNECT</p>
+          <p className="footer-connect-title">Explore QUBION Technology</p>
+          <p className="footer-connect-tagline">LEARN | BUILD | INNOVATE</p>
+        </div>
+      </div>
       <p>{eduSiteCopy.footer.productStatement}</p>
       <p>{eduSiteCopy.footer.legalNotice}</p>
       <p className="site-footer-links">

@@ -4,13 +4,27 @@ const whatsappHref = getWhatsAppLink('Questions? Message us on WhatsApp')
 
 const announcements = [
   {
-    id: 'java-foundations-live',
-    text: 'First Java lecture is live: What is Java and the JVM',
-    href: '/program/java-foundations',
+    id: 'qubion-technology',
+    text: 'QUBION Technology: building technology step by step',
+  },
+  {
+    id: 'java-developer-program',
+    text: 'QUBION Trainer is live: Java Developer Program is now open',
+    href: '/trainer/java-developer',
+  },
+  {
+    id: 'java-interview-audio',
+    text: 'New: interview questions and answers in audio. Listen anywhere',
+    href: '/trainer/java-developer/listen',
+  },
+  {
+    id: 'practice-mcqs',
+    text: 'Practise MCQs for Java, Software Testing and CTET',
+    href: '/trainer',
   },
   {
     id: 'ctet-program',
-    text: 'New: CTET Preparation Program is now on QUBION Trainer',
+    text: 'CTET Preparation Program is now on QUBION Trainer',
     href: '/trainer/ctet-preparation',
   },
   {

@@ -7,6 +7,7 @@ import { features, visibleDivisions } from '../config/rollout.js'
 import PageMetadata from './PageMetadata.jsx'
 import Roadmap from './company/Roadmap.jsx'
 import UpcomingLiveClasses from './home/UpcomingLiveClasses.jsx'
+import LearningBeyondScreens from './home/LearningBeyondScreens.jsx'
 import QubiGuide from './QubiGuide.jsx'
 import { getWhatsAppLink } from '../lib/contact.js'
 
@@ -102,6 +103,7 @@ export default function HomePage() {
       </section>
 
       <UpcomingLiveClasses />
+      <LearningBeyondScreens />
 
       <section className="section home-about-section home-reveal" aria-labelledby="home-about-heading">
         <div className="wrap home-about-layout">

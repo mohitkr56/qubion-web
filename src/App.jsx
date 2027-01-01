@@ -12,6 +12,7 @@ import HomePage from './components/HomePage.jsx'
 import ModulePage from './components/ModulePage.jsx'
 import PracticePage from './components/PracticePage.jsx'
 import ProgramPage from './components/ProgramPage.jsx'
+import ListenPage from './pages/ListenPage.jsx'
 import Trainer from './pages/Trainer.jsx'
 import TrainerProgramHome from './pages/TrainerProgramHome.jsx'
 import TrainerTeams from './pages/TrainerTeams.jsx'
@@ -219,6 +220,7 @@ export default function App() {
             <Route index element={<TrainerProgramHome />} />
             <Route path="syllabus" element={<ProgramPage />} />
             <Route path="practice" element={<PracticePage />} />
+            <Route path="listen" element={<ListenPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="teaching" element={<DivisionRoute id="teaching" Page={Teaching} />} />

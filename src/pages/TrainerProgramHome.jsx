@@ -1,12 +1,14 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Headphones } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import PageMetadata from '../components/PageMetadata.jsx'
 import TrainerIdentity from '../components/TrainerIdentity.jsx'
+import { getListen } from '../data/listen/index.js'
 import { getTopicVideos } from '../lib/topicVideos.js'
 
 export default function TrainerProgramHome() {
   const { program, category } = useOutletContext()
   const modules = program.modules.slice(0, 3)
+  const hasListenEpisodes = getListen(program.slug)?.playlists?.some((playlist) => playlist.episodes?.length > 0) ?? false
   const firstVideoTopic = program.modules.flatMap((module) => module.topics
     .map((topic) => ({ module, topic })))
     .find(({ topic }) => getTopicVideos(topic).length > 0)
@@ -37,6 +39,21 @@ export default function TrainerProgramHome() {
           )}
         </div>
       </section>
+
+      {hasListenEpisodes && (
+        <section className="listen-overview-section">
+          <div className="wrap">
+            <Link className="listen-overview-card" to={`/trainer/${program.slug}/listen`}>
+              <span className="listen-overview-icon"><Headphones aria-hidden="true" /></span>
+              <span className="listen-overview-copy">
+                <strong>Listen to interview questions</strong>
+                <span>Take your interview preparation with you.</span>
+              </span>
+              <ArrowRight className="listen-overview-arrow" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="section trainer-program-preview" aria-labelledby="trainer-program-preview-heading">
         <div className="wrap">

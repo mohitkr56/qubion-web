@@ -52,6 +52,7 @@ export default function Privacy() {
             <section aria-labelledby="privacy-other-heading">
               <h2 id="privacy-other-heading">Other site data</h2>
               <p>This site does not use ads. Learning progress is saved in your browser.</p>
+              <p>The Listen player saves your playback speed and last position only in your own browser.</p>
             </section>
             {features.login && (
               <section aria-labelledby="privacy-accounts-heading">

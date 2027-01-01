@@ -20,6 +20,7 @@ export const features = {
   comments: false,
   progress: false,
   paidNotes: true,
+  tickerOnAllPages: false,
   showRoadmap: true,
 }
 

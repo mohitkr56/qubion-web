@@ -282,7 +282,7 @@ a { color: inherit; }
 .announcement-item a { color: #0B1530; text-decoration: none; }
 .announcement-item a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .announcement-separator { color: #A80F29; font-size: 11px; }
-.announcement-controls { position: absolute; z-index: 1; top: 3px; right: 5px; display: flex; height: 32px; align-items: center; gap: 3px; padding-left: 10px; background: linear-gradient(90deg, rgb(245 179 1 / 0%), #F5B301 24%); }
+.announcement-controls { position: absolute; z-index: 1; top: 3px; right: 5px; display: flex; height: 32px; align-items: center; padding-left: 10px; background: linear-gradient(90deg, rgb(245 179 1 / 0%), #F5B301 24%); }
 [data-theme="dark"] .announcement-controls { background: linear-gradient(90deg, rgb(201 141 0 / 0%), #C98D00 24%); }
 .announcement-control { display: inline-flex; width: 30px; height: 30px; flex: 0 0 auto; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #0B1530; cursor: pointer; }
 .announcement-control:hover { background: rgb(11 21 48 / 10%); }

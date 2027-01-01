@@ -195,7 +195,7 @@ function Layout() {
 
   return (
     <>
-      <AnnouncementBar />
+      {(features.tickerOnAllPages || pathname === '/') && <AnnouncementBar />}
       <AuthDevNotice />
       <WhatsAppDevNotice />
       <ScrollToTop />

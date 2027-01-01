@@ -1,8 +1,6 @@
-import { Pause, Play, X } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { getActiveAnnouncements, getKolkataDate } from '../data/announcements.js'
-
-const DISMISSED_KEY = 'qubion-announcement-dismissed'
 
 function AnnouncementItems({ items, tabIndex }) {
   return items.map((item, index) => (
@@ -15,13 +13,6 @@ function AnnouncementItems({ items, tabIndex }) {
 
 export default function AnnouncementBar() {
   const [today, setToday] = useState(getKolkataDate)
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return window.sessionStorage.getItem(DISMISSED_KEY) === 'true'
-    } catch {
-      return false
-    }
-  })
   const [manuallyPaused, setManuallyPaused] = useState(false)
   const [linkFocused, setLinkFocused] = useState(false)
   const [distance, setDistance] = useState(0)
@@ -53,14 +44,7 @@ export default function AnnouncementBar() {
     return () => mediaQuery.removeEventListener('change', updateSpeed)
   }, [])
 
-  if (!items.length || dismissed) return null
-
-  const dismiss = () => {
-    try {
-      window.sessionStorage.setItem(DISMISSED_KEY, 'true')
-    } catch {}
-    setDismissed(true)
-  }
+  if (!items.length) return null
 
   const handleBlur = (event) => {
     const nextTarget = event.relatedTarget
@@ -104,9 +88,6 @@ export default function AnnouncementBar() {
           onClick={() => setManuallyPaused((paused) => !paused)}
         >
           {manuallyPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-        </button>
-        <button className="announcement-control" type="button" aria-label="Close announcements" onClick={dismiss}>
-          <X aria-hidden="true" />
         </button>
       </div>
 

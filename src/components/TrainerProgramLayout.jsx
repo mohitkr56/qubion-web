@@ -1,7 +1,6 @@
 import { Link, Outlet, useLocation, useParams } from 'react-router-dom'
 import { visiblePrograms } from '../config/rollout.js'
 import { getProgramCategory, getProgramBySlug } from '../data/programs/index.js'
-import { getListen } from '../data/listen/index.js'
 import JavaTrademarkNotice from './JavaTrademarkNotice.jsx'
 import NotFound from '../pages/NotFound.jsx'
 
@@ -16,13 +15,11 @@ export default function TrainerProgramLayout() {
   const category = getProgramCategory(program.category)
   const accent = program.accent ?? category?.accent ?? 'var(--brand)'
   const basePath = `/trainer/${program.slug}`
-  const hasListenEpisodes = getListen(program.slug)?.playlists?.some((playlist) => playlist.episodes?.length > 0) ?? false
-  if (pathname === `${basePath}/listen` && !hasListenEpisodes) return <NotFound />
   const tabs = [
     { label: 'Overview', to: basePath, active: pathname === basePath },
     { label: 'Syllabus', to: `${basePath}/syllabus`, active: pathname === `${basePath}/syllabus` },
     { label: 'Practice', to: `${basePath}/practice`, active: pathname === `${basePath}/practice` },
-    ...(hasListenEpisodes ? [{ label: 'Listen', to: `${basePath}/listen`, active: pathname === `${basePath}/listen` }] : []),
+    { label: 'Listen', to: `${basePath}/listen`, active: pathname === `${basePath}/listen` },
   ]
 
   return (

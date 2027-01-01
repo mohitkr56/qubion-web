@@ -1632,7 +1632,8 @@ img.trainer-identity-avatar { object-fit: cover; }
 .trainer-program-home-actions { margin-top: 20px; }
 .trainer-program-home-actions .btn { display: inline-flex; align-items: center; }
 .listen-hero { padding-top: 36px; }
-.listen-hero .tag { color: var(--color-text); }
+.listen-hero .tag { color: var(--program-accent); }
+.listen-hero .tag::before { background: var(--program-accent); }
 .listen-hero h1 { text-decoration: underline; text-decoration-color: var(--program-accent); text-decoration-thickness: 3px; text-underline-offset: 9px; }
 .listen-hero .lead { max-width: 62ch; }
 .listen-narration { margin-top: 12px; color: var(--color-muted); font-size: 13px; }

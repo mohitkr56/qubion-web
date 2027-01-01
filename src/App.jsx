@@ -5,6 +5,7 @@ import { authConfigured } from './config/auth.js'
 import RequireAuth from './auth/RequireAuth.jsx'
 import AboutPage from './components/AboutPage.jsx'
 import AccountDashboard from './components/AccountDashboard.jsx'
+import AnnouncementBar from './components/AnnouncementBar.jsx'
 import ContactPage from './components/ContactPage.jsx'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
@@ -194,6 +195,7 @@ function Layout() {
 
   return (
     <>
+      <AnnouncementBar />
       <AuthDevNotice />
       <WhatsAppDevNotice />
       <ScrollToTop />

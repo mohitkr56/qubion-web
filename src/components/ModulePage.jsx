@@ -11,6 +11,7 @@ import PageMetadata from './PageMetadata.jsx'
 import VideoModal from './VideoModal.jsx'
 import TrainerIdentity from './TrainerIdentity.jsx'
 import TopicNotesAction from './TopicNotesAction.jsx'
+import JavaTrademarkNotice from './JavaTrademarkNotice.jsx'
 
 const CommentsSection = import.meta.env.QUBION_COMMENTS_ENABLED
   ? lazy(() => import('./CommentsSection.jsx'))
@@ -177,6 +178,7 @@ export default function ModulePage() {
           <CommentsSection term={module.slug} title={module.title} />
         </Suspense>
       )}
+      {program.id === 'java-developer' && <JavaTrademarkNotice />}
       {activeVideo && (
         <VideoModal
           topic={activeVideo.topic}

@@ -173,10 +173,6 @@ export const eduSiteCopy = {
     action: 'Start practice',
     signOut: 'Sign out',
   },
-  footer: {
-    productStatement: 'QUBION Trainer is the Java learning division of QUBION Technology.',
-    legalNotice: 'Java is a trademark of Oracle and/or its affiliates. QUBION Trainer is not affiliated with Oracle.',
-  },
   whatsapp: {
     message: 'Hello QUBION Trainer, I would like to know more.',
     label: 'Chat with QUBION Trainer on WhatsApp',

@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation, useParams } from 'react-router-dom'
 import { visiblePrograms } from '../config/rollout.js'
 import { getProgramCategory, getProgramBySlug } from '../data/programs/index.js'
+import JavaTrademarkNotice from './JavaTrademarkNotice.jsx'
 import NotFound from '../pages/NotFound.jsx'
 
 export default function TrainerProgramLayout() {
@@ -48,6 +49,7 @@ export default function TrainerProgramLayout() {
         </nav>
       </div>
       <Outlet context={{ program, category }} />
+      {program.id === 'java-developer' && <JavaTrademarkNotice />}
     </div>
   )
 }

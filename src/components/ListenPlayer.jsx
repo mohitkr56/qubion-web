@@ -369,9 +369,14 @@ export default function ListenPlayer({ program, playlists }) {
               onPlay={handlePlay}
               onPause={handlePause}
             />
-            <div className="listen-player-heading">
-              <p className="listen-player-kicker">Now playing</p>
-              <h2 id="listen-player-heading">{currentEpisode.title}</h2>
+            <div className="listen-player-topline">
+              <div className="listen-player-heading">
+                <p className="listen-player-kicker">Now playing</p>
+                <h2 id="listen-player-heading">{currentEpisode.title}</h2>
+              </div>
+              <div className="listen-player-wave" aria-hidden="true">
+                <span /><span /><span /><span /><span /><span /><span />
+              </div>
             </div>
 
             <div className="listen-transport" role="group" aria-label="Audio controls">
